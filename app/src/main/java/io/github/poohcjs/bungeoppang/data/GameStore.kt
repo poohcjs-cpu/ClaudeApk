@@ -1,0 +1,169 @@
+package io.github.poohcjs.bungeoppang.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import io.github.poohcjs.bungeoppang.game.Animal
+import io.github.poohcjs.bungeoppang.game.Filling
+import io.github.poohcjs.bungeoppang.game.LevelChange
+import io.github.poohcjs.bungeoppang.game.LevelState
+import io.github.poohcjs.bungeoppang.game.Outcome
+import io.github.poohcjs.bungeoppang.game.Shop
+import io.github.poohcjs.bungeoppang.game.ShopItem
+import io.github.poohcjs.bungeoppang.game.Skill
+import io.github.poohcjs.bungeoppang.game.Slot
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** 한 판 기록 (선생님·보호자 기록 화면) */
+data class Play(
+    val skill: Skill,
+    val at: Long,
+    val level: Int,
+    val stars: Int,
+    val accuracy: Float,
+    val confidence: Int,
+    val hints: Int,
+    val seconds: Int,
+)
+
+data class Settings(
+    val sfx: Boolean = true,
+    val music: Boolean = true,
+    val voice: Boolean = true,
+    /** 천천히 모드: 시간을 넉넉히 */
+    val slow: Boolean = false,
+    /** 쉬는 시간 알림 (분, 0 = 끔) */
+    val breakMinutes: Int = 20,
+)
+
+/**
+ * 놀이 기록·돈·가게 꾸미기. 모두 이 기기 안(SharedPreferences)에만 저장한다.
+ */
+class GameStore(private val prefs: SharedPreferences) {
+    constructor(c: Context) : this(c.getSharedPreferences("game", Context.MODE_PRIVATE))
+
+    var coins: Int
+        get() = prefs.getInt("coins", 0)
+        private set(v) = prefs.edit().putInt("coins", v.coerceAtLeast(0)).apply()
+
+    fun earn(n: Int) { coins += n; totalEarned += n }
+
+    var totalEarned: Int
+        get() = prefs.getInt("earned", 0)
+        private set(v) = prefs.edit().putInt("earned", v).apply()
+
+    // ── 단계 ──
+    fun level(s: Skill): LevelState = LevelState(prefs.getInt("lv_${s.name}", 1), prefs.getInt("up_${s.name}", 0), prefs.getInt("dn_${s.name}", 0))
+
+    private fun saveLevel(s: Skill, l: LevelState) =
+        prefs.edit().putInt("lv_${s.name}", l.level).putInt("up_${s.name}", l.ups).putInt("dn_${s.name}", l.downs).apply()
+
+    /** 한 판을 기록하고 단계를 조절한다 */
+    fun record(s: Skill, o: Outcome): LevelChange {
+        val before = level(s)
+        val (after, change) = before.after(o.stars)
+        saveLevel(s, after)
+        val p = Play(s, System.currentTimeMillis(), before.level, o.stars, o.accuracy, o.confidence, o.hints, o.seconds)
+        val arr = JSONArray(prefs.getString("plays", "[]"))
+        arr.put(JSONObject().put("s", s.name).put("t", p.at).put("l", p.level).put("st", p.stars).put("a", p.accuracy.toDouble())
+            .put("c", p.confidence).put("h", p.hints).put("sec", p.seconds))
+        // 오래된 것부터 지워 600판까지만
+        val keep = JSONArray()
+        for (i in maxOf(0, arr.length() - 600) until arr.length()) keep.put(arr.get(i))
+        prefs.edit().putString("plays", keep.toString()).apply()
+        o.met.forEach { meet(it) }
+        return change
+    }
+
+    val plays: List<Play>
+        get() {
+            val arr = JSONArray(prefs.getString("plays", "[]"))
+            return (0 until arr.length()).mapNotNull { i ->
+                val o = arr.getJSONObject(i)
+                val s = runCatching { Skill.valueOf(o.getString("s")) }.getOrNull() ?: return@mapNotNull null
+                Play(s, o.getLong("t"), o.getInt("l"), o.getInt("st"), o.getDouble("a").toFloat(), o.optInt("c", -1), o.optInt("h", 0), o.optInt("sec", 0))
+            }
+        }
+
+    // ── 오늘의 장사 ──
+    var daysDone: Int
+        get() = prefs.getInt("days", 0)
+        set(v) = prefs.edit().putInt("days", v).apply()
+
+    /** 놀이한 날짜 (출석 도장) */
+    val stamps: Set<String> get() = prefs.getStringSet("stamps", emptySet())!!.toSet()
+
+    fun stampToday() { prefs.edit().putStringSet("stamps", stamps + today()).apply() }
+
+    /** 오늘을 포함해 며칠 잇달아 왔는지 */
+    fun streak(): Int {
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.KOREA)
+        val days = stamps
+        var n = 0
+        var t = System.currentTimeMillis()
+        if (fmt.format(Date(t)) !in days) t -= 86_400_000L   // 오늘 아직이면 어제부터
+        while (fmt.format(Date(t)) in days) { n++; t -= 86_400_000L }
+        return n
+    }
+
+    /** 하루 끝 되돌아보기: 재미있던 놀이, 어려웠던 놀이 */
+    fun reflect(fun_: Skill?, hard: Skill?) {
+        val arr = JSONArray(prefs.getString("reflect", "[]"))
+        arr.put(JSONObject().put("t", System.currentTimeMillis()).put("fun", fun_?.name ?: "").put("hard", hard?.name ?: ""))
+        prefs.edit().putString("reflect", arr.toString()).apply()
+    }
+
+    val reflections: List<Pair<Skill?, Skill?>>
+        get() {
+            val arr = JSONArray(prefs.getString("reflect", "[]"))
+            return (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                runCatching { Skill.valueOf(o.getString("fun")) }.getOrNull() to runCatching { Skill.valueOf(o.getString("hard")) }.getOrNull()
+            }
+        }
+
+    // ── 가게 꾸미기 ──
+    val owned: Set<String> get() = Shop.starter + prefs.getStringSet("owned", emptySet())!!
+
+    fun buy(item: ShopItem): Boolean {
+        if (item.id in owned || coins < item.price) return false
+        coins -= item.price
+        prefs.edit().putStringSet("owned", owned + item.id).apply()
+        if (item.slot != Slot.FILLING) equip(item)
+        return true
+    }
+
+    fun equipped(slot: Slot): String = prefs.getString("eq_${slot.name}", null) ?: Shop.defaults[slot] ?: ""
+
+    fun equip(item: ShopItem) { if (item.id in owned) prefs.edit().putString("eq_${item.slot.name}", item.id).apply() }
+
+    /** 팔 수 있는 맛 (처음 셋 + 산 것) */
+    val fillings: List<Filling> get() = Filling.entries.filter { it.price == 0 || "filling:${it.name}" in owned }
+
+    // ── 손님 도감 ──
+    fun met(a: Animal): Int = prefs.getInt("met_${a.name}", 0)
+    private fun meet(a: Animal) = prefs.edit().putInt("met_${a.name}", met(a) + 1).apply()
+
+    // ── 설정 ──
+    var settings: Settings
+        get() = Settings(
+            prefs.getBoolean("sfx", true), prefs.getBoolean("music", true), prefs.getBoolean("voice", true),
+            prefs.getBoolean("slow", false), prefs.getInt("break", 20),
+        )
+        set(v) = prefs.edit().putBoolean("sfx", v.sfx).putBoolean("music", v.music).putBoolean("voice", v.voice)
+            .putBoolean("slow", v.slow).putInt("break", v.breakMinutes).apply()
+
+    /** 기록만 지우기 (설정은 그대로) */
+    fun resetProgress() {
+        val keep = settings
+        prefs.edit().clear().apply()
+        settings = keep
+    }
+
+    companion object {
+        fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.KOREA).format(Date())
+    }
+}

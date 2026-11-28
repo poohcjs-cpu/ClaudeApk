@@ -1,0 +1,405 @@
+package io.github.poohcjs.bungeoppang.ui
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.poohcjs.bungeoppang.audio.Audio
+import io.github.poohcjs.bungeoppang.audio.Sfx
+import io.github.poohcjs.bungeoppang.data.GameStore
+import io.github.poohcjs.bungeoppang.ui.C.darker
+import io.github.poohcjs.bungeoppang.ui.C.lighter
+import io.github.poohcjs.bungeoppang.ui.art.BreadArt
+import io.github.poohcjs.bungeoppang.ui.art.Face
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+/** 화면 그림 시험에서는 끝없는 움직임(눈·김·통통 튀기)을 멈춘다 */
+object Motion { @JvmStatic var still = false }
+
+val LocalAudio = staticCompositionLocalOf<Audio?> { null }
+val LocalStore = staticCompositionLocalOf<GameStore?> { null }
+
+@Composable
+fun sfx(): (Sfx) -> Unit {
+    val a = LocalAudio.current
+    return { s -> a?.play(s) }
+}
+
+@Composable
+fun say(): (String) -> Unit {
+    val a = LocalAudio.current
+    return { t -> a?.speak(t) }
+}
+
+/** 두툼한 입체 단추: 누르면 쏙 들어간다 */
+@Composable
+fun ChunkyButton(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    textColor: Color = Color.White,
+    enabled: Boolean = true,
+    height: Dp = 64.dp,
+    fontSize: TextUnit = 24.sp,
+    sound: Sfx? = Sfx.TAP,
+    leading: (@Composable () -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val play = sfx()
+    val depth = 6.dp
+    val down by animateFloatAsState(if (pressed && enabled) 1f else 0f, tween(70), label = "press")
+    val face = if (enabled) color else Color(0xFFD9CFC2)
+    Box(
+        modifier
+            .height(height + depth)
+            .clickable(src, indication = null, enabled = enabled) { sound?.let(play); onClick() },
+    ) {
+        Box(Modifier.fillMaxWidth().height(height).offset(y = depth).clip(RoundedCornerShape(height / 2.6f)).background(face.darker(0.72f)))
+        Box(
+            Modifier.fillMaxWidth().height(height).offset(y = depth * down)
+                .clip(RoundedCornerShape(height / 2.6f))
+                .background(Brush.verticalGradient(listOf(face.lighter(0.18f), face)))
+                .drawBehind {
+                    drawRoundRect(Color(0x40FFFFFF), Offset(size.width * 0.06f, size.height * 0.1f), Size(size.width * 0.88f, size.height * 0.22f), CornerRadius(size.height * 0.12f))
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                leading?.let { it(); Spacer(Modifier.width(8.dp)) }
+                Text(text, style = jua(fontSize, if (enabled) textColor else Color(0xFF9C8E7E)), textAlign = TextAlign.Center, maxLines = 2)
+            }
+        }
+    }
+}
+
+/** 둥근 그림 단추 (뒤로, 다시 듣기 등) */
+@Composable
+fun RoundButton(modifier: Modifier = Modifier, color: Color = C.Paper, size: Dp = 52.dp, onClick: () -> Unit, icon: DrawScope.() -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val play = sfx()
+    Box(
+        modifier.size(size).scale(if (pressed) 0.92f else 1f).shadow(4.dp, CircleShape).clip(CircleShape).background(color)
+            .border(2.dp, C.Line, CircleShape).clickable(src, indication = null) { play(Sfx.TAP); onClick() },
+        contentAlignment = Alignment.Center,
+    ) { Canvas(Modifier.size(size * 0.5f)) { icon() } }
+}
+
+fun DrawScope.iconBack(color: Color = C.Ink) {
+    val w = size.width
+    drawPath(Path().apply { moveTo(w * 0.62f, w * 0.14f); lineTo(w * 0.26f, w * 0.5f); lineTo(w * 0.62f, w * 0.86f) }, color, style = Stroke(w * 0.15f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+}
+
+fun DrawScope.iconClose(color: Color = C.Ink) {
+    val w = size.width
+    drawLine(color, Offset(w * 0.2f, w * 0.2f), Offset(w * 0.8f, w * 0.8f), w * 0.15f, StrokeCap.Round)
+    drawLine(color, Offset(w * 0.8f, w * 0.2f), Offset(w * 0.2f, w * 0.8f), w * 0.15f, StrokeCap.Round)
+}
+
+fun DrawScope.iconSpeaker(color: Color = C.SkyDeep) {
+    val w = size.width
+    drawPath(Path().apply { moveTo(w * 0.08f, w * 0.36f); lineTo(w * 0.3f, w * 0.36f); lineTo(w * 0.56f, w * 0.12f); lineTo(w * 0.56f, w * 0.88f); lineTo(w * 0.3f, w * 0.64f); lineTo(w * 0.08f, w * 0.64f); close() }, color)
+    drawArc(color, -45f, 90f, false, Offset(w * 0.5f, w * 0.3f), Size(w * 0.34f, w * 0.4f), style = Stroke(w * 0.09f, cap = StrokeCap.Round))
+    drawArc(color, -50f, 100f, false, Offset(w * 0.46f, w * 0.12f), Size(w * 0.54f, w * 0.76f), style = Stroke(w * 0.09f, cap = StrokeCap.Round))
+}
+
+fun DrawScope.iconGear(color: Color = C.Ink) {
+    val c = Offset(size.width / 2, size.height / 2); val r = size.width * 0.32f
+    for (k in 0 until 8) {
+        val a = k * PI.toFloat() / 4
+        drawLine(color, c + Offset(cos(a), sin(a)) * r * 0.8f, c + Offset(cos(a), sin(a)) * r * 1.45f, size.width * 0.16f, StrokeCap.Round)
+    }
+    drawCircle(color, r, c)
+    drawCircle(Color.White, r * 0.42f, c)
+}
+
+/** 별 모양 */
+fun starPath(c: Offset, r: Float): Path = Path().apply {
+    for (k in 0 until 10) {
+        val a = -PI.toFloat() / 2 + k * PI.toFloat() / 5
+        val rr = if (k % 2 == 0) r else r * 0.48f
+        val p = c + Offset(cos(a), sin(a)) * rr
+        if (k == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
+    }
+    close()
+}
+
+fun DrawScope.drawStar(c: Offset, r: Float, on: Boolean) {
+    drawPath(starPath(c + Offset(0f, r * 0.08f), r), Color(0x33000000))
+    drawPath(starPath(c, r), if (on) Brush.verticalGradient(listOf(Color(0xFFFFE680), Color(0xFFF5A623)), c.y - r, c.y + r) else Brush.verticalGradient(listOf(Color(0xFFE9E1D6), Color(0xFFD3C7B6))))
+    if (on) drawPath(starPath(c - Offset(r * 0.12f, r * 0.14f), r * 0.35f), Color(0x88FFFFFF))
+}
+
+/** 별 줄: 하나씩 퐁퐁 나타난다 */
+@Composable
+fun StarRow(stars: Int, modifier: Modifier = Modifier, size: Dp = 64.dp, animate: Boolean = true) {
+    val play = sfx()
+    val anims = remember { List(3) { Animatable(if (animate) 0f else 1f) } }
+    LaunchedEffect(stars) {
+        if (!animate) return@LaunchedEffect
+        anims.forEachIndexed { i, a ->
+            kotlinx.coroutines.delay(260)
+            if (i < stars) play(Sfx.STAR)
+            a.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow))
+        }
+    }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+        for (i in 0 until 3) {
+            val big = if (i == 1) 1.2f else 1f
+            Canvas(Modifier.size(size * big).graphicsLayer { scaleX = anims[i].value; scaleY = anims[i].value; rotationZ = (1 - anims[i].value) * -40f }) {
+                drawStar(Offset(this.size.width / 2, this.size.height / 2), this.size.width * 0.48f, i < stars)
+            }
+        }
+    }
+}
+
+/** 하얀 종이 판 */
+@Composable
+fun Panel(modifier: Modifier = Modifier, color: Color = C.Paper, padding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.shadow(8.dp, RoundedCornerShape(28.dp), ambientColor = Color(0x40A0601E), spotColor = Color(0x40A0601E))
+            .clip(RoundedCornerShape(28.dp)).background(color).border(2.dp, C.Line, RoundedCornerShape(28.dp)).padding(padding),
+        content = content,
+    )
+}
+
+/** 말풍선 (꼬리는 왼쪽) */
+@Composable
+fun SpeechBubble(text: String, modifier: Modifier = Modifier, fontSize: TextUnit = 21.sp, tailLeft: Boolean = true, color: Color = Color.White, tailDown: Boolean = false) {
+    Box(
+        modifier
+            .drawBehind {
+                val r = 22.dp.toPx()
+                val tail = 14.dp.toPx()
+                if (tailDown) {
+                    val h = size.height - tail
+                    drawRoundRect(Color(0x22000000), Offset(0f, 4f), Size(size.width, h), CornerRadius(r))
+                    drawRoundRect(color, Offset.Zero, Size(size.width, h), CornerRadius(r))
+                    val cx = size.width * 0.5f
+                    drawPath(Path().apply { moveTo(cx - tail * 0.8f, h - 2f); lineTo(cx, size.height); lineTo(cx + tail * 0.8f, h - 2f); close() }, color)
+                    return@drawBehind
+                }
+                val left = if (tailLeft) tail else 0f
+                drawRoundRect(Color(0x22000000), Offset(left, 4f), Size(size.width - tail, size.height), CornerRadius(r))
+                drawRoundRect(color, Offset(left, 0f), Size(size.width - tail, size.height), CornerRadius(r))
+                val ty = size.height * 0.5f
+                val p = if (tailLeft) Path().apply { moveTo(left + 2f, ty - tail * 0.7f); lineTo(0f, ty + tail * 0.2f); lineTo(left + 2f, ty + tail * 0.5f); close() }
+                else Path().apply { moveTo(size.width - tail - 2f, ty - tail * 0.7f); lineTo(size.width, ty + tail * 0.2f); lineTo(size.width - tail - 2f, ty + tail * 0.5f); close() }
+                drawPath(p, color)
+            }
+            .padding(
+                start = if (tailDown) 18.dp else if (tailLeft) 30.dp else 16.dp, end = if (tailDown) 18.dp else if (tailLeft) 16.dp else 30.dp,
+                top = 12.dp, bottom = if (tailDown) 26.dp else 14.dp,
+            ),
+    ) { Text(text, style = jua(fontSize), textAlign = if (tailDown) TextAlign.Center else TextAlign.Start, modifier = if (tailDown) Modifier.fillMaxWidth() else Modifier) }
+}
+
+/** 붕붕이: 통통 튀는 마스코트 */
+@Composable
+fun Mascot(modifier: Modifier, face: Face = Face.HAPPY, hat: String = "", bounce: Boolean = true) {
+    val k = if (bounce && !Motion.still) {
+        val inf = rememberInfiniteTransition(label = "mascot")
+        val b by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "b")
+        sin(b * 2 * PI.toFloat())
+    } else 0f
+    BreadArt(
+        modifier.graphicsLayer { translationY = -k * 6.dp.toPx(); rotationZ = k * 3f; scaleY = 1f + k * 0.02f },
+        doneness = 1f, face = face, hat = hat,
+    )
+}
+
+/** 붕붕이가 말해요 (목소리로도 읽는다) */
+@Composable
+fun MascotSays(text: String, modifier: Modifier = Modifier, face: Face = Face.HAPPY, mascotSize: Dp = 92.dp, speak: Boolean = true, fontSize: TextUnit = 21.sp) {
+    val talk = say()
+    val store = LocalStore.current
+    LaunchedEffect(text) { if (speak) talk(text) }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Mascot(Modifier.size(mascotSize, mascotSize * 0.75f), face, store?.equipped(io.github.poohcjs.bungeoppang.game.Slot.HAT) ?: "")
+        SpeechBubble(text, Modifier.weight(1f), fontSize)
+        Spacer(Modifier.width(6.dp))
+        RoundButton(size = 46.dp, onClick = { talk(text) }) { iconSpeaker() }
+    }
+}
+
+@Composable
+fun Pill(text: String, color: Color, modifier: Modifier = Modifier, textColor: Color = Color.White, fontSize: TextUnit = 17.sp) {
+    Box(modifier.clip(RoundedCornerShape(50)).background(color).padding(horizontal = 14.dp, vertical = 6.dp)) {
+        Text(text, style = jua(fontSize, textColor))
+    }
+}
+
+/** 동전 그림 + 금액 */
+@Composable
+fun CoinPill(coins: Int, modifier: Modifier = Modifier) {
+    Row(
+        modifier.clip(RoundedCornerShape(50)).background(Color(0xCC2B1A10)).padding(start = 6.dp, end = 14.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Canvas(Modifier.size(26.dp)) { drawCoinIcon() }
+        Spacer(Modifier.width(6.dp))
+        Text("%,d".format(coins), style = jua(19.sp, Color(0xFFFFE08A)))
+    }
+}
+
+fun DrawScope.drawCoinIcon() {
+    val c = Offset(size.width / 2, size.height / 2); val r = size.width / 2
+    drawCircle(Color(0xFFC98A1E), r, c)
+    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF0A8), Color(0xFFF5B82E)), c - Offset(r * 0.3f, r * 0.3f), r * 1.3f), r * 0.82f, c)
+    drawRoundRect(Color(0xFFC98A1E), Offset(c.x - r * 0.12f, c.y - r * 0.42f), Size(r * 0.24f, r * 0.84f), CornerRadius(r * 0.1f))
+}
+
+/** 놀이 화면 바탕: 따뜻한 부엌 벽 + 나무 조리대 */
+@Composable
+fun KitchenBackdrop(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFFFF3DC), Color(0xFFFFE7C4)), 0f, size.height))
+        // 타일 무늬
+        val step = 46.dp.toPx()
+        var y = 0f; var row = 0
+        while (y < size.height * 0.8f) {
+            var x = if (row % 2 == 0) 0f else step / 2
+            while (x < size.width + step) {
+                drawCircle(Color(0x14C98B4F), 3.dp.toPx(), Offset(x, y))
+                x += step
+            }
+            y += step * 0.7f; row++
+        }
+        // 조리대
+        val top = size.height * 0.86f
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFD9A066), Color(0xFFB97B45)), top, size.height), Offset(0f, top), Size(size.width, size.height - top))
+        drawRect(Color(0x33FFFFFF), Offset(0f, top), Size(size.width, 3.dp.toPx()))
+        for (k in 1..3) drawLine(Color(0x22000000), Offset(0f, top + (size.height - top) * k / 4f), Offset(size.width, top + (size.height - top) * k / 4f), 1.dp.toPx())
+    }
+}
+
+/** 놀이 화면 틀: 위에 닫기·제목·단계, 아래에 내용 */
+@Composable
+fun GameFrame(
+    title: String,
+    level: Int,
+    color: Color,
+    onQuit: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Box(Modifier.fillMaxSize()) {
+        KitchenBackdrop(Modifier.fillMaxSize())
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RoundButton(onClick = onQuit) { iconClose() }
+                Spacer(Modifier.width(12.dp))
+                Text(title, style = jua(26.sp), modifier = Modifier.weight(1f))
+                Pill("${level}단계", color)
+            }
+            Spacer(Modifier.height(10.dp))
+            content()
+        }
+    }
+}
+
+/** 화면 가운데 큰 알림 (맞아요! 등) */
+@Composable
+fun BoxScope.Toast(text: String?, color: Color) {
+    if (text == null) return
+    val a = remember(text) { Animatable(0f) }
+    LaunchedEffect(text) { a.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium)) }
+    Box(
+        Modifier.align(Alignment.Center).graphicsLayer { scaleX = a.value; scaleY = a.value; alpha = a.value.coerceIn(0f, 1f) }
+            .shadow(12.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(color).padding(horizontal = 30.dp, vertical = 18.dp),
+    ) { Text(text, style = jua(32.sp, Color.White), textAlign = TextAlign.Center) }
+}
+
+/** 숫자 + − 고르기 */
+@Composable
+fun Stepper(value: String, onMinus: () -> Unit, onPlus: () -> Unit, modifier: Modifier = Modifier, minusEnabled: Boolean = true, plusEnabled: Boolean = true) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ChunkyButton("−", C.Sky, Modifier.width(72.dp), enabled = minusEnabled, fontSize = 34.sp, onClick = onMinus)
+        Box(Modifier.weight(1f).height(64.dp).clip(RoundedCornerShape(20.dp)).background(Color.White).border(2.dp, C.Line, RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
+            Text(value, style = jua(30.sp))
+        }
+        ChunkyButton("+", C.Sky, Modifier.width(72.dp), enabled = plusEnabled, fontSize = 34.sp, onClick = onPlus)
+    }
+}
+
+/** 자신감 고르기 (메타인지): 붕붕이 얼굴 셋 */
+@Composable
+fun ConfidencePicker(question: String, onPick: (Int) -> Unit) {
+    Panel(Modifier.fillMaxWidth()) {
+        Text(question, style = jua(24.sp), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(Triple(2, "자신 있어요", Face.CHEER), Triple(1, "조금 헷갈려요", Face.THINK), Triple(0, "잘 모르겠어요", Face.WOW)).forEach { (v, label, face) ->
+                val play = sfx()
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(C.Cream).border(2.dp, C.Line, RoundedCornerShape(22.dp))
+                        .clickable { play(Sfx.TAP); onPick(v) }.padding(vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Mascot(Modifier.size(78.dp, 58.dp), face, bounce = false)
+                    Spacer(Modifier.height(4.dp))
+                    Text(label, style = jua(16.sp), textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+}

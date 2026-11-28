@@ -1,0 +1,140 @@
+package io.github.poohcjs.bungeoppang
+
+import androidx.activity.ComponentActivity
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import io.github.poohcjs.bungeoppang.data.GameStore
+import io.github.poohcjs.bungeoppang.game.Skill
+import io.github.poohcjs.bungeoppang.ui.App
+import io.github.poohcjs.bungeoppang.ui.LocalStore
+import io.github.poohcjs.bungeoppang.ui.Motion
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * 놀이를 처음부터 끝까지 눌러 보며, 결과 화면까지 막힘없이 가는지 (멈춤·튕김 없는지).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "w412dp-h892dp-xxhdpi")
+class GameFlowTest {
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    private lateinit var store: GameStore
+
+    private fun start(route: String) {
+        Motion.still = false
+        store = GameStore(rule.activity)
+        rule.setContent {
+            MaterialTheme { CompositionLocalProvider(LocalStore provides store) { App(route) } }
+        }
+        rule.waitForIdle()
+    }
+
+    private fun SemanticsNodeInteraction.go() { runCatching { performScrollTo() }; performClick(); rule.waitForIdle() }
+    private fun tap(text: String) = rule.onNodeWithText(text).go()
+    private fun tag(t: String) = rule.onNodeWithTag(t, useUnmergedTree = true).go()
+    private fun dump(label: String) {
+        val texts = rule.onAllNodes(androidx.compose.ui.test.hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes()
+            .mapNotNull { n -> n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }?.joinToString() }
+        println("[$label] " + texts.joinToString(" | "))
+    }
+    private fun resultShown() = rule.onNodeWithText("별 하나에 100원씩 벌었어요").assertExists()
+
+    @Test fun recipe() {
+        start("play:RECIPE")
+        tap("다 외웠어요!")
+        tap("자신 있어요")
+        tag("ing:FLOUR"); tag("ing:FLOUR")
+        tap("다 넣었어요!")
+        tap("결과 보기")
+        resultShown()
+        assertEquals(1, store.plays.size)
+        assertEquals(2, store.plays[0].confidence)
+        assertTrue(store.coins >= 100)
+    }
+
+    @Test fun bakeToTheEnd() {
+        start("play:BAKE")   // 1단계: 반죽 붓기 → 속 넣기 → 뒤집기 → 꺼내기
+        tap("다 외웠어요! 굽기 시작")
+        tag("tool:FLIP")     // 아직 반죽도 안 부었는데 뒤집기 → 순서 실수
+        rule.onNodeWithText("앗, 그 전에 할 일이 있어요. 다시 생각해 봐요!", substring = true).assertExists()
+        tag("tool:PITCHER")
+        tag("tool:SCOOP")    // 굽기 시작: 시간이 흘러 다 탈 때까지 기다린 셈
+        rule.onNodeWithText("앗, 탔어요! 그래도 뒤집어 봐요.").assertExists()
+        tag("tool:FLIP")
+        tag("tool:TONGS")
+        rule.mainClock.advanceTimeBy(1_500)
+        tap("결과 보기")
+        resultShown()
+        // 순서 실수 1번 + 앞뒤 모두 탐 → 별 1개
+        assertEquals(1, store.plays.single().stars)
+    }
+
+    @Test fun orderTwoCustomers() {
+        start("play:ORDER")
+        repeat(2) { i ->
+            tap("다 들었어요!")
+            val f = io.github.poohcjs.bungeoppang.game.Filling.entries.first { rule.onAllNodesWithTag("tray:${it.name}", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+            tag("tray:${f.name}")
+            tap("드리기")
+            tap(if (i == 0) "다음 손님 받기" else "결과 보기")
+        }
+        resultShown()
+        assertEquals(Skill.ORDER, store.plays.single().skill)
+    }
+
+    @Test fun changeLevelOne() {
+        start("play:CHANGE")   // 500원짜리 1개, 1000원 → 거스름돈 500원
+        repeat(2) { i ->
+            tag("money:500")
+            tap("다 줬어요!")
+            tap(if (i == 0) "다음 손님" else "결과 보기")
+        }
+        resultShown()
+        assertEquals(3, store.plays.single().stars)
+    }
+
+    @Test fun packRunsToTheEnd() {
+        start("play:PACK")
+        tap("준비됐어요!")
+        rule.mainClock.advanceTimeBy(40_000)
+        rule.waitForIdle()
+        tap("결과 보기")
+        resultShown()
+    }
+
+    @Test fun priceThreeRoundsAndReflect() {
+        start("play:PRICE")
+        repeat(3) { i ->
+            tap("이 가격으로 정했어요!")
+            tap("가게 문 열기!")
+            rule.mainClock.advanceTimeBy(9_000)
+            rule.waitForIdle()
+            tap(if (i < 2) "다른 가격으로 또 팔기" else "기록장 살펴보기")
+        }
+        tag("reflect:800")
+        tap("결과 보기")
+        resultShown()
+    }
+
+    @Test fun dayEndCountsTheDay() {
+        start("dayend")
+        Motion.still = true   // 가게(첫 화면)로 돌아가면 눈이 계속 내리므로
+        rule.mainClock.advanceTimeBy(3_000)
+        tap("가게로 돌아가기")
+        assertEquals(1, store.daysDone)
+        assertEquals(1, store.streak())
+    }
+}

@@ -1,0 +1,190 @@
+package io.github.poohcjs.bungeoppang.ui.screens
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.poohcjs.bungeoppang.audio.Sfx
+import io.github.poohcjs.bungeoppang.game.Animal
+import io.github.poohcjs.bungeoppang.game.Slot
+import io.github.poohcjs.bungeoppang.ui.C
+import io.github.poohcjs.bungeoppang.ui.ChunkyButton
+import io.github.poohcjs.bungeoppang.ui.CoinPill
+import io.github.poohcjs.bungeoppang.ui.LocalStore
+import io.github.poohcjs.bungeoppang.ui.Mascot
+import io.github.poohcjs.bungeoppang.ui.Pill
+import io.github.poohcjs.bungeoppang.ui.RoundButton
+import io.github.poohcjs.bungeoppang.ui.SpeechBubble
+import io.github.poohcjs.bungeoppang.ui.art.Face
+import io.github.poohcjs.bungeoppang.ui.art.Mood
+import io.github.poohcjs.bungeoppang.ui.art.StallLayout
+import io.github.poohcjs.bungeoppang.ui.art.StallScene
+import io.github.poohcjs.bungeoppang.ui.art.drawAnimal
+import io.github.poohcjs.bungeoppang.ui.art.drawFish
+import io.github.poohcjs.bungeoppang.ui.iconGear
+import io.github.poohcjs.bungeoppang.ui.jua
+import io.github.poohcjs.bungeoppang.ui.say
+import io.github.poohcjs.bungeoppang.ui.sfx
+import kotlinx.coroutines.launch
+
+/** 흐르는 시간 (초): 그림 움직임용 */
+@Composable
+fun rememberClock(): Float {
+    var t by remember { mutableFloatStateOf(3.2f) }
+    LaunchedEffect(Unit) {
+        if (io.github.poohcjs.bungeoppang.ui.Motion.still) return@LaunchedEffect
+        val start = withFrameNanos { it }
+        while (true) withFrameNanos { t = (it - start) / 1e9f }
+    }
+    return t
+}
+
+private val greetings = listOf(
+    "어서 와요! 오늘도 맛있는 붕어빵을 팔아 볼까요?",
+    "나는 붕붕이! 같이 붕어빵 가게를 꾸려요.",
+    "천천히 해도 괜찮아요. 하나씩 해 봐요!",
+    "기억하고, 생각하고, 셈하면 가게가 쑥쑥 커져요!",
+    "붕어빵 냄새가 솔솔~ 손님이 기다려요!",
+    "모르면 붕붕이에게 물어봐요. 🔊 단추를 누르면 다시 말해 줘요.",
+)
+
+@Composable
+fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFriends: () -> Unit, onReport: () -> Unit, onSettings: () -> Unit) {
+    val store = LocalStore.current!!
+    val t = rememberClock()
+    val talk = say()
+    val play = sfx()
+    var line by remember { mutableIntStateOf(0) }
+    var face by remember { mutableIntStateOf(0) }
+    val jump = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { talk(greetings[0]) }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val W = maxWidth; val H = maxHeight
+        StallScene(Modifier.fillMaxSize(), t, store.equipped(Slot.AWNING), store.equipped(Slot.LIGHTS), store.equipped(Slot.FRIEND))
+
+        // 붕붕이 (계산대 뒤에 서 있는 가게 주인). 누르면 폴짝 뛰며 말한다
+        val mw = W * StallLayout.MASCOT_W
+        val mh = mw * 0.75f
+        Box(
+            Modifier.offset(x = W * StallLayout.MASCOT_CX - mw / 2, y = H * StallLayout.COUNTER_Y - mh * 0.92f)
+                .size(mw, mh)
+                .graphicsLayer { translationY = -jump.value * 40.dp.toPx() }
+                .clickable(remember { MutableInteractionSource() }, null) {
+                    line = (line + 1) % greetings.size
+                    face = (face + 1) % 3
+                    play(Sfx.POP)
+                    talk(greetings[line])
+                    scope.launch { jump.snapTo(0f); jump.animateTo(1f, spring(0.4f, Spring.StiffnessMedium)); jump.animateTo(0f, spring(0.5f, Spring.StiffnessMediumLow)) }
+                },
+        ) {
+            Mascot(Modifier.fillMaxSize(), listOf(Face.HAPPY, Face.CHEER, Face.WOW)[face], store.equipped(Slot.HAT))
+        }
+
+        // 위: 제목, 돈, 출석, 설정
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CoinPill(store.coins)
+                Spacer(Modifier.width(8.dp))
+                val streak = store.streak()
+                if (streak > 0) Pill("${streak}일 연속", Color(0xCCE8455F))
+                Spacer(Modifier.weight(1f))
+                RoundButton(size = 46.dp, onClick = onSettings) { iconGear(C.InkSoft) }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "냠냠 붕어빵 가게", style = jua(34.sp, Color(0xFFFFF4D6)).copy(shadow = Shadow(Color(0x88000000), Offset(0f, 4f), 8f)),
+                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+            )
+        }
+
+        // 말풍선 (가게 안쪽 위)
+        SpeechBubble(
+            greetings[line], Modifier.offset(x = W * 0.12f, y = H * 0.37f).width(W * 0.76f), fontSize = 18.sp, tailDown = true,
+            color = Color(0xF7FFFFFF),
+        )
+
+        // 아래: 단추들
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ChunkyButton("${store.daysDone + 1}일째 장사 시작!", C.Red, Modifier.fillMaxWidth(), height = 70.dp, fontSize = 28.sp, sound = Sfx.BELL, onClick = onDay)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HomeTile("놀이 고르기", C.Sky, Modifier.weight(1f), onMenu) { drawFish(Offset(size.width * 0.08f, size.height * 0.2f), size.width * 0.84f, 1f) }
+                HomeTile("가게 꾸미기", C.Purple, Modifier.weight(1f), onShop) { drawAwningIcon() }
+                HomeTile("손님 도감", C.Mint, Modifier.weight(1f), onFriends) { drawAnimal(Animal.RABBIT, Offset(size.width / 2, size.height), size.height * 1.05f, Mood.HAPPY) }
+            }
+            Text(
+                "선생님·보호자: 학습 기록 보기", style = jua(15.sp, Color(0xFF6B5A8A)),
+                modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(50)).background(Color(0xB3FFFFFF))
+                    .clickable { play(Sfx.TAP); onReport() }.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeTile(label: String, color: Color, modifier: Modifier, onClick: () -> Unit, icon: DrawScope.() -> Unit) {
+    val play = sfx()
+    Column(
+        modifier.shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color(0xF7FFFBF3))
+            .border(3.dp, color, RoundedCornerShape(24.dp)).clickable { play(Sfx.TAP); onClick() }.padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Canvas(Modifier.size(64.dp, 46.dp)) { icon() }
+        Spacer(Modifier.height(4.dp))
+        Text(label, style = jua(17.sp, color.let { C.run { it.darker(0.75f) } }))
+    }
+}
+
+private fun DrawScope.drawAwningIcon() {
+    val w = size.width; val h = size.height
+    for (k in 0 until 6) {
+        drawRect(if (k % 2 == 0) Color(0xFFB07CF5) else Color(0xFFFFF6E8), Offset(w * k / 6f, h * 0.15f), androidx.compose.ui.geometry.Size(w / 6f + 1f, h * 0.45f))
+        drawArc(if (k % 2 == 0) Color(0xFFB07CF5) else Color(0xFFFFF6E8), 0f, 180f, true, Offset(w * k / 6f, h * 0.45f), androidx.compose.ui.geometry.Size(w / 6f, h * 0.3f))
+    }
+    drawRect(Color(0xFF9C6232), Offset(w * 0.1f, h * 0.6f), androidx.compose.ui.geometry.Size(w * 0.05f, h * 0.4f))
+    drawRect(Color(0xFF9C6232), Offset(w * 0.85f, h * 0.6f), androidx.compose.ui.geometry.Size(w * 0.05f, h * 0.4f))
+}
