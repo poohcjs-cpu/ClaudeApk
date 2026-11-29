@@ -286,6 +286,8 @@ private fun areaHelp(s: Skill) = when (s) {
     Skill.CHANGE -> "돈 세기, 덧셈·뺄셈, 문제를 두 걸음으로 나눠 풀기"
     Skill.PACK -> "선택적 주의, 누르지 않고 참기, 규칙이 바뀌면 바꾸기"
     Skill.FORECAST -> "기록(일지)에서 규칙 찾기, 단서를 더하고 빼서 예측하기, 결과와 견주어 되돌아보기"
+    Skill.TIMER -> "속으로 시간 세기(시간 감각), 서두르지 않고 기다리기, 꺼내기 전에 '내 느낌' 짐작하고 맞춰 보기"
+    Skill.PATTERN -> "되풀이·늘어남 규칙 찾기(귀납 추론), 다음에 올 것 예측하기, 두 가지를 나눠 보기"
 }
 
 @Composable

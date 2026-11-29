@@ -596,3 +596,292 @@ fun Random.nextGaussian(): Double {
     do { u = nextDouble() * 2 - 1; v = nextDouble() * 2 - 1; s = u * u + v * v } while (s >= 1 || s == 0.0)
     return u * kotlin.math.sqrt(-2 * kotlin.math.ln(s) / s)
 }
+
+// ═══ 7. 마음속 시계: 뚜껑을 덮고 속으로 세어 알맞을 때 꺼내기 (시간 감각·참기·자기 점검) ═══
+/** SEE: 숫자와 똑딱 소리를 끝까지 · FADE: 처음 몇 초만 보이고 나머지는 속으로 · HIDDEN: 처음부터 속으로 */
+enum class TimerMode { SEE, FADE, HIDDEN }
+
+/** 한 번 굽기: 몇 초에 꺼내야 하는지, 몇 초까지 보여 주는지, 손님이 말을 거는 때(초) */
+data class TimerRound(val seconds: Int, val mode: TimerMode, val visible: Int, val distractAt: Float?)
+
+data class TimerTask(val rounds: List<TimerRound>, val slow: Boolean) {
+    /** 뚜껑을 열기 전에 '내 느낌'을 묻는다 (보면서 세는 단계는 묻지 않는다) */
+    fun askFeel(r: TimerRound) = r.mode != TimerMode.SEE
+}
+
+/** 꺼낸 뒤의 내 느낌 / 실제 결과 */
+enum class Feel(val label: String, val short: String) {
+    EARLY("일찍 꺼낸 것 같아요", "일찍"), RIGHT("딱 맞은 것 같아요", "딱 맞게"), LATE("늦게 꺼낸 것 같아요", "늦게"),
+}
+
+/** 세 번 굽고 본 나의 버릇 */
+enum class Tendency { ACCURATE, EARLY, LATE, MIXED }
+
+object Timer {
+    const val ROUNDS = 3
+
+    private data class T(val secs: List<Int>, val mode: TimerMode, val visible: Int, val distract: Boolean)
+
+    private val S = TimerMode.SEE; private val F = TimerMode.FADE; private val H = TimerMode.HIDDEN
+
+    /** 1단계는 보면서 5초, 차츰 속으로 세는 시간이 길어진다 */
+    private val table = listOf(
+        T(listOf(5), S, 5, false),
+        T(listOf(8), S, 8, false),
+        T(listOf(5), F, 3, false),
+        T(listOf(8), F, 4, false),
+        T(listOf(10), F, 5, false),
+        T(listOf(10), F, 3, false),
+        T(listOf(5), H, 0, false),
+        T(listOf(8), H, 0, false),
+        T(listOf(10), H, 0, false),
+        T(listOf(8, 10, 12), H, 0, false),
+        T(listOf(10, 12, 15), H, 0, true),
+        T(listOf(12, 15, 20), H, 0, true),
+    )
+
+    fun make(level: Int, rnd: Random, slow: Boolean = false): TimerTask {
+        val t = table.at(level)
+        // 같은 시간을 세 번 (앞에서 받은 느낌으로 고쳐 볼 수 있게), 높은 단계는 시간이 바뀐다
+        val secs = if (t.secs.size == 1) List(ROUNDS) { t.secs[0] } else t.secs.shuffled(rnd)
+        return TimerTask(secs.map { s ->
+            TimerRound(s, t.mode, t.visible.coerceAtMost(s), if (t.distract) s * (0.3f + rnd.nextFloat() * 0.35f) else null)
+        }, slow)
+    }
+
+    /** '딱 좋아요' 범위 (초): 짧은 시간은 0.6초, 길면 12% */
+    fun good(target: Int, slow: Boolean = false) = maxOf(0.6f, target * 0.12f) * (if (slow) 1.3f else 1f)
+
+    /** '조금 아쉬워요' 범위 (초) */
+    fun ok(target: Int, slow: Boolean = false) = maxOf(1.2f, target * 0.25f) * (if (slow) 1.3f else 1f)
+
+    /** 3: 딱 좋아요 · 2: 조금 일찍/늦게 · 1: 많이 일찍/늦게 */
+    fun grade(target: Int, tap: Float, slow: Boolean = false): Int {
+        val e = abs(tap - target)
+        return when { e <= good(target, slow) -> 3; e <= ok(target, slow) -> 2; else -> 1 }
+    }
+
+    fun feel(target: Int, tap: Float, slow: Boolean = false): Feel = when {
+        tap < target - good(target, slow) -> Feel.EARLY
+        tap > target + good(target, slow) -> Feel.LATE
+        else -> Feel.RIGHT
+    }
+
+    /** 뚜껑을 열면 보이는 빵 색: 일찍 꺼내면 허옇고, 늦으면 갈색·탄 색 (굽기 놀이와 같은 색) */
+    fun doneness(target: Int, tap: Float, slow: Boolean = false): Float {
+        val e = tap - target
+        val g = good(target, slow); val o = ok(target, slow)
+        val a = abs(e)
+        val k = if (a <= g) a / g * 0.22f else 0.22f + (a - g) / (o - g) * 0.33f
+        return if (e < 0) (1f - k).coerceAtLeast(0.15f) else (1f + k * 1.1f).coerceAtMost(2f)
+    }
+
+    fun label(target: Int, tap: Float, slow: Boolean = false): String {
+        val gr = grade(target, tap, slow)
+        val early = tap < target
+        return when {
+            gr == 3 -> "노릇노릇 딱 좋아요!"
+            gr == 2 && early -> "조금 덜 익었어요."
+            gr == 2 -> "조금 많이 익었어요."
+            early -> "덜 익었어요."
+            else -> "앗, 탔어요!"
+        }
+    }
+
+    /** 세 판 중 별: 판마다 받은 점수의 평균 */
+    fun stars(grades: List<Int>): Int = if (grades.isEmpty()) 1 else grades.average().roundToInt().coerceIn(1, 3)
+
+    /** 빨리 세는 버릇 / 늦게 세는 버릇 (두 번 넘게 같은 쪽으로 벗어나면) */
+    fun tendency(targets: List<Int>, taps: List<Float>, slow: Boolean = false): Tendency {
+        val feels = targets.indices.map { feel(targets[it], taps[it], slow) }
+        val early = feels.count { it == Feel.EARLY }; val late = feels.count { it == Feel.LATE }
+        val half = (feels.size + 1) / 2
+        return when {
+            early == 0 && late == 0 -> Tendency.ACCURATE
+            early >= half && late == 0 -> Tendency.EARLY
+            late >= half && early == 0 -> Tendency.LATE
+            early > 0 && late > 0 -> Tendency.MIXED
+            else -> Tendency.ACCURATE
+        }
+    }
+
+    fun tendencyText(t: Tendency): String = when (t) {
+        Tendency.ACCURATE -> "속으로 세는 시계가 아주 정확해요!"
+        Tendency.EARLY -> "조금 빨리 세는 편이에요. '붕어빵 하나, 붕어빵 둘…' 하고 천천히 세어 봐요."
+        Tendency.LATE -> "조금 늦게 세는 편이에요. 숫자를 놓치지 않게 또박또박 세어 봐요."
+        Tendency.MIXED -> "빠를 때도 늦을 때도 있어요. 늘 같은 빠르기로 '붕어빵 하나, 붕어빵 둘…' 세어 봐요."
+    }
+}
+
+// ═══ 8. 다음 손님 맞히기: 줄의 규칙을 찾아 다음을 예측하기 (규칙 찾기·귀납 추론) ═══
+/** 줄에 선 한 칸: 손님(동물) · 붕어빵 맛 · 산 개수 중 하나나 둘 */
+data class PItem(val animal: Animal? = null, val filling: Filling? = null, val count: Int = 0)
+
+/** REPEAT: 되풀이 · COUNT: 개수가 일정하게 늘거나 줄기 · GROW: 점점 늘어나는 되풀이 · TWO_*: 두 가지가 따로 바뀜 */
+enum class PKind { REPEAT, COUNT, GROW, TWO_COUNT, TWO_CYCLE }
+
+data class PatternTask(
+    val kind: PKind,
+    /** 정답까지 들어 있는 줄 (ask 자리는 '?'로 가려 보인다) */
+    val seq: List<PItem>,
+    val ask: Int,
+    val options: List<PItem>,
+    /** 도움말 묶음: 줄을 앞에서부터 이 길이씩 묶어 보여 준다 (없으면 빈 목록) */
+    val chunks: List<Int>,
+    /** COUNT: 한 칸마다 늘어나는 수 */
+    val step: Int,
+    val question: String,
+    val rule: String,
+) {
+    val answer: PItem get() = seq[ask]
+    val middle: Boolean get() = ask < seq.lastIndex
+}
+
+object Pattern {
+    const val ROUNDS = 4
+    const val MAX_COUNT = 15
+
+    private val AB = listOf(0, 1); private val AABB = listOf(0, 0, 1, 1); private val ABC = listOf(0, 1, 2)
+    private val AAB = listOf(0, 0, 1); private val ABB = listOf(0, 1, 1); private val ABCD = listOf(0, 1, 2, 3)
+    private val AABBCC = listOf(0, 0, 1, 1, 2, 2)
+
+    private data class G(val kind: PKind, val unit: List<Int> = emptyList(), val step: Int = 0, val middle: Boolean = false)
+    private fun r(u: List<Int>, mid: Boolean = false) = G(PKind.REPEAT, u, middle = mid)
+    private fun c(step: Int, mid: Boolean = false) = G(PKind.COUNT, step = step, middle = mid)
+
+    /** (이 단계의 새 규칙들, 익숙한 규칙들, 고를 수 있는 답 수) */
+    private data class L(val main: List<G>, val warm: List<G>, val options: Int)
+
+    private val table = listOf(
+        L(listOf(r(AB)), listOf(r(AB)), 2),
+        L(listOf(r(AB), r(AABB)), listOf(r(AB)), 3),
+        L(listOf(r(ABC)), listOf(r(AB), r(AABB)), 3),
+        L(listOf(r(AAB), r(ABB)), listOf(r(ABC), r(AABB)), 3),
+        L(listOf(c(1)), listOf(r(AAB), r(ABB), r(ABC)), 3),
+        L(listOf(r(AB, true), r(AABB, true), r(ABC, true), r(AAB, true)), listOf(c(1)), 3),
+        L(listOf(c(2)), listOf(c(1, true), r(ABB, true)), 4),
+        L(listOf(r(ABCD), r(AABBCC)), listOf(c(2), r(ABC, true)), 4),
+        L(listOf(G(PKind.TWO_COUNT)), listOf(r(ABCD, true), r(AABBCC), c(2, true)), 4),
+        L(listOf(G(PKind.GROW)), listOf(G(PKind.TWO_COUNT), c(2, true), r(AABBCC, true)), 4),
+        L(listOf(c(-1), c(-2), c(3)), listOf(G(PKind.GROW), G(PKind.TWO_COUNT)), 4),
+        L(listOf(G(PKind.TWO_CYCLE), G(PKind.TWO_CYCLE, middle = true)), listOf(c(-2, true), c(3, true), G(PKind.GROW)), 4),
+    )
+
+    /** 한 판 = 네 문제: 익숙한 것으로 몸풀기 → 새 규칙 → 섞어서 → 새 규칙 */
+    fun make(level: Int, rnd: Random, exclude: Animal? = null): List<PatternTask> {
+        val l = table.at(level)
+        val gens = listOf(l.warm.random(rnd), l.main.random(rnd), (l.main + l.warm).random(rnd), l.main.random(rnd))
+        val out = ArrayList<PatternTask>()
+        for (g in gens) {
+            // 바로 앞 문제와 똑같은 줄은 피한다
+            val animalsOnly = level <= 2
+            var t = one(g, l.options, rnd, exclude, animalsOnly)
+            repeat(5) { if (out.lastOrNull()?.seq == t.seq) t = one(g, l.options, rnd, exclude, animalsOnly) }
+            out += t
+        }
+        return out
+    }
+
+    private val fillings = listOf(Filling.RED_BEAN, Filling.CUSTARD, Filling.SWEET_POTATO, Filling.CHOCO, Filling.CHEESE, Filling.MATCHA)
+
+    /** 생김새가 비슷한 동물 무리: 한 줄에는 서로 다른 무리에서 먼저 고른다 (그림이 헷갈려서 틀리지 않게) */
+    private val looks = listOf(
+        listOf(Animal.DOG, Animal.BEAR, Animal.HAMSTER), listOf(Animal.CAT, Animal.FOX),
+        listOf(Animal.PANDA, Animal.PENGUIN), listOf(Animal.RABBIT, Animal.PIG, Animal.CHICK),
+    )
+
+    private fun animals(rnd: Random, exclude: Animal?): List<Animal> {
+        val groups = looks.map { g -> g.filter { it != exclude }.shuffled(rnd) }.filter { it.isNotEmpty() }.shuffled(rnd)
+        val first = groups.map { it.first() }
+        return first + groups.flatMap { it.drop(1) }.shuffled(rnd)
+    }
+
+    private fun name(p: PItem): String = p.animal?.label ?: p.filling?.label ?: "${p.count}개"
+
+    private fun one(g: G, nOpt: Int, rnd: Random, exclude: Animal?, animalsOnly: Boolean): PatternTask {
+        // 되풀이 줄은 손님(동물)일 때가 많고, 가끔 붕어빵 맛 (처음 두 단계는 손님만)
+        val syms: List<PItem> = if (animalsOnly || rnd.nextInt(3) != 0) animals(rnd, exclude).take(6).map { PItem(animal = it) }
+            else fillings.shuffled(rnd).map { PItem(filling = it) }
+        val byAnimal = syms[0].animal != null
+        fun ask(n: Int, unit: Int) = if (g.middle) rnd.nextInt(unit.coerceAtMost(n - 2), n - 1) else n - 1
+        fun opts(answer: PItem, pool: List<PItem>): List<PItem> = (listOf(answer) + pool.filter { it != answer }.distinct().take(nOpt - 1)).shuffled(rnd)
+        return when (g.kind) {
+            PKind.REPEAT -> {
+                val u = g.unit
+                // 묶음이 적어도 한 번 넘게 보이게, 정답이 늘 같은 자리에 오지 않게
+                val n = if (u.size >= 4) rnd.nextInt(8, 11) else 2 * u.size + rnd.nextInt(u.size) + 1
+                val seq = List(n) { syms[u[it % u.size]] }
+                val a = ask(n, u.size)
+                val used = u.distinct().map { syms[it] }
+                val rule = when (u) {
+                    AB -> "${name(used[0])}, ${iGa(name(used[1]))} 번갈아 ${if (byAnimal) "와요" else "나와요"}."
+                    AABB -> "${name(used[0])} 둘, ${name(used[1])} 둘씩 번갈아 ${if (byAnimal) "와요" else "나와요"}."
+                    else -> "'${u.joinToString(", ") { name(syms[it]) }}' 차례가 되풀이돼요."
+                }
+                PatternTask(g.kind, seq, a, opts(seq[a], used + syms.drop(used.size)), List((n + u.size - 1) / u.size) { u.size }, 0,
+                    question(byAnimal, a < n - 1), rule)
+            }
+            PKind.COUNT -> {
+                val d = g.step
+                val s = when (d) { 1 -> rnd.nextInt(1, 4); 2 -> rnd.nextInt(1, 4); 3 -> rnd.nextInt(1, 3); -1 -> rnd.nextInt(5, 9); else -> rnd.nextInt(9, 13) }
+                val n = 5
+                val seq = List(n) { PItem(count = s + d * it) }
+                val a = ask(n, 2)
+                val ans = seq[a].count
+                val pool = listOf(ans - 1, ans + 1, ans + d, ans - d, ans + 2, ans - 2, ans + 3, ans - 3).distinct().filter { it in 1..MAX_COUNT && it != ans }
+                val rule = if (d > 0) "손님마다 붕어빵을 ${d}개씩 더 많이 사요." else "손님마다 붕어빵을 ${-d}개씩 더 적게 사요."
+                PatternTask(g.kind, seq, a, opts(seq[a], pool.map { PItem(count = it) }), emptyList(), d,
+                    if (a < n - 1) "빈칸 손님은 붕어빵을 몇 개 샀을까요?" else "다음 손님은 붕어빵을 몇 개 살까요?", rule)
+            }
+            PKind.GROW -> {
+                // A B / A A B / A A A B / A A A A B
+                val A = syms[0]; val B = syms[1]
+                val full = (1..4).flatMap { k -> List(k) { A } + B }
+                val n = listOf(9, 12, 14).random(rnd)
+                val seq = full.take(n)
+                val rule = "${iGa(name(A))} 1번, 2번, 3번… 하나씩 늘어나고, 그 사이마다 ${iGa(name(B))} 한 번 ${if (byAnimal) "와요" else "나와요"}."
+                PatternTask(g.kind, seq, n - 1, opts(seq[n - 1], syms), listOf(2, 3, 4, 5), 0, question(byAnimal, false), rule)
+            }
+            PKind.TWO_COUNT -> {
+                val an = animals(rnd, exclude).take(2)
+                val s = rnd.nextInt(1, 4)
+                val n = rnd.nextInt(5, 7)
+                val seq = List(n) { PItem(animal = an[it % 2], count = s + it) }
+                val ans = seq[n - 1]
+                val other = an.first { it != ans.animal }
+                val wrongC = if (rnd.nextBoolean() || ans.count <= 1) ans.count + 1 else ans.count - 1
+                val options = listOf(ans, PItem(other, count = ans.count), PItem(ans.animal, count = wrongC), PItem(other, count = wrongC))
+                PatternTask(g.kind, seq, n - 1, options.take(nOpt).shuffled(rnd), List((n + 1) / 2) { 2 }, 1,
+                    "다음 손님은 누구이고, 붕어빵을 몇 개 살까요?",
+                    "${an[0].label}, ${iGa(an[1].label)} 번갈아 오고, 붕어빵은 1개씩 더 많이 사요.")
+            }
+            PKind.TWO_CYCLE -> {
+                val an = animals(rnd, exclude).take(2)
+                val fl = fillings.take(4).shuffled(rnd).take(3)
+                val n = rnd.nextInt(7, 10)
+                val seq = List(n) { PItem(animal = an[it % 2], filling = fl[it % 3]) }
+                val a = ask(n, 3)
+                val ans = seq[a]
+                val other = an.first { it != ans.animal }
+                val wrongF = fl.filter { it != ans.filling }.random(rnd)
+                val options = listOf(ans, PItem(other, ans.filling), PItem(ans.animal, wrongF), PItem(other, wrongF))
+                PatternTask(g.kind, seq, a, options.take(nOpt).shuffled(rnd), emptyList(), 0,
+                    if (a < n - 1) "빈칸 손님은 누구이고, 무슨 맛을 샀을까요?" else "다음 손님은 누구이고, 무슨 맛을 살까요?",
+                    "손님은 '${an[0].label}, ${an[1].label}' 차례로, 붕어빵 맛은 '${fl.joinToString(", ") { it.label }}' 차례로 돌아요.")
+            }
+        }.also { check(it.answer in it.options) }
+    }
+
+    private fun question(byAnimal: Boolean, middle: Boolean) = when {
+        byAnimal && middle -> "빈칸에는 어떤 손님이 왔을까요?"
+        byAnimal -> "다음에는 어떤 손님이 올까요?"
+        middle -> "빈칸에는 무슨 맛 붕어빵이 있을까요?"
+        else -> "다음에는 무슨 맛 붕어빵이 나올까요?"
+    }
+
+    /** 처음에 맞히면 1, 도움말 보고 다시 해서 맞히면 반 */
+    fun stars(firstTry: Int, retried: Int): Int {
+        val score = firstTry + retried * 0.5f
+        return when { firstTry >= ROUNDS -> 3; score >= 2.5f -> 2; else -> 1 }
+    }
+}

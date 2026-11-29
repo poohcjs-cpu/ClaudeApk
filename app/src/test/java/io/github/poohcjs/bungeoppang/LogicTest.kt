@@ -19,6 +19,12 @@ import io.github.poohcjs.bungeoppang.game.Recipe
 import io.github.poohcjs.bungeoppang.game.Skill
 import io.github.poohcjs.bungeoppang.game.Step
 import io.github.poohcjs.bungeoppang.game.Animal
+import io.github.poohcjs.bungeoppang.game.Feel
+import io.github.poohcjs.bungeoppang.game.PKind
+import io.github.poohcjs.bungeoppang.game.Pattern
+import io.github.poohcjs.bungeoppang.game.Tendency
+import io.github.poohcjs.bungeoppang.game.Timer
+import io.github.poohcjs.bungeoppang.game.TimerMode
 import io.github.poohcjs.bungeoppang.game.eulReul
 import io.github.poohcjs.bungeoppang.game.won
 import org.junit.Assert.assertEquals
@@ -160,6 +166,81 @@ class LogicTest {
         assertEquals(3, Pack.score(t, all).stars)
         assertTrue(Pack.score(t, t.items.indices.toSet()).accuracy < 1f)
         assertEquals(Bakedness.GOLDEN, Bakedness.entries.first { Pack.golden().test(it, Filling.RED_BEAN) })
+    }
+
+    @Test fun timerRoundsGrowAndGradeFairly() {
+        for (level in 1..MAX_LEVEL) repeat(20) {
+            val t = Timer.make(level, Random(level * 13 + it))
+            assertEquals(Timer.ROUNDS, t.rounds.size)
+            t.rounds.forEach { r ->
+                assertTrue(r.seconds in 5..20)
+                assertTrue(r.visible <= r.seconds)
+                if (r.mode == TimerMode.SEE) assertEquals(r.seconds, r.visible)
+                if (r.mode == TimerMode.HIDDEN) assertEquals(0, r.visible)
+                r.distractAt?.let { d -> assertTrue("손님은 세는 도중에 온다", d > 0 && d < r.seconds) }
+                assertEquals(r.mode != TimerMode.SEE, t.askFeel(r))
+            }
+            if (level == 1) assertTrue(t.rounds.all { r -> r.seconds == 5 && r.mode == TimerMode.SEE })
+            if (level == MAX_LEVEL) assertTrue(t.rounds.all { r -> r.mode == TimerMode.HIDDEN && r.distractAt != null })
+        }
+        // 5초: 0.6초 안은 딱 좋아요, 1.25초 안은 조금 아쉬워요
+        assertEquals(3, Timer.grade(5, 5.5f)); assertEquals(3, Timer.grade(5, 4.45f))
+        assertEquals(2, Timer.grade(5, 4.0f)); assertEquals(1, Timer.grade(5, 3.0f)); assertEquals(1, Timer.grade(5, 13f))
+        // 긴 시간은 더 너그럽게 (20초: 2.4초)
+        assertEquals(3, Timer.grade(20, 22.2f)); assertEquals(2, Timer.grade(20, 24f))
+        // 천천히 모드는 더 너그럽게
+        assertEquals(3, Timer.grade(5, 5.7f, slow = true))
+        // 빵 색: 일찍 → 허옇고, 딱 → 노릇, 늦게 → 갈색, 끝까지 → 탐
+        assertTrue(Timer.doneness(5, 2f) < 0.6f)
+        assertTrue(Timer.doneness(5, 5f) == 1f)
+        assertTrue(Timer.doneness(5, 5.4f) in 1f..1.32f && Timer.doneness(5, 4.6f) in 0.72f..1f)
+        assertEquals(2f, Timer.doneness(5, 13f), 0.001f)
+        assertEquals(Feel.EARLY, Timer.feel(10, 8f)); assertEquals(Feel.RIGHT, Timer.feel(10, 10.8f)); assertEquals(Feel.LATE, Timer.feel(10, 12f))
+        assertEquals(Tendency.EARLY, Timer.tendency(listOf(5, 5, 5), listOf(3.9f, 4.2f, 5.1f)))
+        assertEquals(Tendency.LATE, Timer.tendency(listOf(5, 5, 5), listOf(6.2f, 6f, 5.1f)))
+        assertEquals(Tendency.MIXED, Timer.tendency(listOf(5, 5, 5), listOf(3.9f, 6.2f, 5f)))
+        assertEquals(Tendency.ACCURATE, Timer.tendency(listOf(5, 5, 5), listOf(5f, 4.8f, 5.3f)))
+        assertEquals(3, Timer.stars(listOf(3, 3, 2))); assertEquals(2, Timer.stars(listOf(3, 2, 2))); assertEquals(1, Timer.stars(listOf(1, 1, 2)))
+    }
+
+    @Test fun patternsHaveOneFindableAnswer() {
+        for (level in 1..MAX_LEVEL) repeat(80) {
+            val tasks = Pattern.make(level, Random(level * 7919 + it), exclude = Animal.CAT)
+            assertEquals(Pattern.ROUNDS, tasks.size)
+            tasks.forEach { t ->
+                val where = "단계 $level, ${t.kind} ${t.seq} ? ${t.ask}"
+                assertTrue(where, t.answer in t.options)
+                assertEquals(where, t.options.size, t.options.distinct().size)
+                assertEquals(where, if (level == 1) 2 else if (level <= 6) 3 else 4, t.options.size)
+                assertTrue(where, t.seq.none { p -> p.animal == Animal.CAT })
+                assertTrue(where, t.seq.size in 5..14 && t.ask in 1..t.seq.lastIndex)
+                // 물어보는 칸 앞에 규칙을 알아볼 만큼 보인다
+                assertTrue(where, t.ask >= 2)
+                // 규칙이 다른 답을 허락하지 않는다: 보이는 칸들을 만족하는 '되풀이 묶음'이 정답과 다른 답을 내지 않는지
+                if (t.kind == PKind.REPEAT) {
+                    val period = t.chunks.first()
+                    assertTrue(where, t.seq.indices.all { i -> t.seq[i] == t.seq[i % period] })
+                    // 정답이 아닌 보기는 그 자리의 규칙과 어긋난다
+                    t.options.filter { o -> o != t.answer }.forEach { o -> assertTrue(where, o != t.seq[t.ask % period]) }
+                    // 묶음이 적어도 한 번은 통째로 보인 뒤에 묻는다
+                    assertTrue(where, t.ask >= period)
+                }
+                if (t.kind == PKind.COUNT) {
+                    assertTrue(where, t.seq.all { p -> p.count in 1..Pattern.MAX_COUNT })
+                    assertTrue(where, t.seq.zipWithNext().all { (a, b) -> b.count - a.count == t.step })
+                    assertTrue(where, t.options.all { o -> o.count in 1..Pattern.MAX_COUNT })
+                }
+                if (t.kind == PKind.TWO_CYCLE || t.kind == PKind.TWO_COUNT) {
+                    assertTrue(where, t.seq.all { p -> p.animal != null })
+                    assertTrue(where, t.options.count { o -> o.animal == t.answer.animal } >= 2)
+                }
+                if (t.kind == PKind.GROW) assertEquals(where, listOf(2, 3, 4, 5), t.chunks)
+                assertTrue(t.rule.isNotBlank() && t.question.endsWith("?"))
+                if (level <= 5) assertFalse("낮은 단계는 늘 끝을 묻는다", t.middle)
+            }
+            if (level == 1) assertTrue(tasks.all { t -> t.kind == PKind.REPEAT && t.chunks.first() == 2 })
+        }
+        assertEquals(3, Pattern.stars(4, 0)); assertEquals(2, Pattern.stars(3, 0)); assertEquals(2, Pattern.stars(2, 1)); assertEquals(1, Pattern.stars(2, 0))
     }
 
     @Test fun koreanParticlesAndMoney() {

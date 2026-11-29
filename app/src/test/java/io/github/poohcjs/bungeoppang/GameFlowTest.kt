@@ -132,6 +132,59 @@ class GameFlowTest {
         assertEquals(Skill.FORECAST, store.plays.single().skill)
     }
 
+    @Test fun timerWaitingTooLongStillFinishes() {
+        start("play:TIMER")   // 1단계: 보면서 5초 × 3번. 누르지 않으면 끝까지 구워져(탐) 저절로 꺼낸다
+        repeat(3) { i ->
+            tag("timer:start")
+            rule.mainClock.advanceTimeBy(15_000)
+            rule.waitForIdle()
+            rule.onNodeWithText("탔어요", substring = true).assertExists()
+            tag("timer:next")
+        }
+        rule.onNodeWithText("결과 보기").assertExists()
+        tap("결과 보기")
+        resultShown()
+        assertEquals(1, store.plays.single().stars)
+        assertEquals(Skill.TIMER, store.plays.single().skill)
+    }
+
+    @Test fun timerOnTimeIsGolden() {
+        start("play:TIMER")
+        rule.mainClock.autoAdvance = false
+        tag("timer:start")
+        rule.mainClock.advanceTimeBy(1_400)   // 뚜껑 덮기 + 준비…
+        rule.mainClock.advanceTimeBy(5_000)   // 5초 세기
+        tag("timer:tap")
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        dump("timer")
+        rule.onNodeWithText("노릇노릇 딱 좋아요!", substring = true).assertExists()
+    }
+
+    @Test fun patternAllRight() {
+        start("play:PATTERN")
+        repeat(4) { tag("popt:ok"); tag("pattern:next") }
+        resultShown()
+        assertEquals(3, store.plays.single().stars)
+    }
+
+    @Test fun patternWrongShowsHintThenRetry() {
+        start("play:PATTERN")
+        val wrong = androidx.compose.ui.test.SemanticsMatcher("wrong") {
+            it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith("popt:no") == true
+        }
+        rule.onAllNodes(wrong, useUnmergedTree = true)[0].go()
+        rule.onNodeWithText("앗, 다시 생각해 봐요", substring = true).assertExists()
+        tag("popt:ok")
+        rule.onAllNodes(androidx.compose.ui.test.hasText("맞아요!", substring = true))[0].assertExists()
+        tag("pattern:next")
+        repeat(3) { tag("popt:ok"); tag("pattern:next") }
+        resultShown()
+        assertEquals(2, store.plays.single().stars)
+        assertEquals(1, store.plays.single().hints)
+    }
+
     @Test fun dayEndCountsTheDay() {
         start("dayend")
         Motion.still = true   // 가게(첫 화면)로 돌아가면 눈이 계속 내리므로

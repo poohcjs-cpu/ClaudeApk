@@ -349,6 +349,8 @@ fun MoldArt(
     heat: Boolean,
     closed: Boolean = false,
     bagged: Boolean = false,
+    /** 속이 보이지 않는 무쇠 뚜껑: 0 열림 → 1 꼭 닫힘 (마음속 시계) */
+    lid: Float = 0f,
 ) {
     Canvas(modifier) {
         val W = size.width; val H = size.height
@@ -424,6 +426,38 @@ fun MoldArt(
                 drawCircle(Color.White.copy(alpha = 0.35f * (1 - ph) * (cook / 1.2f).coerceAtMost(1f)), W * (0.02f + ph * 0.03f), p)
             }
         }
+        if (lid > 0f) drawLid(pl, ps, W, H, lid, t)
+    }
+}
+
+/** 무쇠 뚜껑: 위에서 내려와 덮인다. 덮인 동안 틈으로 김이 샌다 */
+private fun DrawScope.drawLid(pl: Offset, ps: Size, W: Float, H: Float, lid: Float, t: Float) {
+    val k = lid.coerceIn(0f, 1f)
+    val dy = -(1f - k) * H * 0.55f
+    val o = pl + Offset(-W * 0.015f, dy - H * 0.01f)
+    val sz = Size(ps.width + W * 0.03f, ps.height + H * 0.02f)
+    val a = (k * 1.6f).coerceAtMost(1f)
+    drawRoundRect(Color(0x55000000).copy(alpha = 0.33f * a), o + Offset(0f, H * 0.03f), sz, CornerRadius(W * 0.065f))
+    drawRoundRect(Brush.linearGradient(listOf(Color(0xFF6A6A74), Color(0xFF3A3A42), Color(0xFF26262C)), o, o + Offset(sz.width, sz.height)), o, sz, CornerRadius(W * 0.065f), alpha = a)
+    drawRoundRect(Color(0x40FFFFFF), o + Offset(4f, 4f), Size(sz.width - 8f, sz.height - 8f), CornerRadius(W * 0.06f), style = Stroke(2.5f * density), alpha = a)
+    // 뚜껑에 새긴 붕어빵 무늬
+    val fw = sz.width * 0.62f
+    val fl = Offset(o.x + sz.width / 2 - fw / 2, o.y + sz.height / 2 - fw * 0.3f)
+    withTransform({ translate(fl.x, fl.y); scale(fw / Fish.W, fw / Fish.W, Offset.Zero) }) {
+        drawPath(Fish.path, Color(0x33000000).copy(alpha = 0.2f * a), style = Stroke(9f))
+        drawPath(Fish.path, Color(0x22FFFFFF).copy(alpha = 0.13f * a), style = Stroke(3f))
+    }
+    // 손잡이
+    val hw = W * 0.2f; val hx = W / 2 - hw / 2; val hy = o.y + sz.height * 0.5f - H * 0.05f
+    for (px in listOf(hx + hw * 0.08f, hx + hw * 0.92f)) drawCircle(Color(0xFF1E1E23).copy(alpha = a), H * 0.035f, Offset(px, hy + H * 0.05f))
+    drawRoundRect(Color(0x55000000).copy(alpha = 0.33f * a), Offset(hx, hy + H * 0.02f), Size(hw, H * 0.1f), CornerRadius(H * 0.05f))
+    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFD9A066), Color(0xFF9A5E30)), hy, hy + H * 0.1f), Offset(hx, hy), Size(hw, H * 0.1f), CornerRadius(H * 0.05f), alpha = a)
+    drawRoundRect(Color(0x55FFFFFF), Offset(hx + hw * 0.12f, hy + H * 0.015f), Size(hw * 0.76f, H * 0.025f), CornerRadius(H * 0.02f), alpha = a)
+    // 틈으로 새는 김
+    if (k >= 1f) for (j in 0 until 4) {
+        val ph = ((t * 0.45f + j / 4f) % 1f)
+        val x = o.x + sz.width * (0.15f + j * 0.23f) + sin(t * 1.7f + j * 2f) * W * 0.015f
+        drawCircle(Color.White.copy(alpha = 0.28f * (1 - ph)), W * (0.018f + ph * 0.03f), Offset(x, o.y - ph * H * 0.16f))
     }
 }
 

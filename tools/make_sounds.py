@@ -73,31 +73,8 @@ save("sfx_levelup", mix([(0, tone(N(72), 0.18, "tri", d=0.2)), (0.12, tone(N(76)
 # 딸랑: 손님 오는 문종
 save("sfx_bell", mix([(0, tone(N(93), 0.6, "bell", d=0.25)), (0.12, tone(N(90), 0.6, "bell", d=0.25))], 0.8), 0.5)
 
-# ── 배경 음악: 마림바 느낌의 포근한 겨울 노래 (16마디, 이음새 없이 반복) ──
-bpm = 96; beat = 60 / bpm; bars = 16; total = bars * 4 * beat
-melody = [  # (박 위치, MIDI, 길이(박))
-    (0, 76, 1), (1, 79, 1), (2, 81, 1), (3, 79, 1), (4, 76, 2), (6, 72, 2),
-    (8, 74, 1), (9, 76, 1), (10, 77, 1), (11, 76, 1), (12, 74, 3),
-    (16, 76, 1), (17, 79, 1), (18, 81, 1), (19, 84, 1), (20, 83, 2), (22, 79, 2),
-    (24, 81, 1), (25, 79, 1), (26, 77, 1), (27, 74, 1), (28, 72, 3),
-    (32, 72, 1), (33, 74, 1), (34, 76, 2), (36, 79, 1), (37, 77, 1), (38, 76, 2),
-    (40, 74, 1), (41, 76, 1), (42, 77, 2), (44, 76, 1), (45, 74, 1), (46, 72, 2),
-    (48, 76, 1), (49, 79, 1), (50, 81, 1), (51, 79, 1), (52, 84, 2), (54, 83, 1), (55, 81, 1),
-    (56, 79, 1), (57, 76, 1), (58, 74, 1), (59, 76, 1), (60, 72, 4),
-]
-chords = [(48, 52, 55), (53, 57, 60), (55, 59, 62), (48, 52, 55)] * 4   # C F G C
-parts = []
-for b, m, l in melody:
-    parts.append((b * beat, tone(N(m), l * beat + 0.3, "marimba", d=0.35, r=0.1) * 0.55))
-for i, ch in enumerate(chords):
-    for k in range(4):   # 한 마디에 네 번, 부드럽게 퉁기는 반주
-        for j, m in enumerate(ch):
-            parts.append(((i * 4 + k) * beat + j * 0.012, tone(N(m), beat + 0.2, "sine", d=0.5, r=0.1) * (0.16 if k % 2 == 0 else 0.11)))
-    parts.append((i * 4 * beat, tone(N(ch[0] - 12), 4 * beat, "sine", d=1.2, r=0.2) * 0.3))
-# 방울 소리 (겨울 느낌) 두 박마다
-for k in range(bars * 2):
-    parts.append(((k * 2 + 1) * beat, tone(N(96 + (k % 2) * 3), 0.25, "bell", d=0.06) * 0.07))
-music = mix(parts, total + 1.5)
-tail = music[int(SR * total):]; music = music[: int(SR * total)]; music[: len(tail)] += tail   # 끝 여운을 앞에 겹쳐 이음새 없게
-save("bgm_stall", music, 0.6)
+# 똑딱: 나무 막대 (마음속 시계에서 1초마다)
+n = noise(0.012, 7) * np.linspace(1, 0, int(SR * 0.012))
+save("sfx_tick", mix([(0, tone(N(91), 0.07, "marimba", d=0.012, a=0.001, r=0.02)), (0, tone(N(79), 0.07, "sine", d=0.015, a=0.001, r=0.02) * 0.6), (0, lowpass(n, 4000) * 0.8)], 0.08), 0.6)
+
 print("done", sorted(os.listdir(OUT)))

@@ -8,6 +8,8 @@ enum class Skill(val title: String, val area: String, val desc: String, val argb
     CHANGE("거스름돈", "셈하기", "값을 셈하고 거스름돈을 내줘요", 0xFF2FBF8F),
     PACK("포장하기", "주의 집중", "알맞은 붕어빵만 재빨리 골라 담아요", 0xFFB66BF0),
     FORECAST("손님 예측", "예측·생각하기", "장사 일지의 단서로 손님 수를 예상해요", 0xFFF2B045),
+    TIMER("마음속 시계", "시간 감각·참기", "뚜껑을 덮고, 속으로 세어 알맞을 때 꺼내요", 0xFF14B8A6),
+    PATTERN("다음 손님", "규칙 찾기", "줄 선 손님의 규칙을 찾아 다음을 맞혀요", 0xFFFF6FA6),
 }
 
 const val MAX_LEVEL = 12
@@ -47,9 +49,9 @@ data class Outcome(
 object DayPlan {
     private val plans = listOf(
         listOf(Skill.RECIPE, Skill.BAKE, Skill.ORDER, Skill.CHANGE),
-        listOf(Skill.RECIPE, Skill.BAKE, Skill.PACK, Skill.FORECAST),
-        listOf(Skill.BAKE, Skill.ORDER, Skill.PACK, Skill.CHANGE),
-        listOf(Skill.RECIPE, Skill.ORDER, Skill.CHANGE, Skill.FORECAST),
+        listOf(Skill.TIMER, Skill.PACK, Skill.PATTERN, Skill.FORECAST),
+        listOf(Skill.RECIPE, Skill.TIMER, Skill.ORDER, Skill.CHANGE),
+        listOf(Skill.BAKE, Skill.PATTERN, Skill.PACK, Skill.FORECAST),
     )
 
     fun forDay(day: Int): List<Skill> = plans[Math.floorMod(day, plans.size)]
@@ -62,5 +64,7 @@ object DayPlan {
         Skill.CHANGE -> "손님이 돈을 냈어요. 거스름돈을 내줘요."
         Skill.PACK -> "붕어빵이 쏟아져요! 알맞은 것만 골라 담아요."
         Skill.FORECAST -> "오늘은 손님이 몇 명 올까요? 장사 일지를 보고 예상해요."
+        Skill.TIMER -> "이번엔 뚜껑을 덮고 구워요. 속으로 세어 알맞을 때 꺼내요!"
+        Skill.PATTERN -> "손님들이 줄을 섰어요. 다음엔 누가 올까요?"
     }
 }

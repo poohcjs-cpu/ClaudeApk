@@ -132,6 +132,27 @@ class ScreenshotTest {
     @Test fun s51_packPlay() = shot("51_pack_play", "play:PACK") { tap("준비됐어요!"); rule.mainClock.advanceTimeBy(3000) }
     @Test fun s60_forecastPlan() = shot("60_forecast_plan", "play:FORECAST", { repeat(10) { record(Skill.FORECAST, Outcome(3, 1f, "")) } })
     @Test fun s61_forecastOpen() = shot("61_forecast_open", "play:FORECAST", { repeat(10) { record(Skill.FORECAST, Outcome(3, 1f, "")) } }) { rule.onNodeWithText("굽고 가게 열기", substring = true).performScrollTo().performClick(); rule.mainClock.advanceTimeBy(800) }
+    private fun lv(skill: Skill, level: Int): GameStore.() -> Unit = { repeat((level - 1) * 2) { record(skill, Outcome(3, 1f, "")) } }
+    @Test fun s90_timerReady() = shot("90_timer_ready", "play:TIMER", lv(Skill.TIMER, 3))
+    @Test fun s91_timerSee() = shot("91_timer_see", "play:TIMER") { tag("timer:start") }
+    @Test fun s92_timerHiddenVisitor() = shot("92_timer_hidden", "play:TIMER", lv(Skill.TIMER, 12)) { tag("timer:start") }
+    @Test fun s93_timerFeel() = shot("93_timer_feel", "play:TIMER", lv(Skill.TIMER, 3)) { tag("timer:start"); rule.mainClock.advanceTimeBy(1000); tag("timer:tap") }
+    @Test fun s94_timerReveal() = shot("94_timer_reveal", "play:TIMER", lv(Skill.TIMER, 3)) { tag("timer:start"); rule.mainClock.advanceTimeBy(1000); tag("timer:tap"); tag("feel:EARLY") }
+    @Test fun s95_timerEnd() = shot("95_timer_end", "play:TIMER") { repeat(3) { tag("timer:start"); rule.mainClock.advanceTimeBy(1000); tag("timer:tap"); tag("timer:next") } }
+    @Test fun s96_pattern() = shot("96_pattern", "play:PATTERN")
+    @Test fun s97_patternHint() = shot("97_pattern_hint", "play:PATTERN", lv(Skill.PATTERN, 4)) { tag("popt:ok"); tag("pattern:next"); wrongOption() }
+    @Test fun s98_patternCount() = shot("98_pattern_count", "play:PATTERN", lv(Skill.PATTERN, 7)) { tag("popt:ok"); tag("pattern:next"); wrongOption() }
+    @Test fun s99_patternTwo() = shot("99_pattern_two", "play:PATTERN", lv(Skill.PATTERN, 12)) { tag("popt:ok"); tag("pattern:next"); wrongOption() }
+    @Test fun s9a_patternSolved() = shot("9a_pattern_solved", "play:PATTERN", lv(Skill.PATTERN, 9)) { tag("popt:ok"); tag("pattern:next"); tag("popt:ok") }
+    @Test fun s9b_introB() = shot("9b_intro_b", "intro:1")
+
+    private fun wrongOption() {
+        val m = androidx.compose.ui.test.SemanticsMatcher("wrong") {
+            it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith("popt:no") == true
+        }
+        rule.onAllNodes(m, useUnmergedTree = true)[0].performClick(); rule.mainClock.advanceTimeBy(800)
+    }
+
     @Test fun s70_result() = shot("70_result", "result:RECIPE")
     @Test fun s71_dayEnd() = shot("71_dayend", "dayend")
     @Test fun s80_shop() = shot("80_shop", "shop", { earn(3000) }) { tap("반짝이 전구"); tap("무지개 전구") }

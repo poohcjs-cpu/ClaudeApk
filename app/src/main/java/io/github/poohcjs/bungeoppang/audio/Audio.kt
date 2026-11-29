@@ -22,6 +22,7 @@ enum class Track(val res: Int, val volume: Float) {
 enum class Sfx(val res: Int) {
     TAP(R.raw.sfx_tap), CORRECT(R.raw.sfx_correct), OOPS(R.raw.sfx_oops), COIN(R.raw.sfx_coin), STAR(R.raw.sfx_star),
     POP(R.raw.sfx_pop), POUR(R.raw.sfx_pour), SIZZLE(R.raw.sfx_sizzle), FLIP(R.raw.sfx_flip), LEVEL_UP(R.raw.sfx_levelup), BELL(R.raw.sfx_bell),
+    TICK(R.raw.sfx_tick),
 }
 
 /**
@@ -43,6 +44,8 @@ class Audio(private val context: Context) {
     private var track: Track = Track.HOME
     /** 목소리로 읽는 동안 음악을 줄인다 */
     private var ducked = false
+    /** 속으로 세는 동안은 음악을 멈춘 듯 줄인다 (박자에 기대지 않고 스스로 세게) */
+    private var held = false
     private var fade = 1f
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private var tts: TextToSpeech? = null
@@ -98,8 +101,14 @@ class Audio(private val context: Context) {
 
     fun stopVoice() { tts?.stop() }
 
+    fun hold(on: Boolean) {
+        if (held == on) return
+        held = on
+        applyVolume()
+    }
+
     private fun applyVolume() {
-        val v = track.volume * fade * (if (ducked) 0.35f else 1f)
+        val v = if (held) 0f else track.volume * fade * (if (ducked) 0.35f else 1f)
         runCatching { music?.setVolume(v, v) }
     }
 

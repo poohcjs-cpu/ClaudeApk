@@ -88,6 +88,7 @@ import io.github.poohcjs.bungeoppang.ui.iconBack
 import io.github.poohcjs.bungeoppang.ui.drawCoinIcon
 import io.github.poohcjs.bungeoppang.ui.games.drawCheck
 import io.github.poohcjs.bungeoppang.ui.games.drawClue
+import io.github.poohcjs.bungeoppang.ui.games.drawStopwatch
 import io.github.poohcjs.bungeoppang.ui.Jua
 import io.github.poohcjs.bungeoppang.ui.jua
 import io.github.poohcjs.bungeoppang.ui.say
@@ -103,6 +104,12 @@ fun SkillIcon(s: Skill, modifier: Modifier) {
         Skill.CHANGE -> MoneyArt(500, modifier)
         Skill.PACK -> BreadArt(modifier, 1f, Filling.CUSTARD)
         Skill.FORECAST -> Canvas(modifier) { drawClue(io.github.poohcjs.bungeoppang.game.Clue.MILD) }
+        Skill.TIMER -> Canvas(modifier) { drawStopwatch(C.of(Skill.TIMER.argb)) }
+        Skill.PATTERN -> Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            AnimalArt(Animal.DOG, Modifier.weight(1f).fillMaxHeight(0.7f), Mood.HAPPY)
+            AnimalArt(Animal.CAT, Modifier.weight(1f).fillMaxHeight(0.7f), Mood.HAPPY)
+            Text("?", style = jua(30.sp, C.of(Skill.PATTERN.argb)), modifier = Modifier.weight(0.7f), textAlign = TextAlign.Center)
+        }
     }
 }
 
