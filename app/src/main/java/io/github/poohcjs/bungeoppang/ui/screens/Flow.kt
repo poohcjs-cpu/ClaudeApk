@@ -113,10 +113,10 @@ fun SkillIcon(s: Skill, modifier: Modifier) {
             withTransform({ translate(-w * 0.1f, w * 0.08f); scale(0.82f, 0.82f, Offset(size.width / 2, size.height / 2)) }) { drawFeelingFace(io.github.poohcjs.bungeoppang.game.Feeling.HAPPY) }
             heart(Offset(size.width * 0.8f, size.height * 0.24f), w * 0.13f)
         }
-        Skill.PATTERN -> Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            AnimalArt(Animal.DOG, Modifier.weight(1f).fillMaxHeight(0.7f), Mood.HAPPY)
-            AnimalArt(Animal.CAT, Modifier.weight(1f).fillMaxHeight(0.7f), Mood.HAPPY)
-            Text("?", style = jua(30.sp, C.of(Skill.PATTERN.argb)), modifier = Modifier.weight(0.7f), textAlign = TextAlign.Center)
+        Skill.PATTERN -> Box(modifier) {
+            AnimalArt(Animal.DOG, Modifier.fillMaxHeight(0.82f).fillMaxWidth(0.56f).align(Alignment.BottomStart), Mood.HAPPY)
+            AnimalArt(Animal.CAT, Modifier.fillMaxHeight(0.82f).fillMaxWidth(0.56f).align(Alignment.BottomEnd), Mood.HAPPY)
+            Text("?", style = jua(26.sp, C.of(Skill.PATTERN.argb)), modifier = Modifier.align(Alignment.TopEnd))
         }
     }
 }
@@ -159,35 +159,55 @@ fun MenuScreen(onBack: () -> Unit, onPick: (Skill) -> Unit) {
         Column(Modifier.fillMaxSize()) {
             TopBar("놀이 고르기", onBack, store.coins)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                Text("하고 싶은 놀이를 골라요. 잘하면 단계가 올라가요!", style = jua(19.sp, C.InkSoft))
-                Spacer(Modifier.height(10.dp))
-                Skill.entries.chunked(2).forEach { row ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { s ->
-                            val c = C.of(s.argb)
-                            val lv = store.level(s).level
-                            Column(
-                                Modifier.weight(1f).shadow(6.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(C.Paper)
-                                    .border(3.dp, c, RoundedCornerShape(26.dp)).clickable { play(Sfx.TAP); onPick(s) },
-                            ) {
-                                Box(Modifier.fillMaxWidth().height(96.dp).background(c.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                                    SkillIcon(s, Modifier.size(84.dp))
-                                }
-                                Column(Modifier.padding(12.dp)) {
-                                    Text(s.title, style = jua(23.sp))
-                                    Spacer(Modifier.height(4.dp))
-                                    Pill(s.area, c, fontSize = 14.sp)
-                                    Spacer(Modifier.height(6.dp))
-                                    Text(s.desc, style = jua(15.sp, C.InkSoft), minLines = 2)
-                                    Spacer(Modifier.height(6.dp))
-                                    LevelDots(lv, c)
-                                }
-                            }
+                Text("가게 일을 골라요. 잘하면 단계가 올라가요!", style = jua(19.sp, C.InkSoft))
+                Spacer(Modifier.height(6.dp))
+                io.github.poohcjs.bungeoppang.game.Stage.entries.forEachIndexed { si, stage ->
+                    StageHeader(si + 1, stage)
+                    Skill.entries.filter { it.stage == stage }.chunked(2).forEach { row ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            row.forEach { s -> SkillCard(s, store.level(s).level, Modifier.weight(1f)) { play(Sfx.TAP); onPick(s) } }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
                 }
                 Spacer(Modifier.height(24.dp))
             }
+        }
+    }
+}
+
+/** 가게 일의 차례 머리글: 번호 + 이름 + 한 줄 설명 */
+@Composable
+private fun StageHeader(no: Int, stage: io.github.poohcjs.bungeoppang.game.Stage) {
+    val c = C.of(stage.argb)
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(34.dp).clip(CircleShape).background(c), contentAlignment = Alignment.Center) { Text("$no", style = jua(20.sp, Color.White)) }
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text(stage.label, style = jua(24.sp, C.run { c.darker(0.85f) }))
+            Text(stage.desc, style = jua(15.sp, C.InkSoft))
+        }
+    }
+}
+
+/** 가게 일 카드 */
+@Composable
+private fun SkillCard(s: Skill, level: Int, modifier: Modifier, onClick: () -> Unit) {
+    val c = C.of(s.argb)
+    Column(
+        modifier.shadow(6.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(C.Paper)
+            .border(3.dp, c, RoundedCornerShape(26.dp)).clickable(onClick = onClick),
+    ) {
+        Box(Modifier.fillMaxWidth().height(92.dp).background(c.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+            SkillIcon(s, Modifier.size(80.dp))
+        }
+        Column(Modifier.padding(12.dp)) {
+            Text(s.title, style = jua(23.sp))
+            Spacer(Modifier.height(4.dp))
+            Text(s.desc, style = jua(15.sp, C.InkSoft), minLines = 2)
+            Spacer(Modifier.height(6.dp))
+            LevelDots(level, c)
         }
     }
 }
@@ -217,13 +237,14 @@ fun DayIntroScreen(day: DayRun, onQuit: () -> Unit, onGo: () -> Unit) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Text("${store.daysDone + 1}일째 장사", style = jua(32.sp), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(14.dp))
-            // 오늘 할 일 길
+            // 오늘 할 일 길 (가게 일 순서)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 day.plan.forEachIndexed { i, k ->
                     if (i > 0) Box(Modifier.weight(0.4f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (i <= day.index) C.Mint else Color(0x26000000)))
                     val now = i == day.index
                     val bounce = remember { Animatable(if (now && !Motion.still) 0.6f else 1f) }
                     LaunchedEffect(Unit) { if (now) bounce.animateTo(1f, spring(0.35f, Spring.StiffnessLow)) }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
                         Modifier.size(if (now) 78.dp else 60.dp).graphicsLayer { scaleX = bounce.value; scaleY = bounce.value }
                             .shadow(if (now) 8.dp else 2.dp, CircleShape).clip(CircleShape)
@@ -233,6 +254,9 @@ fun DayIntroScreen(day: DayRun, onQuit: () -> Unit, onGo: () -> Unit) {
                     ) {
                         SkillIcon(k, Modifier.size(if (now) 50.dp else 38.dp).graphicsLayer { alpha = if (i > day.index) 0.45f else 1f })
                         if (i < day.index) Canvas(Modifier.size(24.dp).align(Alignment.BottomEnd)) { drawCheck() }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(k.title, style = jua(13.sp, if (now) C.Ink else C.InkSoft), maxLines = 1)
                     }
                 }
             }
@@ -245,7 +269,7 @@ fun DayIntroScreen(day: DayRun, onQuit: () -> Unit, onGo: () -> Unit) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(s.title, style = jua(28.sp))
-                        Row { Pill(s.area, c, fontSize = 15.sp) }
+                        Row { Pill(s.stage.label, C.of(s.stage.argb), fontSize = 15.sp) }
                     }
                 }
                 Spacer(Modifier.height(8.dp))

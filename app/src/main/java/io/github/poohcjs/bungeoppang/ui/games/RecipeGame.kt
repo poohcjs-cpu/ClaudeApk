@@ -89,7 +89,7 @@ fun RecipeGame(level: Int, slow: Boolean, onDone: (Outcome) -> Unit, onQuit: () 
     val color = C.of(Skill.RECIPE.argb)
     val spoken = remember { task.items.joinToString(", ") { (i, n) -> "${i.label} ${countWord(n)} ${i.unit}" } }
 
-    GameFrame("비밀 레시피", level, color, onQuit) {
+    GameFrame(Skill.RECIPE.title, level, color, onQuit) {
         when (phase) {
             RPhase.LOOK -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 MascotSays("비밀 레시피예요! 재료와 양을 잘 기억해요.", speak = false)
@@ -160,18 +160,19 @@ fun RecipeGame(level: Int, slow: Boolean, onDone: (Outcome) -> Unit, onQuit: () 
                         Spacer(Modifier.height(10.dp))
                         Panel(Modifier.fillMaxWidth()) {
                             Row(Modifier.fillMaxWidth()) {
-                                Text("재료", style = jua(17.sp, C.InkSoft), modifier = Modifier.weight(1.6f))
-                                Text("레시피", style = jua(17.sp, C.InkSoft), modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                                Text("내가 넣은 것", style = jua(17.sp, C.InkSoft), modifier = Modifier.weight(1.2f), textAlign = TextAlign.Center)
+                                Text("재료", style = jua(17.sp, C.InkSoft), modifier = Modifier.weight(2f))
+                                Text("레시피", style = jua(17.sp, C.InkSoft), modifier = Modifier.weight(0.9f), textAlign = TextAlign.Center)
+                                Text("내가 넣은 것", style = jua(17.sp, C.InkSoft), modifier = Modifier.weight(1.1f), textAlign = TextAlign.Center)
                                 Spacer(Modifier.width(36.dp))
                             }
                             check.rows.forEach { (ing, want, got) ->
                                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Row(Modifier.weight(1.6f), verticalAlignment = Alignment.CenterVertically) {
-                                        IngredientArt(ing, Modifier.size(40.dp)); Spacer(Modifier.width(6.dp)); Text(ing.label, style = jua(20.sp))
+                                    Row(Modifier.weight(2f), verticalAlignment = Alignment.CenterVertically) {
+                                        IngredientArt(ing, Modifier.size(40.dp)); Spacer(Modifier.width(6.dp))
+                                        Text(ing.label, style = jua(if (ing.label.length >= 5) 15.sp else 20.sp), maxLines = 1, softWrap = false)
                                     }
-                                    Text(if (want == 0) "없음" else "$want${ing.unit}", style = jua(20.sp), modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                                    Text(if (got == 0) "안 넣음" else "$got${ing.unit}", style = jua(20.sp, if (want == got) C.MintDeep else C.RedDeep), modifier = Modifier.weight(1.2f), textAlign = TextAlign.Center)
+                                    Text(if (want == 0) "없음" else "$want${ing.unit}", style = jua(19.sp), modifier = Modifier.weight(0.9f), textAlign = TextAlign.Center)
+                                    Text(if (got == 0) "안 넣음" else "$got${ing.unit}", style = jua(19.sp, if (want == got) C.MintDeep else C.RedDeep), modifier = Modifier.weight(1.1f), textAlign = TextAlign.Center)
                                     Canvas(Modifier.size(32.dp)) { if (want == got) drawCheck() else drawCross() }
                                 }
                             }
@@ -273,23 +274,37 @@ private fun IngredientButton(ing: Ingredient, count: Int, modifier: Modifier, on
 private fun MixingBowl(given: Map<Ingredient, Int>) {
     val total = given.values.sum()
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.size(220.dp, 110.dp)) {
+        Canvas(Modifier.size(230.dp, 130.dp)) {
             val w = size.width; val h = size.height
-            drawOval(Color(0x22000000), Offset(w * 0.12f, h * 0.86f), Size(w * 0.76f, h * 0.14f))
-            // 안쪽 반죽
-            drawOval(Color(0xFFF6E4BC), Offset(w * 0.1f, h * 0.18f), Size(w * 0.8f, h * 0.28f))
-            var k = 0
-            given.forEach { (ing, n) ->
-                repeat(n) {
-                    val x = w * (0.2f + ((k * 37) % 60) / 100f)
-                    val y = h * (0.26f + ((k * 13) % 10) / 100f)
-                    drawCircle(dotColor(ing), w * 0.035f, Offset(x, y)); k++
+            val rim = h * 0.42f
+            drawOval(Color(0x22000000), Offset(w * 0.12f, h * 0.88f), Size(w * 0.76f, h * 0.12f))
+            // 그릇 안쪽
+            drawOval(Color(0xFFE8604A), Offset(w * 0.06f, rim - h * 0.09f), Size(w * 0.88f, h * 0.18f))
+            drawOval(Color(0xFFF3E2BE), Offset(w * 0.1f, rim - h * 0.07f), Size(w * 0.8f, h * 0.14f))
+            // 넣은 재료가 소복이 쌓인다 (많이 넣을수록 높이)
+            if (total > 0) {
+                val mh = h * (0.12f + 0.025f * minOf(total, 10))
+                val dome = Path().apply { moveTo(w * 0.14f, rim + h * 0.02f); cubicTo(w * 0.18f, rim - mh * 1.33f, w * 0.82f, rim - mh * 1.33f, w * 0.86f, rim + h * 0.02f); close() }
+                drawPath(dome, Brush.verticalGradient(listOf(Color(0xFFFFF8E6), Color(0xFFEBD3A0)), rim - mh, rim))
+                drawPath(Path().apply { moveTo(w * 0.3f, rim - mh * 0.75f); quadraticTo(w * 0.5f, rim - mh * 1.02f, w * 0.66f, rim - mh * 0.8f) }, Color(0x88FFFFFF), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
+                var k = 0
+                given.forEach { (ing, n) ->
+                    repeat(n) {
+                        val fx = ((k * 37) % 60) / 60f
+                        val fy = ((k * 23) % 10) / 10f
+                        val x = w * (0.24f + fx * 0.52f)
+                        val top = rim - mh * (1f - 2.4f * (fx - 0.5f) * (fx - 0.5f))
+                        val y = top + (rim - top) * (0.25f + fy * 0.55f)
+                        drawCircle(dotColor(ing), w * 0.03f, Offset(x, y))
+                        drawCircle(Color(0x40000000), w * 0.03f, Offset(x, y), style = Stroke(1.dp.toPx()))
+                        k++
+                    }
                 }
             }
-            val bowl = Path().apply { moveTo(w * 0.06f, h * 0.32f); quadraticTo(w * 0.08f, h * 0.98f, w * 0.5f, h * 0.98f); quadraticTo(w * 0.92f, h * 0.98f, w * 0.94f, h * 0.32f); close() }
-            drawPath(bowl, Brush.verticalGradient(listOf(Color(0xFFFF9C7A), Color(0xFFE8604A)), h * 0.3f, h))
-            drawPath(Path().apply { moveTo(w * 0.14f, h * 0.5f); quadraticTo(w * 0.5f, h * 0.62f, w * 0.86f, h * 0.5f) }, Color(0x55FFFFFF), style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
-            drawOval(Color(0xFFFFB79E), Offset(w * 0.06f, h * 0.24f), Size(w * 0.88f, h * 0.16f), style = Stroke(5.dp.toPx()))
+            val bowl = Path().apply { moveTo(w * 0.06f, rim); quadraticTo(w * 0.08f, h * 0.98f, w * 0.5f, h * 0.98f); quadraticTo(w * 0.92f, h * 0.98f, w * 0.94f, rim); quadraticTo(w * 0.5f, rim + h * 0.16f, w * 0.06f, rim); close() }
+            drawPath(bowl, Brush.verticalGradient(listOf(Color(0xFFFF9C7A), Color(0xFFE8604A)), rim, h))
+            drawPath(Path().apply { moveTo(w * 0.16f, rim + h * 0.2f); quadraticTo(w * 0.5f, rim + h * 0.32f, w * 0.84f, rim + h * 0.2f) }, Color(0x55FFFFFF), style = Stroke(4.dp.toPx(), cap = StrokeCap.Round))
+            drawPath(Path().apply { moveTo(w * 0.06f, rim); quadraticTo(w * 0.5f, rim + h * 0.16f, w * 0.94f, rim) }, Color(0xFFFFB79E), style = Stroke(5.dp.toPx(), cap = StrokeCap.Round))
         }
         Text(if (total == 0) "그릇이 비어 있어요" else "재료 ${total}번 넣었어요", style = jua(17.sp, C.InkSoft))
     }

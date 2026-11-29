@@ -184,11 +184,27 @@ private fun HomeTile(label: String, color: Color, modifier: Modifier, onClick: (
 }
 
 private fun DrawScope.drawAwningIcon() {
-    val w = size.width; val h = size.height
-    for (k in 0 until 6) {
-        drawRect(if (k % 2 == 0) Color(0xFFB07CF5) else Color(0xFFFFF6E8), Offset(w * k / 6f, h * 0.15f), androidx.compose.ui.geometry.Size(w / 6f + 1f, h * 0.45f))
-        drawArc(if (k % 2 == 0) Color(0xFFB07CF5) else Color(0xFFFFF6E8), 0f, 180f, true, Offset(w * k / 6f, h * 0.45f), androidx.compose.ui.geometry.Size(w / 6f, h * 0.3f))
+    // 작은 가게: 빨강·하양 줄무늬 차양 + 나무 계산대 + 반짝 (꾸미기)
+    val d = minOf(size.width, size.height * 1.1f)
+    val ox = (size.width - d) / 2; val oy = (size.height - d / 1.1f) / 2
+    fun p(x: Float, y: Float) = Offset(ox + x * d, oy + y * d)
+    // 계산대
+    drawRoundRect(Color(0xFFC98B4F), p(0.14f, 0.56f), androidx.compose.ui.geometry.Size(d * 0.72f, d * 0.3f), androidx.compose.ui.geometry.CornerRadius(d * 0.04f))
+    drawRoundRect(Color(0xFF94592C), p(0.14f, 0.56f), androidx.compose.ui.geometry.Size(d * 0.72f, d * 0.3f), androidx.compose.ui.geometry.CornerRadius(d * 0.04f), style = androidx.compose.ui.graphics.drawscope.Stroke(d * 0.02f))
+    drawRect(Color(0xFFE6B27A), p(0.1f, 0.52f), androidx.compose.ui.geometry.Size(d * 0.8f, d * 0.06f))
+    for (x in listOf(0.18f, 0.78f)) drawRect(Color(0xFF8E5730), p(x, 0.2f), androidx.compose.ui.geometry.Size(d * 0.04f, d * 0.34f))
+    // 차양
+    val n = 5; val sw = 0.84f / n
+    for (k in 0 until n) {
+        val col = if (k % 2 == 0) Color(0xFFE8574B) else Color.White
+        drawRect(col, p(0.08f + k * sw, 0.1f), androidx.compose.ui.geometry.Size(d * sw + 1f, d * 0.2f))
+        drawArc(col, 0f, 180f, true, p(0.08f + k * sw, 0.22f), androidx.compose.ui.geometry.Size(d * sw, d * 0.14f))
+        drawArc(Color(0x33000000), 0f, 180f, false, p(0.08f + k * sw, 0.22f), androidx.compose.ui.geometry.Size(d * sw, d * 0.14f), style = androidx.compose.ui.graphics.drawscope.Stroke(d * 0.012f))
     }
-    drawRect(Color(0xFF9C6232), Offset(w * 0.1f, h * 0.6f), androidx.compose.ui.geometry.Size(w * 0.05f, h * 0.4f))
-    drawRect(Color(0xFF9C6232), Offset(w * 0.85f, h * 0.6f), androidx.compose.ui.geometry.Size(w * 0.05f, h * 0.4f))
+    drawRoundRect(Color(0xFFB8352B), p(0.06f, 0.06f), androidx.compose.ui.geometry.Size(d * 0.88f, d * 0.06f), androidx.compose.ui.geometry.CornerRadius(d * 0.03f))
+    // 반짝
+    val c = p(0.86f, 0.06f); val r = d * 0.1f
+    drawPath(androidx.compose.ui.graphics.Path().apply {
+        moveTo(c.x, c.y - r); quadraticTo(c.x, c.y, c.x + r, c.y); quadraticTo(c.x, c.y, c.x, c.y + r); quadraticTo(c.x, c.y, c.x - r, c.y); quadraticTo(c.x, c.y, c.x, c.y - r); close()
+    }, Color(0xFFFFC23D))
 }

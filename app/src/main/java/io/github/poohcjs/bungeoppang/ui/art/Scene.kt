@@ -1,6 +1,11 @@
 package io.github.poohcjs.bungeoppang.ui.art
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -85,12 +90,20 @@ fun StallScene(
             val a = 0.45f + 0.55f * (0.5f + 0.5f * sin(t * 1.6f + p))
             drawCircle(Color.White.copy(alpha = a * 0.9f), 1.3f + (p % 1f) * 1.4f, Offset(x * W, y * H))
         }
-        // 달
+        // 달 (비 오는 날은 구름에 가려 안 보인다)
         val moon = Offset(W * 0.88f, H * 0.165f)
-        drawCircle(Brush.radialGradient(listOf(Color(0x55FFF3C4), Color.Transparent), moon, W * 0.16f), W * 0.16f, moon)
-        drawCircle(Color(0xFFFFF4CF), W * 0.05f, moon)
-        drawCircle(Color(0x18B08A3A), W * 0.011f, moon + Offset(-W * 0.016f, -W * 0.01f))
-        drawCircle(Color(0x18B08A3A), W * 0.007f, moon + Offset(W * 0.016f, W * 0.014f))
+        if (weather != Clue.RAIN) {
+            drawCircle(Brush.radialGradient(listOf(Color(0x55FFF3C4), Color.Transparent), moon, W * 0.16f), W * 0.16f, moon)
+            drawCircle(Color(0xFFFFF4CF), W * 0.05f, moon)
+            drawCircle(Color(0x18B08A3A), W * 0.011f, moon + Offset(-W * 0.016f, -W * 0.01f))
+            drawCircle(Color(0x18B08A3A), W * 0.007f, moon + Offset(W * 0.016f, W * 0.014f))
+        } else {
+            for ((cx, cy, k) in listOf(Triple(0.82f, 0.14f, 1f), Triple(0.18f, 0.1f, 0.8f), Triple(0.55f, 0.06f, 0.7f))) {
+                val c = Offset(W * cx, H * cy); val r = W * 0.05f * k
+                for ((dx, dy, rr) in listOf(Triple(-1.2f, 0.3f, 0.8f), Triple(0f, 0f, 1.1f), Triple(1.2f, 0.3f, 0.85f))) drawCircle(Color(0xCC4A5272), r * rr, c + Offset(dx * r, dy * r))
+                drawRoundRect(Color(0xCC4A5272), c + Offset(-r * 1.9f, 0f), Size(r * 3.8f, r * 0.9f), CornerRadius(r * 0.45f))
+            }
+        }
         // 먼 건물
         buildings.forEach { (x, h, seed) ->
             val bw = W * 0.14f
@@ -354,12 +367,27 @@ fun MoldArt(
 ) {
     Canvas(modifier) {
         val W = size.width; val H = size.height
-        // 불꽃 (굽는 중)
-        if (heat) for (k in 0 until 7) {
-            val x = W * (0.2f + k * 0.1f)
-            val fh = H * (0.08f + 0.03f * sin(t * 9f + k * 1.7f))
-            drawPath(Path().apply { moveTo(x - W * 0.025f, H * 0.93f); quadraticTo(x, H * 0.93f - fh * 2.2f, x + W * 0.025f, H * 0.93f); close() },
-                Brush.verticalGradient(listOf(Color(0xFFFFE27A), Color(0xFFFF8A3D), Color(0xFF3D7BFF)), H * 0.93f - fh * 2, H * 0.93f))
+        // 가스레인지: 틀 아래 받침 (불을 켜면 틀 가장자리로 따뜻한 빛과 파란 불꽃이 보인다)
+        val bl = Offset(W * 0.09f, H * 0.045f); val bs = Size(W * 0.82f, H * 0.91f)
+        drawRoundRect(Color(0x33000000), bl + Offset(0f, H * 0.02f), bs, CornerRadius(W * 0.08f))
+        drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF7A7D88), Color(0xFF4A4C55)), bl.y, bl.y + bs.height), bl, bs, CornerRadius(W * 0.08f))
+        drawRoundRect(Color(0xFF34353C), bl, bs, CornerRadius(W * 0.08f), style = Stroke(2f * density))
+        drawRoundRect(Color(0x33FFFFFF), bl + Offset(4f, 4f), Size(bs.width - 8f, bs.height * 0.3f), CornerRadius(W * 0.07f), style = Stroke(1.2f * density))
+        if (heat) {
+            drawRoundRect(Brush.radialGradient(listOf(Color(0x88FF9A3D), Color(0x00FF9A3D)), Offset(W / 2, H * 0.5f), W * 0.5f), bl, bs, CornerRadius(W * 0.08f))
+            for (k in 0 until 9) {
+                val x = W * (0.2f + k * 0.075f)
+                val fh = H * (0.055f + 0.015f * sin(t * 11f + k * 1.9f))
+                val fw = W * 0.016f
+                val base = H * 0.935f
+                val flame = Path().apply {
+                    moveTo(x, base - fh)
+                    cubicTo(x + fw * 1.2f, base - fh * 0.5f, x + fw, base, x, base)
+                    cubicTo(x - fw, base, x - fw * 1.2f, base - fh * 0.5f, x, base - fh)
+                    close()
+                }
+                drawPath(flame, Brush.verticalGradient(listOf(Color(0xFFDDF0FF), Color(0xFF7FC0FF), Color(0xFF2F6FE0)), base - fh, base))
+            }
         }
         // 손잡이
         drawRoundRect(Color(0xFF3A3A40), Offset(0f, H * 0.42f), Size(W, H * 0.07f), CornerRadius(H * 0.03f))
@@ -447,12 +475,12 @@ private fun DrawScope.drawLid(pl: Offset, ps: Size, W: Float, H: Float, lid: Flo
         drawPath(Fish.path, Color(0x33000000).copy(alpha = 0.2f * a), style = Stroke(9f))
         drawPath(Fish.path, Color(0x22FFFFFF).copy(alpha = 0.13f * a), style = Stroke(3f))
     }
-    // 손잡이
-    val hw = W * 0.2f; val hx = W / 2 - hw / 2; val hy = o.y + sz.height * 0.5f - H * 0.05f
-    for (px in listOf(hx + hw * 0.08f, hx + hw * 0.92f)) drawCircle(Color(0xFF1E1E23).copy(alpha = a), H * 0.035f, Offset(px, hy + H * 0.05f))
-    drawRoundRect(Color(0x55000000).copy(alpha = 0.33f * a), Offset(hx, hy + H * 0.02f), Size(hw, H * 0.1f), CornerRadius(H * 0.05f))
-    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFD9A066), Color(0xFF9A5E30)), hy, hy + H * 0.1f), Offset(hx, hy), Size(hw, H * 0.1f), CornerRadius(H * 0.05f), alpha = a)
-    drawRoundRect(Color(0x55FFFFFF), Offset(hx + hw * 0.12f, hy + H * 0.015f), Size(hw * 0.76f, H * 0.025f), CornerRadius(H * 0.02f), alpha = a)
+    // 동그란 손잡이 (나무 꼭지)
+    val kc = Offset(W / 2, o.y + sz.height * 0.5f); val kr = minOf(W, H) * 0.075f
+    drawCircle(Color(0x55000000).copy(alpha = 0.35f * a), kr * 1.15f, kc + Offset(kr * 0.15f, kr * 0.25f))
+    drawCircle(Color(0xFF2A2A30).copy(alpha = a), kr * 1.12f, kc)
+    drawCircle(Brush.radialGradient(listOf(Color(0xFFE2AE74), Color(0xFFB57A43), Color(0xFF8A5530)), kc - Offset(kr * 0.35f, kr * 0.35f), kr * 1.4f), kr * 0.9f, kc, alpha = a)
+    drawCircle(Color(0x66FFFFFF).copy(alpha = 0.4f * a), kr * 0.3f, kc - Offset(kr * 0.32f, kr * 0.32f))
     // 틈으로 새는 김
     if (k >= 1f) for (j in 0 until 4) {
         val ph = ((t * 0.45f + j / 4f) % 1f)
@@ -488,5 +516,69 @@ fun DrawScope.drawSparkle(center: Offset, p: Float, color: Color = Color(0xFFFFD
         val ang = k * PI.toFloat() / 5
         val d0 = r * (0.3f + p * 0.7f); val d1 = d0 + r * 0.35f * a
         drawLine(color.copy(alpha = a), center + Offset(cos(ang), sin(ang)) * d0, center + Offset(cos(ang), sin(ang)) * d1, 4f * density * a + 1f, StrokeCap.Round)
+    }
+}
+
+/**
+ * 가게 안 계산대 앞 (손님 인사·주문 받기): 따뜻한 벽, 눈 오는 밤 창문과 커튼, 손님 앞 계산대.
+ * content는 벽과 계산대 사이에 그려진다 (손님은 계산대 뒤에 선다).
+ */
+@Composable
+fun CounterStage(modifier: Modifier, windowLeft: Boolean = true, window: Boolean = true, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
+    androidx.compose.foundation.layout.Box(
+        modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFFFFF3DD), Color(0xFFFFE1BC)))),
+    ) {
+        Canvas(androidx.compose.ui.Modifier.matchParentSize()) {
+            val w = size.width; val h = size.height; val u = density
+            // 벽 아랫단 나무 판자
+            drawRect(Color(0x14A0601E), Offset(0f, h * 0.62f), Size(w, h * 0.38f))
+            drawLine(Color(0x22A0601E), Offset(0f, h * 0.62f), Offset(w, h * 0.62f), 2f * u)
+            // 창문
+            if (window) {
+            val ww = minOf(w * 0.3f, 130f * u); val wh = minOf(h * 0.34f, 110f * u)
+            val wx = if (windowLeft) w * 0.06f else w * 0.94f - ww; val wy = h * 0.07f
+            drawRoundRect(Color(0x33000000), Offset(wx + 3f * u, wy + 4f * u), Size(ww, wh), CornerRadius(10f * u))
+            drawRoundRect(Color(0xFFB98A5A), Offset(wx - 5f * u, wy - 5f * u), Size(ww + 10f * u, wh + 10f * u), CornerRadius(12f * u))
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF233071), Color(0xFF4B3C86), Color(0xFF7C5A92)), wy, wy + wh), Offset(wx, wy), Size(ww, wh), CornerRadius(7f * u))
+            val r = Random(7)
+            repeat(14) { drawCircle(Color.White.copy(alpha = 0.5f + r.nextFloat() * 0.5f), (0.8f + r.nextFloat() * 1.4f) * u, Offset(wx + r.nextFloat() * ww, wy + r.nextFloat() * wh)) }
+            drawCircle(Color(0xFFFFF2C0), wh * 0.12f, Offset(wx + ww * 0.74f, wy + wh * 0.24f))
+            drawCircle(Color(0xFF3B3A82), wh * 0.11f, Offset(wx + ww * 0.78f, wy + wh * 0.21f))
+            // 눈 덮인 지붕들
+            drawRoundRect(Color(0xFF2C2858), Offset(wx, wy + wh * 0.7f), Size(ww, wh * 0.3f), CornerRadius(4f * u))
+            for (k in 0 until 3) drawRect(Color(0xFFFFD873).copy(alpha = 0.8f), Offset(wx + ww * (0.12f + k * 0.3f), wy + wh * 0.8f), Size(ww * 0.08f, wh * 0.08f))
+            drawLine(Color(0xFFB98A5A), Offset(wx + ww / 2, wy), Offset(wx + ww / 2, wy + wh), 5f * u)
+            drawLine(Color(0xFFB98A5A), Offset(wx, wy + wh / 2), Offset(wx + ww, wy + wh / 2), 5f * u)
+            // 창턱
+            drawRoundRect(Color(0xFF9E6E40), Offset(wx - 9f * u, wy + wh + 3f * u), Size(ww + 18f * u, 7f * u), CornerRadius(3f * u))
+            // 커튼 (양쪽으로 묶은)
+            for (sx in listOf(-1f, 1f)) {
+                val cx = if (sx < 0) wx - 6f * u else wx + ww + 6f * u
+                val curtain = Path().apply {
+                    moveTo(cx, wy - 8f * u)
+                    lineTo(cx - sx * ww * 0.24f, wy - 8f * u)
+                    quadraticTo(cx - sx * ww * 0.12f, wy + wh * 0.45f, cx - sx * ww * 0.04f, wy + wh * 0.62f)
+                    quadraticTo(cx - sx * ww * 0.12f, wy + wh * 0.85f, cx - sx * ww * 0.08f, wy + wh + 2f * u)
+                    lineTo(cx + sx * 4f * u, wy + wh + 2f * u)
+                    close()
+                }
+                drawPath(curtain, Brush.horizontalGradient(listOf(Color(0xFFE8574B), Color(0xFFC63A31)), cx - ww * 0.24f, cx + ww * 0.24f))
+                drawCircle(Color(0xFFFFD34D), 3.2f * u, Offset(cx - sx * ww * 0.06f, wy + wh * 0.62f))
+            }
+            drawRoundRect(Color(0xFF8A5A30), Offset(wx - ww * 0.3f, wy - 11f * u), Size(ww * 1.6f, 4f * u), CornerRadius(2f * u))
+            }
+            // 천장 등의 따뜻한 빛
+            drawCircle(Brush.radialGradient(listOf(Color(0x55FFF6D0), Color.Transparent), Offset(w * 0.5f, 0f), w * 0.6f), w * 0.6f, Offset(w * 0.5f, 0f))
+        }
+        content()
+        // 계산대 (손님 앞)
+        Canvas(androidx.compose.ui.Modifier.fillMaxWidth().height(34.dp).align(androidx.compose.ui.Alignment.BottomCenter)) {
+            val w = size.width; val h = size.height
+            drawRect(Brush.verticalGradient(listOf(Color(0xFFDDA56B), Color(0xFFB97B45))), Offset.Zero, size)
+            drawRect(Color(0x55FFFFFF), Offset.Zero, Size(w, 3.dp.toPx()))
+            drawRect(Brush.verticalGradient(listOf(Color(0x33000000), Color.Transparent), 0f, 6.dp.toPx()), Offset(0f, 3.dp.toPx()), Size(w, 6.dp.toPx()))
+            for (k in 1..3) drawLine(Color(0x22000000), Offset(0f, h * k / 4f), Offset(w, h * k / 4f + 2f), 1.5f)
+        }
     }
 }

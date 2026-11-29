@@ -317,7 +317,7 @@ fun ReportScreen(onBack: () -> Unit) {
                 Panel(Modifier.fillMaxWidth(), color = Color(0xFFEFF6FF)) {
                     Text("스스로 점검하기 (메타인지)", style = jua(20.sp, C.SkyDeep))
                     Text(
-                        if (conf.isEmpty()) "비밀 레시피에서 '얼마나 잘 기억했나요?'에 답하면 여기에 나와요."
+                        if (conf.isEmpty()) "반죽 만들기에서 '얼마나 잘 기억했나요?'에 답하면 여기에 나와요."
                         else "자신감과 실제 결과가 맞은 비율: ${calibrated * 100 / conf.size}% (${conf.size}번 중 ${calibrated}번)",
                         style = jua(18.sp),
                     )
@@ -369,14 +369,15 @@ private fun SkillReport(s: Skill, level: Int, plays: List<Play>) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(s.title, style = jua(22.sp))
-                Text(s.area, style = jua(15.sp, c.let { C.run { it.darker(0.8f) } }))
+                Text(s.stage.label, style = jua(14.sp, C.InkSoft))
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text("${level}단계", style = jua(28.sp, c.let { C.run { it.darker(0.85f) } }))
                 Text("최고 $MAX_LEVEL", style = jua(13.sp, C.InkSoft))
             }
         }
-        Text(areaHelp(s), style = jua(15.sp, C.InkSoft), modifier = Modifier.padding(top = 4.dp))
+        Text("기르는 힘: ${s.area}", style = jua(16.sp, c.let { C.run { it.darker(0.8f) } }), modifier = Modifier.padding(top = 4.dp))
+        Text(areaHelp(s), style = jua(15.sp, C.InkSoft))
         if (plays.isEmpty()) {
             Text("아직 놀이 기록이 없어요", style = jua(17.sp, C.InkSoft), modifier = Modifier.padding(top = 6.dp))
             return@Panel

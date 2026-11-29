@@ -304,5 +304,7 @@ class LogicTest {
         val all = (0 until 5).flatMap { DayPlan.forDay(it) }.toSet()
         assertEquals(Skill.entries.toSet(), all)
         assertFalse(DayPlan.forDay(5).isEmpty())
+        // 하루는 가게 일의 순서대로: 준비 → 손님 맞이 → 팔기 → 장사 계획
+        (0 until 5).forEach { d -> assertTrue(DayPlan.forDay(d).zipWithNext().all { (a, b) -> a.stage.ordinal <= b.stage.ordinal }) }
     }
 }

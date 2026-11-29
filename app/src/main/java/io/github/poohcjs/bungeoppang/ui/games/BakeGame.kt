@@ -194,7 +194,7 @@ fun BakeGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
         advance()
     }
 
-    GameFrame("붕어빵 굽기", level, color, onQuit) {
+    GameFrame(Skill.BAKE.title, level, color, onQuit) {
         when (phase) {
             BPhase.LEARN -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 MascotSays("붕어빵 굽는 순서예요. 잘 보고 기억해요!", speak = false)

@@ -54,6 +54,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.inset
+import io.github.poohcjs.bungeoppang.ui.art.drawFish
+import io.github.poohcjs.bungeoppang.ui.art.drawIngredient
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
@@ -368,6 +371,21 @@ fun KitchenBackdrop(modifier: Modifier = Modifier) {
         for (k in 0 until 6) {
             val yy = top + (h - top) * (0.15f + k * 0.15f)
             drawPath(Path().apply { moveTo(0f, yy); cubicTo(w * 0.3f, yy - 3f, w * 0.6f, yy + 4f, w, yy - 2f) }, Color(0x18000000), style = Stroke(1.dp.toPx()))
+        }
+        // 조리대 위 살림: 왼쪽엔 밀가루 자루·설탕 통, 오른쪽엔 갓 구운 붕어빵 접시
+        val u = 1.dp.toPx()
+        inset(w * 0.03f, top - 62 * u, w - w * 0.03f - 58 * u, h - top - 4 * u) {
+            drawIngredient(io.github.poohcjs.bungeoppang.game.Ingredient.FLOUR)
+        }
+        inset(w * 0.03f + 46 * u, top - 44 * u, w - w * 0.03f - 88 * u, h - top - 4 * u) {
+            drawIngredient(io.github.poohcjs.bungeoppang.game.Ingredient.SUGAR)
+        }
+        val px = w * 0.97f - 92 * u; val py = top - 6 * u
+        drawOval(Color(0x33000000), Offset(px + 2 * u, py + 2 * u), Size(92 * u, 14 * u))
+        drawOval(Color(0xFFFFFDF8), Offset(px, py - 2 * u), Size(92 * u, 14 * u))
+        drawOval(Color(0xFFE6DCCB), Offset(px + 8 * u, py), Size(76 * u, 9 * u), style = Stroke(1.2f * u))
+        for ((dx, dy) in listOf(10f to -12f, 40f to -14f, 25f to -26f)) {
+            drawFish(Offset(px + dx * u, py + dy * u), 44 * u, 1.05f)
         }
         // 가장자리를 살짝 어둡게
         drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Transparent, Color(0x22A0601E)), Offset(w / 2, h * 0.4f), maxOf(w, h) * 0.8f))

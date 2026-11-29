@@ -1,16 +1,27 @@
 package io.github.poohcjs.bungeoppang.game
 
-/** 놀이 = 기르는 인지 능력 */
-enum class Skill(val title: String, val area: String, val desc: String, val argb: Long) {
-    RECIPE("비밀 레시피", "기억력", "재료와 양을 보고 기억해요", 0xFFFF8A3D),
-    BAKE("붕어빵 굽기", "순서·계획", "굽는 순서를 기억하고, 알맞을 때 뒤집어요", 0xFFE94B3C),
-    ORDER("손님 주문", "듣고 기억하기", "손님이 말한 주문을 기억해서 담아요", 0xFF3D9BFF),
-    CHANGE("거스름돈", "셈하기", "값을 셈하고 거스름돈을 내줘요", 0xFF2FBF8F),
-    PACK("포장하기", "주의 집중", "알맞은 붕어빵만 재빨리 골라 담아요", 0xFFB66BF0),
-    FORECAST("손님 예측", "예측·생각하기", "장사 일지의 단서로 손님 수를 예상해요", 0xFFF2B045),
-    TIMER("마음속 시계", "시간 감각·참기", "뚜껑을 덮고, 속으로 세어 알맞을 때 꺼내요", 0xFF14B8A6),
-    PATTERN("다음 손님", "규칙 찾기", "줄 선 손님의 규칙을 찾아 다음을 맞혀요", 0xFFFF6FA6),
-    MIND("손님 마음", "마음 읽기·말하기", "표정·말·통화를 보고 마음에 맞는 말을 골라요", 0xFF6A72E8),
+/** 붕어빵 가게의 하루: 문 열기 전 준비 → 손님 맞이 → 팔기 → 장사 계획 */
+enum class Stage(val label: String, val desc: String, val argb: Long) {
+    PREP("가게 준비", "문을 열기 전에 반죽을 만들고 붕어빵을 구워요", 0xFFE9663C),
+    GREET("손님 맞이", "손님을 반갑게 맞고 주문을 받아요", 0xFF4F7CE8),
+    SELL("팔기", "붕어빵을 봉투에 담고 계산해요", 0xFF26A877),
+    PLAN("장사 계획", "장사 일지를 보고 다음 장사를 준비해요", 0xFFD99A1E),
+}
+
+/**
+ * 가게 일 (놀이). 학생에게는 붕어빵 가게의 일로 보이고,
+ * 기르는 힘(area)은 선생님·보호자용 학습 기록에서만 보인다. 순서 = 가게 일의 순서.
+ */
+enum class Skill(val title: String, val stage: Stage, val desc: String, val area: String, val argb: Long) {
+    RECIPE("반죽 만들기", Stage.PREP, "비밀 레시피를 보고 재료를 알맞게 넣어요", "기억력 (작업 기억)", 0xFFFF8A3D),
+    BAKE("붕어빵 굽기", Stage.PREP, "순서대로 굽다가 노릇할 때 뒤집어요", "순서 기억·계획·기다리기", 0xFFE94B3C),
+    TIMER("뚜껑 굽기", Stage.PREP, "뚜껑을 덮고 속으로 세다가 딱 맞게 꺼내요", "시간 감각·참기·자기 점검", 0xFF14B8A6),
+    MIND("손님 인사", Stage.GREET, "손님 표정과 말을 보고 알맞게 인사해요", "마음 읽기·상황에 맞는 말", 0xFF6A72E8),
+    PATTERN("줄 선 손님", Stage.GREET, "줄 선 손님을 보고 다음 손님을 맞혀요", "규칙 찾기·예측", 0xFFFF6FA6),
+    ORDER("주문 받기", Stage.GREET, "손님이 말한 주문을 잘 듣고 담아요", "듣고 기억하기", 0xFF3D9BFF),
+    PACK("포장하기", Stage.SELL, "알맞은 붕어빵만 재빨리 봉투에 담아요", "주의 집중·참기·규칙 바꾸기", 0xFFB66BF0),
+    CHANGE("계산하기", Stage.SELL, "값을 셈하고 거스름돈을 내줘요", "셈하기·돈 계산", 0xFF2FBF8F),
+    FORECAST("장사 일지", Stage.PLAN, "일지를 보고 손님 수를 예상해 미리 구워요", "추론·예측·되돌아보기", 0xFFF2B045),
 }
 
 const val MAX_LEVEL = 12
@@ -46,28 +57,28 @@ data class Outcome(
     val bonusCoins: Int = 0,
 )
 
-/** 오늘의 장사: 날마다 놀이 네 개를 돌아가며 */
+/** 오늘의 장사: 날마다 가게 일 네 가지를 가게 일의 순서대로 (준비 → 손님 맞이 → 팔기 → 계획) */
 object DayPlan {
     private val plans = listOf(
         listOf(Skill.RECIPE, Skill.BAKE, Skill.ORDER, Skill.CHANGE),
-        listOf(Skill.TIMER, Skill.PACK, Skill.MIND, Skill.FORECAST),
-        listOf(Skill.RECIPE, Skill.PATTERN, Skill.ORDER, Skill.MIND),
-        listOf(Skill.BAKE, Skill.TIMER, Skill.CHANGE, Skill.FORECAST),
-        listOf(Skill.PATTERN, Skill.MIND, Skill.PACK, Skill.ORDER),
+        listOf(Skill.TIMER, Skill.MIND, Skill.PACK, Skill.FORECAST),
+        listOf(Skill.RECIPE, Skill.TIMER, Skill.PATTERN, Skill.CHANGE),
+        listOf(Skill.BAKE, Skill.MIND, Skill.ORDER, Skill.FORECAST),
+        listOf(Skill.TIMER, Skill.PATTERN, Skill.PACK, Skill.CHANGE),
     )
 
     fun forDay(day: Int): List<Skill> = plans[Math.floorMod(day, plans.size)]
 
-    /** 이야기처럼 이어지게: 놀이 사이에 붕붕이가 하는 말 */
+    /** 이야기처럼 이어지게: 일 사이에 가게 주인이 하는 말 */
     fun intro(skill: Skill): String = when (skill) {
-        Skill.RECIPE -> "먼저 반죽을 만들어요! 비밀 레시피를 잘 기억해요."
+        Skill.RECIPE -> "가게 문을 열기 전에 반죽부터 만들어요! 비밀 레시피를 잘 기억해요."
         Skill.BAKE -> "반죽이 준비됐어요. 이제 붕어빵을 구워 볼까요?"
-        Skill.ORDER -> "딸랑! 손님이 왔어요. 주문을 잘 듣고 기억해요."
-        Skill.CHANGE -> "손님이 돈을 냈어요. 거스름돈을 내줘요."
-        Skill.PACK -> "붕어빵이 쏟아져요! 알맞은 것만 골라 담아요."
-        Skill.FORECAST -> "오늘은 손님이 몇 명 올까요? 장사 일지를 보고 예상해요."
-        Skill.TIMER -> "이번엔 뚜껑을 덮고 구워요. 속으로 세어 알맞을 때 꺼내요!"
+        Skill.TIMER -> "이번엔 뚜껑을 덮고 구워요. 속으로 세다가 딱 맞게 꺼내요!"
+        Skill.MIND -> "딸랑! 손님이 왔어요. 표정과 말을 잘 보고 알맞게 인사해요."
         Skill.PATTERN -> "손님들이 줄을 섰어요. 다음엔 누가 올까요?"
-        Skill.MIND -> "손님이 왔어요. 표정과 말을 잘 살피고, 마음에 맞게 말해요."
+        Skill.ORDER -> "손님이 주문해요. 잘 듣고 기억해서 담아요."
+        Skill.PACK -> "붕어빵이 쏟아져요! 알맞은 것만 봉투에 담아요."
+        Skill.CHANGE -> "손님이 돈을 냈어요. 계산하고 거스름돈을 내줘요."
+        Skill.FORECAST -> "장사 일지를 펴 봐요. 손님이 몇 명 올지 예상하고 그만큼 구워 둬요."
     }
 }

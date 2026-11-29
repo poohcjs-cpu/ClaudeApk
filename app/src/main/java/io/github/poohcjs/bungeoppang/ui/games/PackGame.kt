@@ -110,7 +110,7 @@ fun PackGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
         }
     }
 
-    GameFrame("포장하기", level, color, onQuit) {
+    GameFrame(Skill.PACK.title, level, color, onQuit) {
         when (phase) {
             KPhase.RULE -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 MascotSays(first.text + " 다른 건 누르지 말아요!", speak = false)

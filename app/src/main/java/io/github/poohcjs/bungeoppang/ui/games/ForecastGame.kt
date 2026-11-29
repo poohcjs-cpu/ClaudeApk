@@ -134,7 +134,7 @@ fun ForecastGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
         }
     }
 
-    GameFrame("손님 예측", level, color, onQuit) {
+    GameFrame(Skill.FORECAST.title, level, color, onQuit) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 when (phase) {
@@ -206,8 +206,9 @@ fun ForecastGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                         Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(26.dp))) {
                             StallScene(Modifier.fillMaxSize(), 3.2f, "awning:red", "lights:warm", "friend:none", weather = today.firstOrNull { it.group == ClueGroup.WEATHER }, season = today.firstOrNull { it.group == ClueGroup.SEASON },
                                 keeper = LocalStore.current?.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL, keeperFace = if (shown > baked) Face.WOW else Face.HAPPY)
-                            Row(Modifier.align(Alignment.TopStart).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { today.take(3).forEach { ClueChip(it, big = false, dark = true) } }
                         }
+                        Spacer(Modifier.height(6.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) { today.forEach { ClueChip(it, big = false) } }
                         Spacer(Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("온 손님 ", style = jua(22.sp))
@@ -223,6 +224,7 @@ fun ForecastGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                                 AnimalArt(crowd[i % crowd.size], Modifier.size(56.dp, 60.dp), if (i < baked) Mood.HAPPY else Mood.SAD)
                             }
                         }
+                        if (shown > baked && phase == FPhase.OPEN) Spacer(Modifier.height(6.dp))
                         if (shown > baked && phase == FPhase.OPEN) Text("앗, 다 팔렸어요!", style = jua(24.sp, C.RedDeep), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                         if (phase == FPhase.DAYEND) {
                             val p = predictions[day]

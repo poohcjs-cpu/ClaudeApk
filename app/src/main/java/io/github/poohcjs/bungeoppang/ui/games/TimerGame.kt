@@ -188,7 +188,7 @@ fun TimerGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
         }
     }
 
-    GameFrame("마음속 시계", level, color, onQuit) {
+    GameFrame(Skill.TIMER.title, level, color, onQuit) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 RoundRow(task.rounds.map { it.seconds }, taps, round, phase == TPhase.END, slow)
@@ -220,7 +220,7 @@ fun TimerGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
                     // 굽는 자리: 불 위의 붕어빵 틀
                     Box(
                         Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(28.dp))
-                            .background(Brush.radialGradient(listOf(Color(0xFFFFE2B0), Color(0xFFF7C98A), Color(0xFFE9A866)))),
+                            .background(Brush.verticalGradient(listOf(Color(0xFFFFF3E0), Color(0xFFFBE2C0)))),
                         contentAlignment = Alignment.Center,
                     ) {
                         val cook = if (phase == TPhase.REVEAL) Timer.doneness(r.seconds, tap!!, slow) else null
@@ -234,8 +234,8 @@ fun TimerGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
                         if (phase == TPhase.GO) Text("준비…", style = jua(44.sp, Color.White), modifier = Modifier.align(Alignment.Center))
                         if (phase == TPhase.COUNT && distracting) {
                             Row(Modifier.align(Alignment.TopEnd).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                SpeechBubble("붕어빵 다 됐어요?", Modifier.width(150.dp), 16.sp, tailLeft = false)
-                                AnimalArt(visitors[round], Modifier.size(64.dp, 70.dp), Mood.WAIT)
+                                SpeechBubble("붕어빵 다 됐어요?", Modifier.width(150.dp), 17.sp, tailLeft = false)
+                                AnimalArt(visitors[round], Modifier.size(96.dp, 104.dp), Mood.WAIT)
                             }
                         }
                     }

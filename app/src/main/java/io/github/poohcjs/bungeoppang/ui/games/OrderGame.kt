@@ -108,20 +108,21 @@ fun OrderGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
         talk(task.speech())
     }
 
-    GameFrame("손님 주문", level, color, onQuit) {
+    GameFrame(Skill.ORDER.title, level, color, onQuit) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Text("손님 ${idx + 1} / $CUSTOMERS", style = jua(17.sp, C.InkSoft))
                 // 손님 + 말풍선
-                Row(Modifier.fillMaxWidth().height(if (phase == OPhase.LISTEN) 230.dp else 170.dp), verticalAlignment = Alignment.CenterVertically) {
+                io.github.poohcjs.bungeoppang.ui.art.CounterStage(Modifier.fillMaxWidth().height(if (phase == OPhase.LISTEN) 250.dp else 200.dp), window = false) {
+                Row(Modifier.fillMaxSize().padding(start = 6.dp, end = 10.dp, bottom = 24.dp), verticalAlignment = Alignment.Bottom) {
                     val mood = when (phase) {
                         OPhase.REACT -> if (Order.errors(task, given) == 0) Mood.LOVE else Mood.SAD
                         OPhase.PACK -> Mood.WAIT
                         else -> Mood.HAPPY
                     }
-                    AnimalArt(task.animal, Modifier.width(130.dp).fillMaxHeight().graphicsLayer { translationX = walk.value * 600f }, mood)
+                    AnimalArt(task.animal, Modifier.width(140.dp).fillMaxHeight(0.92f).graphicsLayer { translationX = walk.value * 600f }, mood)
                     Spacer(Modifier.width(4.dp))
-                    Box(Modifier.weight(1f)) {
+                    Box(Modifier.weight(1f).fillMaxHeight().padding(top = 4.dp)) {
                         when {
                             phase == OPhase.REACT -> SpeechBubble(
                                 if (Order.errors(task, given) == 0) "고마워요! 맛있게 먹을게요!" else "음… 제가 주문한 건 ${task.short()}예요.",
@@ -132,6 +133,8 @@ fun OrderGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
                         }
                     }
                 }
+                }
+                Spacer(Modifier.height(8.dp))
                 if (phase == OPhase.LISTEN) {
                     val hide = task.hideAfter
                     if (hide != null) {

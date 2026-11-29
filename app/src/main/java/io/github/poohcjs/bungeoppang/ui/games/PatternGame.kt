@@ -115,7 +115,7 @@ fun PatternGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
         }
     }
 
-    GameFrame("다음 손님", level, color, onQuit) {
+    GameFrame(Skill.PATTERN.title, level, color, onQuit) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 // 몇 번째 문제
@@ -303,13 +303,15 @@ fun ItemArt(p: PItem, modifier: Modifier) {
     when {
         p.animal != null && p.count > 0 -> Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             AnimalArt(p.animal, Modifier.fillMaxWidth().weight(1f), Mood.HAPPY)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BreadArt(Modifier.size(20.dp, 13.dp), 1f)
-                Text("${p.count}개", style = jua(15.sp, C.Ink))
+            Spacer(Modifier.height(2.dp))
+            Row(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFFFF1D6)).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                BreadArt(Modifier.size(18.dp, 12.dp), 1f)
+                Text("${p.count}개", style = jua(14.sp, C.Ink))
             }
         }
         p.animal != null && p.filling != null -> Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             AnimalArt(p.animal, Modifier.fillMaxWidth().weight(1f), Mood.HAPPY)
+            Spacer(Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BreadArt(Modifier.size(22.dp, 15.dp), 1f)
                 Spacer(Modifier.width(2.dp))

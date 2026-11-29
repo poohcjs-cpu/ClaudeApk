@@ -26,7 +26,7 @@ fun propAnchor(p: Prop): Offset = when (p) {
     Prop.GIFT -> Offset(50f, 84f)
     Prop.MASK -> Offset(50f, 53f)
     Prop.UMBRELLA -> Offset(86f, 10f)
-    Prop.ICECREAM -> Offset(14f, 96f)
+    Prop.ICECREAM -> Offset(13f, 66f)
     Prop.BANDAGE -> Offset(64f, 28f)
     Prop.CLOCK -> Offset(12f, 4f)
     Prop.PAPER -> Offset(89f, 57f)
@@ -42,6 +42,7 @@ fun propHands(p: Prop, phone: Boolean): Hands {
         Prop.UMBRELLA -> Hands(right = Offset(82f, 77f))
         Prop.PAPER -> Hands(right = Offset(81f, 70f))
         Prop.BALLOON -> Hands(left = Offset(18f, 77f))
+        Prop.ICECREAM -> Hands(left = Offset(19f, 74f))
         else -> Hands()
     }
     return if (phone) h.copy(right = Offset(80f, 56f)) else h
@@ -90,13 +91,16 @@ fun DrawScope.drawCustomerProps(prop: Prop, phone: Boolean, bottomCenter: Offset
                 for ((x, y) in listOf(66f to 14f, 98f to 22f, 74f to 28f, 104f to 34f)) drawLine(Color(0xAA6BB8FF), Offset(x, y), Offset(x - 2f, y + 6f), 1.6f, StrokeCap.Round)
             }
             Prop.ICECREAM -> {
-                drawOval(Color(0xFFFFB3CC), Offset(0f, 93f), Size(28f, 9f))
-                drawCircle(Color(0xFFFFB3CC), 6f, Offset(12f, 93f))
-                drawCircle(Color(0x88FFFFFF), 2f, Offset(10f, 91f))
-                withTransform({ rotate(-62f, Offset(24f, 96f)) }) {
-                    drawPath(Path().apply { moveTo(19f, 90f); lineTo(29f, 90f); lineTo(24f, 106f); close() }, Color(0xFFE0A35C))
-                    for (k in 0 until 3) drawLine(Color(0xFFB87A3A), Offset(20f + k * 3f, 92f), Offset(23f + k * 2f, 100f), 0.8f)
+                // 빈 콘을 든 손 + 툭 떨어지는 아이스크림
+                withTransform({ rotate(-18f, Offset(19f, 74f)) }) {
+                    drawPath(Path().apply { moveTo(12f, 58f); lineTo(26f, 58f); lineTo(19f, 76f); close() }, Color(0xFFE0A35C))
+                    for (k in 0 until 3) drawLine(Color(0xFFB87A3A), Offset(14f + k * 4f, 60f), Offset(17f + k * 2.4f, 70f), 0.8f)
+                    drawOval(Color(0xFFF0C080), Offset(11.5f, 56.5f), Size(15f, 4f))
                 }
+                drawCircle(Color(0xFFFFB3CC), 7f, Offset(6f, 82f))
+                drawCircle(Color(0xFFFF9EBB), 7f, Offset(6f, 82f), style = Stroke(1f))
+                drawCircle(Color(0x88FFFFFF), 2f, Offset(4f, 80f))
+                for ((x, y) in listOf(1f to 72f, 10f to 71f, 5.5f to 68f)) drawLine(Color(0x99A0A8C0), Offset(x, y), Offset(x, y + 4f), 1.2f, StrokeCap.Round)
             }
             Prop.BANDAGE -> {
                 withTransform({ rotate(-30f, Offset(64f, 28f)) }) {

@@ -131,7 +131,7 @@ fun MindGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
     }
     fun hit() { if (wrong.isEmpty()) firstTries++ }
 
-    GameFrame("손님 마음", level, color, onQuit) {
+    GameFrame(Skill.MIND.title, level, color, onQuit) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -141,7 +141,7 @@ fun MindGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Stage(s, task.animal, done = step == MStep.DONE, hint = hint, slide = slide.value, onSpeak = talk)
+                StageView(s, task.animal, done = step == MStep.DONE, hint = hint, slide = slide.value, onSpeak = talk)
                 Spacer(Modifier.height(10.dp))
                 val question = when (step) {
                     MStep.FEEL -> "손님 마음이 어떨까요?"
@@ -260,31 +260,20 @@ fun MindGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
 
 /** 가게 안: 손님 + 손님이 하는 말·통화 풍선 + 계산대 */
 @Composable
-private fun Stage(s: MindScene, animal: io.github.poohcjs.bungeoppang.game.Animal, done: Boolean, hint: Set<Channel>, slide: Float, onSpeak: (String) -> Unit) {
+private fun StageView(s: MindScene, animal: io.github.poohcjs.bungeoppang.game.Animal, done: Boolean, hint: Set<Channel>, slide: Float, onSpeak: (String) -> Unit) {
     val pulse = if (Motion.still || hint.isEmpty()) 1f else {
         val inf = rememberInfiniteTransition(label = "hint")
         inf.animateFloat(0.4f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "p").value
     }
     val tm = rememberTextMeasurer()
     val glow = Color(0xFFFFC23D)
-    Box(
-        Modifier.fillMaxWidth().height(290.dp).clip(RoundedCornerShape(28.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFFFFF3DD), Color(0xFFFFE1BC)))),
-    ) {
-        // 벽 장식: 창문과 따뜻한 빛
-        Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height
-            drawRoundRect(Color(0xFFCFE8FF), Offset(w * 0.06f, h * 0.06f), Size(w * 0.26f, h * 0.26f), androidx.compose.ui.geometry.CornerRadius(14f))
-            drawRoundRect(Color(0xFFB98A5A), Offset(w * 0.06f, h * 0.06f), Size(w * 0.26f, h * 0.26f), androidx.compose.ui.geometry.CornerRadius(14f), style = Stroke(6f))
-            drawLine(Color(0xFFB98A5A), Offset(w * 0.19f, h * 0.06f), Offset(w * 0.19f, h * 0.32f), 5f)
-            drawLine(Color(0xFFB98A5A), Offset(w * 0.06f, h * 0.19f), Offset(w * 0.32f, h * 0.19f), 5f)
-            drawCircle(Brush.radialGradient(listOf(Color(0x55FFF6D0), Color.Transparent), Offset(w * 0.3f, 0f), w * 0.6f), w * 0.6f, Offset(w * 0.3f, 0f))
-        }
+    io.github.poohcjs.bungeoppang.ui.art.CounterStage(Modifier.fillMaxWidth().height(300.dp)) {
         Row(Modifier.fillMaxSize()) {
-            // 손님
+            // 손님 (계산대 뒤에 선다)
             Canvas(Modifier.weight(0.5f).fillMaxHeight().graphicsLayer { translationX = -slide * size.width * 1.2f }) {
-                val h = minOf(size.height * 0.66f, size.width * 0.8f)
-                val bc = Offset(size.width * 0.5f, size.height * 0.92f)
+                // 계산대에 신발만 가리게 세운다 (물건을 든 손까지 보이게)
+                val h = minOf(size.height - 40.dp.toPx(), size.width * 0.98f)
+                val bc = Offset(size.width * 0.52f, size.height - 26.dp.toPx())
                 val mood = if (done) Mood.LOVE else moodOf(s.face)
                 val phone = s.call != null && !done
                 drawAnimal(animal, bc, h, mood, io.github.poohcjs.bungeoppang.ui.art.propHands(s.prop, phone))
@@ -303,19 +292,12 @@ private fun Stage(s: MindScene, animal: io.github.poohcjs.bungeoppang.game.Anima
                     s.says?.let { Bubble(it, "손님이 하는 말", Color.White, if (Channel.SAYS in hint) glow.copy(alpha = pulse) else C.Line, Channel.SAYS in hint, null, onSpeak) }
                     s.call?.let { Bubble(it, "통화 중", Color(0xFFE9F3FF), if (Channel.CALL in hint) glow.copy(alpha = pulse) else Color(0xFFB9D4F2), Channel.CALL in hint, "phone", onSpeak) }
                     if (s.says == null && s.call == null) {
-                        Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0x99FFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xCCFFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp)) {
                             Text(if (s.prop == Prop.NONE) "말없이 서 있어요.\n표정을 잘 봐요!" else "말없이 서 있어요.\n모습을 잘 봐요!", style = jua(16.sp, C.InkSoft))
                         }
                     }
                 }
             }
-        }
-        // 계산대 (손님 앞)
-        Canvas(Modifier.fillMaxWidth().height(34.dp).align(Alignment.BottomCenter)) {
-            val w = size.width; val h = size.height
-            drawRect(Brush.verticalGradient(listOf(Color(0xFFDDA56B), Color(0xFFB97B45))), Offset.Zero, size)
-            drawRect(Color(0x55FFFFFF), Offset.Zero, Size(w, 3.dp.toPx()))
-            for (k in 1..3) drawLine(Color(0x22000000), Offset(0f, h * k / 4f), Offset(w, h * k / 4f + 2f), 1.5f)
         }
     }
 }

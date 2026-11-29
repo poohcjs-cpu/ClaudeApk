@@ -95,7 +95,7 @@ fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
         talk(orderText(task) + " 여기 ${won(task.paidSum)}이요." + if (task.askTotal) " 모두 얼마일까요?" else " 거스름돈을 주세요.")
     }
 
-    GameFrame("거스름돈", level, color, onQuit) {
+    GameFrame(Skill.CHANGE.title, level, color, onQuit) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Text("손님 ${idx + 1} / $PROBLEMS", style = jua(17.sp, C.InkSoft))
