@@ -121,6 +121,7 @@ fun App(start: String = "home") {
                     Skill.FORECAST -> ForecastGame(lv, done, quit)
                     Skill.TIMER -> io.github.poohcjs.bungeoppang.ui.games.TimerGame(lv, slow, store.fillings, done, quit)
                     Skill.PATTERN -> io.github.poohcjs.bungeoppang.ui.games.PatternGame(lv, done, quit)
+                    Skill.MIND -> io.github.poohcjs.bungeoppang.ui.games.MindGame(lv, done, quit)
                 }
             }
             is Route.Result -> ResultScreen(

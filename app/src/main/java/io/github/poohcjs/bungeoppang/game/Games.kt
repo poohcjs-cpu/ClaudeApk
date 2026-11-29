@@ -885,3 +885,202 @@ object Pattern {
         return when { firstTry >= ROUNDS -> 3; score >= 2.5f -> 2; else -> 1 }
     }
 }
+
+// ═══ 9. 손님 마음: 표정·하는 말·물건·통화로 마음을 짐작하고 알맞게 말하기 (사회 인지·상황에 맞는 말) ═══
+/** 손님 마음. generic: 그 마음의 손님에게 어울리는 말 · thanks: 알맞은 말을 들은 손님의 대답 */
+enum class Feeling(val label: String, val adn: String, val generic: String, val thanks: String) {
+    HAPPY("기뻐요", "기쁜", "와, 좋은 일 있었나 봐요! 정말 잘됐어요!", "고마워요! 더 신나요!"),
+    SAD("슬퍼요", "슬픈", "속상했겠어요. 따뜻한 붕어빵 먹고 힘내요.", "고마워요. 조금 힘이 나요."),
+    ANGRY("화나요", "화난", "기분이 많이 상했군요. 미안해요, 바로 도와줄게요.", "알아줘서 고마워요. 마음이 좀 풀렸어요."),
+    WORRIED("걱정돼요", "걱정하는", "걱정되죠? 천천히 해요. 내가 도와줄게요.", "고마워요. 마음이 놓여요."),
+    HURRY("급해요", "급한", "바쁘죠? 얼른 담아 줄게요!", "고마워요! 덕분에 안 늦겠어요!"),
+    SICK("아파요", "아픈", "몸이 안 좋군요. 따뜻하게 먹고 푹 쉬어요.", "고마워요. 푹 쉴게요."),
+}
+
+/** 마음을 알려 주는 단서 */
+enum class Channel(val label: String) { FACE("표정"), SAYS("하는 말"), CALL("통화 내용"), PROP("물건·모습") }
+
+/** 손님이 들거나 쓴 것 */
+enum class Prop(val label: String) {
+    NONE(""), TROPHY("트로피"), GIFT("선물 상자"), MASK("마스크"), UMBRELLA("뒤집힌 우산"), ICECREAM("떨어진 아이스크림"),
+    BANDAGE("반창고"), CLOCK("시계"), PAPER("100점 시험지"), BALLOON("풍선"),
+}
+
+/**
+ * 손님 한 명의 상황. face: 얼굴에 보이는 마음 (null이면 무표정, 마음과 다를 수도 있다)
+ * keys: 진짜 마음을 알려 주는 단서 · alsoOk: 그렇게 볼 수도 있는 마음 (틀린 것으로 치지 않는다)
+ */
+data class MindScene(
+    val tier: Int,
+    val feeling: Feeling,
+    val face: Feeling?,
+    val says: String? = null,
+    val call: String? = null,
+    val prop: Prop = Prop.NONE,
+    val keys: Set<Channel>,
+    val good: String,
+    val why: String,
+    val alsoOk: Set<Feeling> = emptySet(),
+) {
+    val channels: List<Channel> get() = listOfNotNull(Channel.FACE, Channel.SAYS.takeIf { says != null }, Channel.CALL.takeIf { call != null }, Channel.PROP.takeIf { prop != Prop.NONE })
+}
+
+data class MindOption(val text: String, val ok: Boolean, val why: String)
+
+data class MindTask(
+    val scene: MindScene,
+    val animal: Animal,
+    val feelOptions: List<Feeling>,
+    /** '무엇을 보고 알았어요?' (단서가 여럿이고 그중 헷갈리는 것이 있을 때) */
+    val clueOptions: List<Channel>?,
+    val sayOptions: List<MindOption>,
+)
+
+object Mind {
+    const val ROUNDS = 3
+
+    private val H = Feeling.HAPPY; private val S = Feeling.SAD; private val A = Feeling.ANGRY
+    private val W = Feeling.WORRIED; private val U = Feeling.HURRY; private val K = Feeling.SICK
+    private val FACE = setOf(Channel.FACE); private val SAYS = setOf(Channel.SAYS); private val CALL = setOf(Channel.CALL); private val PROP = setOf(Channel.PROP)
+
+    /** 1: 표정만 (기쁨·슬픔) · 2: 표정만 (여러 마음) · 3: 하는 말·물건 · 4: 통화 · 5: 표정과 속마음이 다름 */
+    val scenes: List<MindScene> = listOf(
+        MindScene(1, H, H, keys = FACE, good = "어서 와요! 기분 좋아 보여요. 좋은 일 있었어요?", why = "손님이 활짝 웃고 있어요. 웃는 손님에게는 밝게 맞장구쳐요."),
+        MindScene(1, H, H, keys = FACE, good = "안녕하세요! 오늘 얼굴이 아주 밝아요!", why = "눈이 웃고 입꼬리가 올라갔어요. 기쁜 마음이에요."),
+        MindScene(1, S, S, keys = FACE, good = "어서 와요. 기운이 없어 보여요. 무슨 일 있었어요?", why = "입꼬리가 내려가고 눈물이 났어요. 슬픈 손님에게는 다정하게 물어봐요."),
+        MindScene(1, S, S, keys = FACE, good = "어서 와요. 속상한 일 있었어요? 따뜻한 붕어빵 먹고 힘내요.", why = "눈물이 나고 입이 축 처졌어요. 슬픈 마음이에요."),
+
+        MindScene(2, A, A, keys = FACE, good = "어서 와요. 화난 일 있었어요? 천천히 말해 줘요.", why = "눈썹이 치켜 올라가고 얼굴이 빨개요. 화난 손님에게는 차분하게 말해요."),
+        MindScene(2, A, A, keys = FACE, good = "어서 와요. 무슨 일 있었어요? 내가 들어 줄게요.", why = "눈썹이 V자이고 입을 앙 다물었어요. 화난 마음이에요."),
+        MindScene(2, W, W, keys = FACE, good = "어서 와요. 걱정 있어요? 내가 도와줄 일이 있을까요?", why = "눈썹이 축 내려가고 진땀이 나요. 걱정하는 손님에게는 도움을 건네요.", alsoOk = setOf(S)),
+        MindScene(2, W, W, keys = FACE, good = "어서 와요. 걱정되는 일 있어요? 천천히 말해 줘요.", why = "입이 꼬불꼬불하고 땀이 났어요. 걱정하는 마음이에요.", alsoOk = setOf(S)),
+        MindScene(2, U, U, keys = FACE, good = "어서 와요! 바쁘죠? 얼른 담아 줄게요.", why = "땀을 흘리며 헐레벌떡 왔어요. 급한 손님에게는 빨리 해 준다고 말해요."),
+        MindScene(2, U, U, keys = FACE, good = "헐레벌떡 왔네요! 금방 담아 줄게요.", why = "눈이 동그랗고 입을 벌린 채 뛰어왔어요. 급한 마음이에요."),
+        MindScene(2, K, K, keys = FACE, good = "어서 와요. 아파 보여요. 따뜻하게 먹고 푹 쉬어요.", why = "얼굴이 빨갛고 열이 나 보여요. 아픈 손님에게는 몸조심하라고 말해요."),
+        MindScene(2, K, K, keys = FACE, good = "많이 아파 보여요. 얼른 집에 가서 쉬어요.", why = "눈에 힘이 없고 볼이 빨개요. 몸이 아픈 거예요."),
+
+        MindScene(3, H, null, says = "오늘 학교에서 칭찬 스티커를 받았어요!", keys = SAYS, good = "칭찬 스티커를 받았어요? 정말 멋져요!", why = "손님이 한 말에 기쁜 일이 들어 있어요."),
+        MindScene(3, S, null, says = "아끼던 연필이 부러졌어요…", keys = SAYS, good = "아끼던 거라 많이 속상하겠어요.", why = "아끼던 물건이 부러지면 슬퍼요."),
+        MindScene(3, W, null, says = "내일 발표가 있는데 너무 떨려요.", keys = SAYS, good = "떨리죠? 연습한 만큼 잘할 거예요!", why = "'떨려요'는 걱정하는 마음이에요. 응원해 주면 힘이 나요."),
+        MindScene(3, K, null, says = "콜록콜록… 목이 아파요.", keys = SAYS, good = "감기에 걸렸군요. 따뜻할 때 먹고 푹 쉬어요.", why = "기침을 하고 목이 아프대요. 몸이 아파요."),
+        MindScene(3, U, null, says = "학원 버스가 곧 와요! 빨리 주세요!", keys = SAYS, good = "알겠어요! 얼른 담아 줄게요.", why = "'곧', '빨리'라는 말에서 급한 마음이 보여요."),
+        MindScene(3, A, null, says = "줄을 섰는데 누가 새치기했어요!", keys = SAYS, good = "기분 나빴겠어요. 순서대로 바로 줄게요.", why = "새치기를 당하면 화가 나요. 마음을 알아주고 차분하게 말해요."),
+        MindScene(3, H, null, says = "오늘 내 생일이에요!", keys = SAYS, good = "생일 축하해요! 제일 맛있는 붕어빵으로 골라 줄게요.", why = "생일은 기쁜 날이에요. 축하해 주면 더 기뻐요."),
+        MindScene(3, H, null, says = "붕어빵 주세요.", prop = Prop.TROPHY, keys = PROP, good = "우와, 트로피네요! 상 받았어요? 축하해요!", why = "손에 든 트로피를 보면 기쁜 일이 있었던 걸 알 수 있어요."),
+        MindScene(3, S, null, prop = Prop.ICECREAM, keys = PROP, good = "아이스크림을 떨어뜨렸군요. 속상하겠어요.", why = "땅에 떨어진 아이스크림을 보면 속상한 마음을 알 수 있어요."),
+        MindScene(3, K, K, prop = Prop.MASK, keys = FACE + PROP, good = "마스크를 썼네요. 감기 조심하고 따뜻하게 먹어요.", why = "마스크를 쓰고 얼굴이 빨개요. 몸이 아픈 거예요."),
+        MindScene(3, S, null, prop = Prop.UMBRELLA, keys = PROP, good = "우산이 뒤집혔네요. 비를 맞아서 속상했겠어요.", why = "뒤집힌 우산을 보면 비를 맞아 속상했을 거예요."),
+        MindScene(3, H, null, says = "붕어빵 두 개 주세요.", prop = Prop.GIFT, keys = PROP, good = "선물 상자네요! 좋은 날인가 봐요!", why = "예쁜 선물을 들고 있으면 기쁜 날이에요."),
+        MindScene(3, H, null, says = "붕어빵 주세요.", prop = Prop.PAPER, keys = PROP, good = "100점이네요! 열심히 공부했군요. 축하해요!", why = "100점 시험지를 들고 있어요. 기쁜 일이에요."),
+        MindScene(3, K, null, says = "아야… 넘어졌어요.", prop = Prop.BANDAGE, keys = SAYS + PROP, good = "다쳤군요. 많이 아팠겠어요. 조심히 가요.", why = "반창고를 붙이고 넘어졌대요. 아픈 마음을 알아줘요.", alsoOk = setOf(S)),
+        MindScene(3, U, null, prop = Prop.CLOCK, keys = PROP, good = "시간이 없군요! 얼른 담아 줄게요.", why = "시계 생각을 하며 서두르고 있어요. 급한 마음이에요.", alsoOk = setOf(W)),
+        MindScene(3, H, null, prop = Prop.BALLOON, keys = PROP, good = "풍선이 예뻐요! 신나는 날인가 봐요!", why = "알록달록 풍선을 들고 있어요. 즐거운 날이에요."),
+
+        MindScene(4, U, null, call = "응, 엄마! 버스를 놓쳤어. 금방 갈게!", keys = CALL, good = "바쁘죠? 얼른 담아 줄게요!", why = "통화를 들어 보니 버스를 놓쳐서 서두르고 있어요."),
+        MindScene(4, W, null, call = "강아지가 없어졌다고? 지금 찾으러 갈게…", keys = CALL, good = "강아지가 없어졌어요? 걱정되겠어요. 꼭 찾길 바라요.", why = "강아지가 없어져서 걱정하고 있어요.", alsoOk = setOf(S, U)),
+        MindScene(4, H, null, call = "정말? 내가 반장이 됐다고? 야호!", keys = CALL, good = "반장이 됐어요? 축하해요!", why = "통화에서 반장이 된 기쁜 소식을 들었어요."),
+        MindScene(4, S, null, call = "응… 할머니 댁에 못 가게 됐어. 많이 보고 싶었는데…", keys = CALL, good = "할머니를 못 봐서 서운하겠어요.", why = "보고 싶은 할머니를 못 만나서 슬퍼요."),
+        MindScene(4, K, null, call = "엄마, 나 열이 나서 일찍 왔어…", keys = CALL, good = "열이 나요? 얼른 집에 가서 쉬어요.", why = "열이 난대요. 몸이 아픈 손님이에요."),
+        MindScene(4, A, null, call = "또 늦는다고? 한 시간이나 기다렸잖아!", keys = CALL, good = "오래 기다려서 화가 났군요. 붕어빵은 바로 줄게요.", why = "한 시간이나 기다려서 화가 났어요. 기다리지 않게 해 주면 좋아요."),
+        MindScene(4, W, null, call = "열쇠를 잃어버렸어. 집에 못 들어가면 어떡하지…", keys = CALL, good = "열쇠를 잃어버렸어요? 걱정되죠. 같이 찾아볼까요?", why = "'어떡하지'는 걱정하는 마음이에요. 도와주겠다고 말해요.", alsoOk = setOf(S)),
+        MindScene(4, U, null, says = "붕어빵 두 개요!", call = "벌써 시작했어? 알았어, 뛰어갈게!", keys = CALL, good = "얼른 가 봐요! 빨리 담아 줄게요.", why = "통화를 들어 보니 벌써 시작해서 뛰어가야 해요."),
+        MindScene(4, H, null, call = "할머니! 내일 우리 집에 오신다고요? 신난다!", keys = CALL, good = "할머니가 오시는군요! 정말 좋겠어요!", why = "보고 싶은 할머니가 오신대요. 기쁜 마음이에요."),
+        MindScene(4, A, null, says = "붕어빵 주세요.", call = "내 자전거를 망가뜨리고 그냥 갔다고? 정말 화나!", keys = CALL, good = "화가 많이 났군요. 붕어빵 먹으면서 마음을 가라앉혀요.", why = "통화에서 '정말 화나'라고 했어요."),
+
+        MindScene(5, W, H, says = "하하, 괜찮아요.", call = "지갑을 집에 두고 왔어… 어떡하지?", keys = CALL, good = "괜찮아요, 천천히 다녀와요. 붕어빵은 맡아 둘게요.", why = "웃고 있지만, 통화를 들어 보면 지갑 때문에 걱정하고 있어요."),
+        MindScene(5, S, H, says = "헤헤… 시험을 망쳤어요.", keys = SAYS, good = "속상했겠어요. 다음엔 더 잘할 거예요. 힘내요!", why = "웃고 있지만, 시험을 망쳐서 속상한 마음이에요."),
+        MindScene(5, H, S, says = "너무 기뻐서 눈물이 나요! 잃어버린 강아지를 찾았어요!", keys = SAYS, good = "강아지를 찾았어요? 정말 다행이에요!", why = "눈물이 나도 기뻐서 우는 거예요. 하는 말을 들어 봐요."),
+        MindScene(5, U, H, call = "5분 뒤에 출발이라고? 바로 갈게!", keys = CALL, good = "곧 출발이군요! 얼른 담아 줄게요.", why = "웃고 있지만, 통화를 들어 보면 급한 마음이에요."),
+        MindScene(5, S, null, call = "응… 친구가 이사 간대. 이제 자주 못 보겠다…", prop = Prop.BALLOON, keys = CALL, good = "친한 친구가 이사 가서 서운하겠어요.", why = "풍선을 들었지만, 통화를 들어 보면 슬픈 마음이에요."),
+        MindScene(5, H, W, says = "떨렸는데… 합격했어요!", keys = SAYS, good = "합격 축하해요! 정말 잘됐어요!", why = "떨리던 얼굴이지만, 말을 들어 보면 기쁜 소식이에요."),
+        MindScene(5, K, H, says = "괜찮아요, 콜록콜록.", prop = Prop.MASK, keys = SAYS + PROP, good = "괜찮다고 해도 기침이 나네요. 따뜻하게 먹고 푹 쉬어요.", why = "웃으며 괜찮다고 해도, 기침과 마스크를 보면 아픈 거예요."),
+    )
+
+    /** 서로 헷갈리지 않는 마음 (틀린 보기는 여기서 고른다) */
+    private val far = mapOf(
+        H to listOf(S, A, W, U, K), S to listOf(H, U, A, K), A to listOf(H, K, W, S),
+        W to listOf(H, K, A), U to listOf(H, S, K), K to listOf(H, U, A),
+    )
+
+    private data class L(val tiers: Set<Int>, val feelOpts: Int, val sayOpts: Int, val clue: Boolean)
+
+    private val table = listOf(
+        L(setOf(1), 2, 2, false),
+        L(setOf(1, 2), 3, 3, false),
+        L(setOf(2), 3, 3, false),
+        L(setOf(3), 3, 3, false),
+        L(setOf(2, 3), 4, 3, false),
+        L(setOf(4), 4, 3, true),
+        L(setOf(3, 4), 4, 4, true),
+        L(setOf(4), 5, 4, true),
+        L(setOf(5), 4, 4, true),
+        L(setOf(4, 5), 5, 4, true),
+        L(setOf(3, 4, 5), 6, 4, true),
+        L(setOf(5), 6, 4, true),
+    )
+
+    private val rude = listOf(
+        MindOption("빨리 골라요. 뒤에 손님 기다려요.", false, "손님을 재촉하면 손님 마음이 불편해요."),
+        MindOption("다음 손님!", false, "손님 마음을 못 본 척하는 말이에요."),
+        MindOption("붕어빵 많이 사 가요!", false, "손님 마음은 살피지 않고 내 할 말만 했어요."),
+    )
+    private val rudeToSad = MindOption("왜 그런 얼굴이에요? 웃어요!", false, "마음이 힘든 손님에게 웃으라고 하면 더 속상해요.")
+    private val rudeToHappy = MindOption("흥, 그게 뭐 대단해요?", false, "기쁜 마음을 깎아내리면 손님이 서운해요.")
+
+    fun make(level: Int, rnd: Random, exclude: Animal? = null): List<MindTask> {
+        val l = table.at(level)
+        // 서로 다른 마음의 손님 셋 (같은 마음이 겹치지 않게)
+        val pool = scenes.filter { it.tier in l.tiers }.shuffled(rnd)
+        val picked = ArrayList<MindScene>()
+        for (s in pool) if (picked.size < ROUNDS && picked.none { it.feeling == s.feeling }) picked += s
+        for (s in pool) if (picked.size < ROUNDS && s !in picked) picked += s
+        val animals = Animal.entries.filter { it != exclude }.shuffled(rnd)
+        return picked.mapIndexed { i, s -> task(s, animals[i % animals.size], level, l, rnd) }
+    }
+
+    private fun task(s: MindScene, animal: Animal, level: Int, l: L, rnd: Random): MindTask {
+        val f = s.feeling
+        // 마음 고르기: 낮은 단계는 헷갈리지 않는 마음끼리, 높은 단계는 모든 마음 중에서
+        val feelOptions = if (level == 1) listOf(H, S).shuffled(rnd) else {
+            // 그럴 수도 있는 마음(alsoOk)은 보기가 모자랄 때만 넣는다 (골라도 틀린 것으로 치지 않는다)
+            val others = ((if (level < 9) far.getValue(f).shuffled(rnd) + Feeling.entries.shuffled(rnd) else Feeling.entries.shuffled(rnd))
+                .filter { it != f && it !in s.alsoOk } + s.alsoOk.shuffled(rnd)).distinct()
+            (listOf(f) + others.take(l.feelOpts - 1)).shuffled(rnd)
+        }
+        // 단서 고르기: 헷갈리게 하는 단서가 있을 때만
+        val clue = if (l.clue && s.channels.any { it !in s.keys }) s.channels else null
+        // 말 고르기: 알맞은 말 + 다른 마음에 어울리는 말 (+ 마음을 살피지 않는 말)
+        val withRude = l.sayOpts >= 3
+        val nOther = l.sayOpts - 1 - (if (withRude) 1 else 0)
+        val trap = s.face?.takeIf { it != f && it in far.getValue(f) }
+        val otherFeelings = (listOfNotNull(trap) + far.getValue(f).shuffled(rnd)).distinct().take(nOther)
+        val options = ArrayList<MindOption>()
+        options += MindOption(s.good, true, s.why)
+        otherFeelings.forEach { o -> options += MindOption(o.generic, false, "그 말은 ${o.adn} 손님에게 어울려요. 이 손님은 지금 ${f.label}.") }
+        if (withRude) options += when {
+            f == H -> rudeToHappy
+            rnd.nextInt(3) == 0 -> rudeToSad
+            else -> rude.random(rnd)
+        }
+        return MindTask(s, animal, feelOptions, clue, options.shuffled(rnd))
+    }
+
+    /** 마음을 잘못 골랐을 때: 진짜 단서 쪽을 보라고 */
+    fun feelHint(s: MindScene): String = when (s.keys.first()) {
+        Channel.FACE -> "표정을 다시 봐요. 눈썹과 입 모양이 어때요?"
+        Channel.SAYS -> "손님이 한 말을 다시 들어 봐요."
+        Channel.CALL -> "통화 내용을 다시 들어 봐요."
+        Channel.PROP -> "손님이 들고 있는 것과 모습을 봐요."
+    }
+
+    /** 단서를 잘못 골랐을 때 */
+    fun clueHint(s: MindScene, picked: Channel): String = when (picked) {
+        Channel.FACE -> if (s.face != null && s.face != s.feeling) "표정은 ${s.face.adn} 얼굴이지만, 진짜 마음은 다른 데에서 보여요." else "표정만으로는 마음을 알기 어려워요."
+        Channel.SAYS -> "'${s.says}'라는 말만으로는 마음을 알기 어려워요."
+        Channel.CALL -> "통화 내용만으로는 마음을 알기 어려워요."
+        Channel.PROP -> "${s.prop.label}만으로는 마음을 알기 어려워요."
+    } + " 다른 단서를 찾아봐요."
+
+    /** 한 판 별: 처음에 바로 맞힌 정도 */
+    fun stars(errors: Int): Int = when { errors == 0 -> 3; errors <= 2 -> 2; else -> 1 }
+}

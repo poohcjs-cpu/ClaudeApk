@@ -89,6 +89,9 @@ import io.github.poohcjs.bungeoppang.ui.drawCoinIcon
 import io.github.poohcjs.bungeoppang.ui.games.drawCheck
 import io.github.poohcjs.bungeoppang.ui.games.drawClue
 import io.github.poohcjs.bungeoppang.ui.games.drawStopwatch
+import io.github.poohcjs.bungeoppang.ui.art.drawFeelingFace
+import io.github.poohcjs.bungeoppang.ui.art.heart
+import androidx.compose.ui.graphics.drawscope.withTransform
 import io.github.poohcjs.bungeoppang.ui.Jua
 import io.github.poohcjs.bungeoppang.ui.jua
 import io.github.poohcjs.bungeoppang.ui.say
@@ -105,6 +108,11 @@ fun SkillIcon(s: Skill, modifier: Modifier) {
         Skill.PACK -> BreadArt(modifier, 1f, Filling.CUSTARD)
         Skill.FORECAST -> Canvas(modifier) { drawClue(io.github.poohcjs.bungeoppang.game.Clue.MILD) }
         Skill.TIMER -> Canvas(modifier) { drawStopwatch(C.of(Skill.TIMER.argb)) }
+        Skill.MIND -> Canvas(modifier) {
+            val w = size.minDimension
+            withTransform({ translate(-w * 0.1f, w * 0.08f); scale(0.82f, 0.82f, Offset(size.width / 2, size.height / 2)) }) { drawFeelingFace(io.github.poohcjs.bungeoppang.game.Feeling.HAPPY) }
+            heart(Offset(size.width * 0.8f, size.height * 0.24f), w * 0.13f)
+        }
         Skill.PATTERN -> Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             AnimalArt(Animal.DOG, Modifier.weight(1f).fillMaxHeight(0.7f), Mood.HAPPY)
             AnimalArt(Animal.CAT, Modifier.weight(1f).fillMaxHeight(0.7f), Mood.HAPPY)

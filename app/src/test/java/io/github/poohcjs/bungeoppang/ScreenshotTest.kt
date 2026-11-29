@@ -47,6 +47,9 @@ import io.github.poohcjs.bungeoppang.ui.art.IngredientArt
 import io.github.poohcjs.bungeoppang.ui.art.MoldArt
 import io.github.poohcjs.bungeoppang.ui.art.MoneyArt
 import io.github.poohcjs.bungeoppang.ui.art.Mood
+import io.github.poohcjs.bungeoppang.ui.art.drawAnimal
+import io.github.poohcjs.bungeoppang.ui.art.drawCustomerProps
+import io.github.poohcjs.bungeoppang.ui.art.drawFeelingFace
 import io.github.poohcjs.bungeoppang.ui.art.ToolArt
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -145,6 +148,44 @@ class ScreenshotTest {
     @Test fun s99_patternTwo() = shot("99_pattern_two", "play:PATTERN", lv(Skill.PATTERN, 12)) { tag("popt:ok"); tag("pattern:next"); wrongOption() }
     @Test fun s9a_patternSolved() = shot("9a_pattern_solved", "play:PATTERN", lv(Skill.PATTERN, 9)) { tag("popt:ok"); tag("pattern:next"); tag("popt:ok") }
     @Test fun s9b_introB() = shot("9b_intro_b", "intro:1")
+
+    @Test fun s9c_mindFace() = shot("9c_mind_face", "play:MIND", lv(Skill.MIND, 2))
+    @Test fun s9d_mindHint() = shot("9d_mind_hint", "play:MIND", lv(Skill.MIND, 4)) { wrong("mindf:no") }
+    @Test fun s9e_mindCall() = shot("9e_mind_call", "play:MIND", lv(Skill.MIND, 6)) { tag("mindf:ok") }
+    @Test fun s9f_mindMasked() = shot("9f_mind_masked", "play:MIND", lv(Skill.MIND, 9)) { tag("mindf:ok"); wrong("mindc:no") }
+    @Test fun s9g_mindSay() = shot("9g_mind_say", "play:MIND", lv(Skill.MIND, 5)) { tag("mindf:ok"); runCatching { tag("mindc:ok") } }
+    @Test fun s9h_mindDone() = shot("9h_mind_done", "play:MIND", lv(Skill.MIND, 7)) { tag("mindf:ok"); runCatching { tag("mindc:ok") }; tag("minds:ok"); rule.mainClock.advanceTimeBy(1500) }
+    @Test fun moodGallery() = compose("00_moods") {
+        Column(Modifier.fillMaxSize().background(C.Cream).padding(8.dp)) {
+            listOf(Animal.CAT, Animal.PANDA, Animal.PENGUIN).forEach { a ->
+                Row { Mood.entries.forEach { m -> AnimalArt(a, Modifier.size(44.dp, 48.dp), m) } }
+            }
+            Row { io.github.poohcjs.bungeoppang.game.Feeling.entries.forEach { f -> androidx.compose.foundation.Canvas(Modifier.size(64.dp)) { drawFeelingFace(f) } } }
+            Row {
+                io.github.poohcjs.bungeoppang.game.Prop.entries.drop(1).take(5).forEach { p ->
+                    androidx.compose.foundation.Canvas(Modifier.size(78.dp, 96.dp)) {
+                        val h = size.height * 0.7f
+                        run { drawAnimal(Animal.DOG, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h, Mood.NORMAL); drawCustomerProps(p, p == io.github.poohcjs.bungeoppang.game.Prop.TROPHY, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h) }
+                    }
+                }
+            }
+            Row {
+                io.github.poohcjs.bungeoppang.game.Prop.entries.drop(6).forEach { p ->
+                    androidx.compose.foundation.Canvas(Modifier.size(78.dp, 96.dp)) {
+                        val h = size.height * 0.7f
+                        run { drawAnimal(Animal.RABBIT, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h, Mood.NORMAL); drawCustomerProps(p, false, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h) }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun wrong(prefix: String) {
+        val m = androidx.compose.ui.test.SemanticsMatcher("wrong") {
+            it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith(prefix) == true
+        }
+        rule.onAllNodes(m, useUnmergedTree = true)[0].performClick(); rule.mainClock.advanceTimeBy(800)
+    }
 
     private fun wrongOption() {
         val m = androidx.compose.ui.test.SemanticsMatcher("wrong") {

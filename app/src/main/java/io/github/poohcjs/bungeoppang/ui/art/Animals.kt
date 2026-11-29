@@ -15,7 +15,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import io.github.poohcjs.bungeoppang.game.Animal
 
-enum class Mood { NORMAL, HAPPY, LOVE, WAIT, SAD }
+/** 손님 표정. ANGRY·WORRIED·HURRY·SICK은 '손님 마음' 놀이에서 마음을 읽는 단서 */
+enum class Mood { NORMAL, HAPPY, LOVE, WAIT, SAD, ANGRY, WORRIED, HURRY, SICK }
 
 private data class Look(val head: Color, val inner: Color, val scarf: Color, val coat: Color)
 
@@ -56,13 +57,15 @@ fun DrawScope.drawAnimal(a: Animal, bottomCenter: Offset, h: Float, mood: Mood =
         drawCircle(Brush.verticalGradient(listOf(Color.Transparent, Color(0x18000000)), 50f, 72f), 30f, head)
         drawCircle(Color(L.head.red * 0.66f, L.head.green * 0.66f, L.head.blue * 0.66f), 30f, head, style = Stroke(1.6f))
         ears(a, L, behind = false)
+        if (mood == Mood.ANGRY) drawCircle(Brush.verticalGradient(listOf(Color(0x55FF3B2F), Color.Transparent), 12f, 46f), 30f, head)
+        if (mood == Mood.SICK) drawCircle(Brush.verticalGradient(listOf(Color(0x33A8D08D), Color.Transparent), 12f, 50f), 30f, head)
         face(a, L, mood)
         // 목도리
         drawRoundRect(L.scarf, Offset(26f, 64f), Size(48f, 11f), CornerRadius(6f))
         drawRoundRect(L.scarf, Offset(56f, 68f), Size(10f, 22f), CornerRadius(4f))
         for (x in listOf(32f, 42f, 52f, 62f)) drawLine(Color(0x33FFFFFF), Offset(x, 65f), Offset(x, 74f), 2.2f)
         if (mood == Mood.LOVE) heart(Offset(80f, 10f), 9f)
-        if (mood == Mood.SAD) drawPath(Path().apply { moveTo(78f, 20f); quadraticTo(84f, 30f, 78f, 33f); quadraticTo(72f, 30f, 78f, 20f) }, Color(0xFF8FD0FF))
+        moodExtras(mood)
     }
 }
 
@@ -133,6 +136,12 @@ private fun DrawScope.face(a: Animal, L: Look, mood: Mood) {
     val ly = 40f
     when (mood) {
         Mood.HAPPY, Mood.LOVE -> for (x in listOf(38f, 62f)) drawPath(Path().apply { moveTo(x - 5f, ly + 2f); quadraticTo(x, ly - 5f, x + 5f, ly + 2f) }, eyeC, style = Stroke(2.8f, cap = StrokeCap.Round))
+        Mood.SICK -> for (x in listOf(38f, 62f)) {
+            // 힘없이 반쯤 감긴 눈
+            if (a == Animal.PANDA) drawOval(Color.White, Offset(x - 5.6f, ly - 3f), Size(11.2f, 8f))
+            drawArc(eyeC, 0f, 180f, true, Offset(x - 4.6f, ly - 2.4f), Size(9.2f, 7.4f))
+            drawLine(eyeC, Offset(x - 5.4f, ly + 1.2f), Offset(x + 5.4f, ly + 1.2f), 2.2f, StrokeCap.Round)
+        }
         else -> for (x in listOf(38f, 62f)) {
             // 반짝이는 큰 눈 (가게 주인과 같은 모양)
             val iris = if (a == Animal.PANDA) Color(0xFF1C1C22) else Color(0xFF3A2418)
@@ -142,9 +151,20 @@ private fun DrawScope.face(a: Animal, L: Look, mood: Mood) {
             drawCircle(Color.White.copy(alpha = 0.85f), 1f, Offset(x + 1.7f, ly + 2.1f))
         }
     }
-    // 볼
-    drawOval(Color(0x66FF6F8A), Offset(25f, 47f), Size(11f, 7f))
-    drawOval(Color(0x66FF6F8A), Offset(64f, 47f), Size(11f, 7f))
+    // 눈썹 (마음이 잘 보이게)
+    val brow = if (a == Animal.PANDA || a == Animal.PENGUIN) Color(0xFF14141A) else Color(0xFF4A2C17)
+    val browC = if (a == Animal.PENGUIN) Color.White else brow
+    when (mood) {
+        Mood.ANGRY -> { drawLine(browC, Offset(31f, 29f), Offset(43f, 34f), 3f, StrokeCap.Round); drawLine(browC, Offset(69f, 29f), Offset(57f, 34f), 3f, StrokeCap.Round) }
+        Mood.SAD, Mood.WORRIED, Mood.SICK -> { drawLine(browC, Offset(32f, 33f), Offset(43f, 29f), 2.6f, StrokeCap.Round); drawLine(browC, Offset(68f, 33f), Offset(57f, 29f), 2.6f, StrokeCap.Round) }
+        Mood.HURRY -> for (x in listOf(38f, 62f)) drawArc(browC, 200f, 140f, false, Offset(x - 6f, 26f), Size(12f, 8f), style = Stroke(2.4f, cap = StrokeCap.Round))
+        else -> {}
+    }
+    // 볼 (아프면 빨갛게 달아오른다)
+    val cheek = if (mood == Mood.SICK || mood == Mood.ANGRY) Color(0xAAFF4F5E) else Color(0x66FF6F8A)
+    val cw = if (mood == Mood.SICK) 14f else 11f
+    drawOval(cheek, Offset(30.5f - cw / 2, 47f), Size(cw, 7f))
+    drawOval(cheek, Offset(69.5f - cw / 2, 47f), Size(cw, 7f))
     // 코·부리·입
     when (a) {
         Animal.PENGUIN, Animal.CHICK -> {
@@ -163,6 +183,14 @@ private fun DrawScope.face(a: Animal, L: Look, mood: Mood) {
             drawPath(m, Color(0xFF7A2A2A)); drawOval(Color(0xFFFF8A8A), Offset(46.5f, my + 3f), Size(7f, 4f))
         }
         Mood.SAD -> drawPath(Path().apply { moveTo(45f, my + 4f); quadraticTo(50f, my - 1f, 55f, my + 4f) }, ink, style = Stroke(2.2f, cap = StrokeCap.Round))
+        Mood.ANGRY -> {
+            drawPath(Path().apply { moveTo(43f, my + 5f); quadraticTo(50f, my - 3f, 57f, my + 5f); close() }, Color(0xFF7A2A2A))
+            drawLine(Color.White, Offset(45.5f, my + 2.6f), Offset(54.5f, my + 2.6f), 1.6f)
+        }
+        Mood.WORRIED, Mood.SICK -> drawPath(Path().apply {
+            moveTo(43f, my + 2f); quadraticTo(45f, my - 1f, 47f, my + 2f); quadraticTo(49f, my + 5f, 51f, my + 2f); quadraticTo(53f, my - 1f, 55f, my + 2f); quadraticTo(56f, my + 3.5f, 57f, my + 2f)
+        }, ink, style = Stroke(2f, cap = StrokeCap.Round))
+        Mood.HURRY -> { drawOval(Color(0xFF7A2A2A), Offset(46f, my - 1f), Size(8f, 9f)); drawOval(Color(0xFFFF8A8A), Offset(47.5f, my + 4f), Size(5f, 3f)) }
         Mood.WAIT -> drawLine(ink, Offset(46f, my + 1f), Offset(54f, my + 1f), 2.2f, StrokeCap.Round)
         Mood.NORMAL -> {
             if (a != Animal.PENGUIN && a != Animal.CHICK) {
@@ -174,6 +202,43 @@ private fun DrawScope.face(a: Animal, L: Look, mood: Mood) {
     if (a == Animal.CAT) for (sx in listOf(-1f, 1f)) {
         drawLine(Color(0x88573311), Offset(50f + sx * 12f, 48f), Offset(50f + sx * 26f, 45f), 1.2f)
         drawLine(Color(0x88573311), Offset(50f + sx * 12f, 51f), Offset(50f + sx * 26f, 52f), 1.2f)
+    }
+}
+
+private fun DrawScope.drop(c: Offset, r: Float, color: Color = Color(0xFF8FD0FF)) {
+    drawPath(Path().apply { moveTo(c.x, c.y - r * 1.8f); quadraticTo(c.x + r * 1.1f, c.y - r * 0.2f, c.x, c.y + r); quadraticTo(c.x - r * 1.1f, c.y - r * 0.2f, c.x, c.y - r * 1.8f) }, color)
+    drawCircle(Color(0x99FFFFFF), r * 0.3f, c + Offset(-r * 0.3f, -r * 0.1f))
+}
+
+/** 표정 둘레의 작은 그림: 눈물·땀·화남 표시·열 */
+private fun DrawScope.moodExtras(mood: Mood) {
+    when (mood) {
+        Mood.SAD -> { drop(Offset(64f, 52f), 3.2f); drop(Offset(36f, 50f), 2.4f) }
+        Mood.WORRIED -> drop(Offset(77f, 30f), 3.6f, Color(0xFFA9DBFF))
+        Mood.HURRY -> {
+            drop(Offset(80f, 24f), 3.4f, Color(0xFFA9DBFF)); drop(Offset(19f, 30f), 2.8f, Color(0xFFA9DBFF))
+            for ((y, l) in listOf(70f to 12f, 80f to 16f, 90f to 10f)) drawLine(Color(0x88FFFFFF), Offset(4f, y), Offset(4f + l, y), 2.4f, StrokeCap.Round)
+            for ((y, l) in listOf(70f to 12f, 80f to 16f, 90f to 10f)) drawLine(Color(0x55000000), Offset(4f, y + 1.2f), Offset(4f + l, y + 1.2f), 1f, StrokeCap.Round)
+        }
+        Mood.ANGRY -> {
+            // 빠직 표시
+            val c = Offset(78f, 16f); val red = Color(0xFFE8343A)
+            for (k in 0 until 4) {
+                val ang = k * 90f + 45f
+                withTransform({ rotate(ang, c) }) {
+                    drawPath(Path().apply { moveTo(c.x - 3f, c.y - 7f); quadraticTo(c.x, c.y - 3.5f, c.x + 3f, c.y - 7f) }, red, style = Stroke(2.4f, cap = StrokeCap.Round))
+                }
+            }
+        }
+        Mood.SICK -> {
+            // 열 (머리 위 아지랑이)
+            for (k in 0 until 3) {
+                val x = 38f + k * 12f
+                drawPath(Path().apply { moveTo(x, 6f); quadraticTo(x - 3f, 2f, x, -2f); quadraticTo(x + 3f, -6f, x, -10f) }, Color(0xCCFF6B4A), style = Stroke(2f, cap = StrokeCap.Round))
+            }
+            drop(Offset(76f, 32f), 3f, Color(0xFFA9DBFF))
+        }
+        else -> {}
     }
 }
 

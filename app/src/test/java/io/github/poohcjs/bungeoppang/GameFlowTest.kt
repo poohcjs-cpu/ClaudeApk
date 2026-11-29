@@ -33,9 +33,9 @@ class GameFlowTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private lateinit var store: GameStore
 
-    private fun start(route: String) {
+    private fun start(route: String, setup: GameStore.() -> Unit = {}) {
         Motion.still = false
-        store = GameStore(rule.activity)
+        store = GameStore(rule.activity).apply(setup)
         rule.setContent {
             MaterialTheme { CompositionLocalProvider(LocalStore provides store) { App(route) } }
         }
@@ -183,6 +183,44 @@ class GameFlowTest {
         resultShown()
         assertEquals(2, store.plays.single().stars)
         assertEquals(1, store.plays.single().hints)
+    }
+
+    @Test fun mindThreeCustomersWithAMistake() {
+        start("play:MIND")   // 1단계: 표정 → 마음 고르기 → 알맞은 말 고르기
+        val wrongFeel = androidx.compose.ui.test.SemanticsMatcher("wrong") {
+            it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith("mindf:no") == true
+        }
+        rule.onAllNodes(wrongFeel, useUnmergedTree = true)[0].go()
+        rule.onNodeWithText("표정을 다시 봐요", substring = true).assertExists()
+        repeat(3) { i ->
+            tag("mindf:ok")
+            tag("minds:ok")
+            rule.onNodeWithText("잘했어요!", substring = true).assertExists()
+            tag("mind:next")
+        }
+        resultShown()
+        assertEquals(2, store.plays.single().stars)
+        assertEquals(Skill.MIND, store.plays.single().skill)
+    }
+
+    @Test fun mindMaskedFeelingsAskForTheClue() {
+        // 9단계: 겉으로 보이는 표정과 속마음이 다른 손님 → 무엇을 보고 알았는지 묻는다
+        start("play:MIND") { repeat(16) { record(Skill.MIND, io.github.poohcjs.bungeoppang.game.Outcome(3, 1f, "")) } }
+        val wrongClue = androidx.compose.ui.test.SemanticsMatcher("wrong") {
+            it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith("mindc:no") == true
+        }
+        repeat(3) { i ->
+            tag("mindf:ok")
+            if (i == 0) {
+                rule.onAllNodes(wrongClue, useUnmergedTree = true)[0].go()
+                rule.onNodeWithText("다른 단서를 찾아봐요", substring = true).assertExists()
+            }
+            tag("mindc:ok")
+            tag("minds:ok")
+            tag("mind:next")
+        }
+        resultShown()
+        assertEquals(2, store.plays.last().stars)
     }
 
     @Test fun dayEndCountsTheDay() {

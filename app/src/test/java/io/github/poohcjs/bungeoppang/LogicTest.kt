@@ -20,6 +20,9 @@ import io.github.poohcjs.bungeoppang.game.Skill
 import io.github.poohcjs.bungeoppang.game.Step
 import io.github.poohcjs.bungeoppang.game.Animal
 import io.github.poohcjs.bungeoppang.game.Feel
+import io.github.poohcjs.bungeoppang.game.Channel
+import io.github.poohcjs.bungeoppang.game.Feeling
+import io.github.poohcjs.bungeoppang.game.Mind
 import io.github.poohcjs.bungeoppang.game.PKind
 import io.github.poohcjs.bungeoppang.game.Pattern
 import io.github.poohcjs.bungeoppang.game.Tendency
@@ -243,6 +246,53 @@ class LogicTest {
         assertEquals(3, Pattern.stars(4, 0)); assertEquals(2, Pattern.stars(3, 0)); assertEquals(2, Pattern.stars(2, 1)); assertEquals(1, Pattern.stars(2, 0))
     }
 
+    @Test fun mindScenesAreFairAndAnswersAreClear() {
+        Mind.scenes.forEach { sc ->
+            val w = "${sc.tier} ${sc.feeling} ${sc.says} ${sc.call} ${sc.prop}"
+            assertTrue(w, sc.keys.isNotEmpty() && sc.channels.containsAll(sc.keys))
+            // 표정이 단서면 얼굴에 그 마음이 보여야 하고, 표정과 마음이 다르면 표정은 단서가 아니다
+            if (Channel.FACE in sc.keys) assertEquals(w, sc.feeling, sc.face)
+            if (sc.face != null && sc.face != sc.feeling) assertFalse(w, Channel.FACE in sc.keys)
+            if (sc.tier <= 2) assertEquals(w, setOf(Channel.FACE), sc.keys)
+            if (sc.tier == 5) assertTrue("겉과 속이 다른 손님 $w", sc.face != sc.feeling)
+            assertFalse(w, sc.feeling in sc.alsoOk)
+            assertTrue(w, sc.good.isNotBlank() && sc.why.isNotBlank())
+        }
+        // 모든 마음이 여러 단계에 고루 나온다
+        Feeling.entries.forEach { f -> assertTrue("$f", Mind.scenes.count { it.feeling == f } >= 5) }
+        for (level in 1..MAX_LEVEL) repeat(60) {
+            val tasks = Mind.make(level, Random(level * 4441 + it), exclude = Animal.BEAR)
+            assertEquals(Mind.ROUNDS, tasks.size)
+            assertEquals("같은 상황은 한 판에 한 번", tasks.size, tasks.map { t -> t.scene }.distinct().size)
+            assertEquals(tasks.size, tasks.map { t -> t.animal }.distinct().size)
+            tasks.forEach { t ->
+                val sc = t.scene; val w = "단계 $level ${sc.feeling} ${sc.says ?: sc.call ?: sc.prop}"
+                assertTrue(w, t.animal != Animal.BEAR)
+                assertTrue(w, sc.feeling in t.feelOptions)
+                assertEquals(w, t.feelOptions.size, t.feelOptions.distinct().size)
+                val spare = Feeling.entries.size - 1 - sc.alsoOk.size
+                assertTrue("그럴 수도 있는 마음은 보기가 모자랄 때만 $w", t.feelOptions.count { f -> f in sc.alsoOk } <= maxOf(0, t.feelOptions.size - 1 - spare))
+                assertEquals(w, if (level == 1) 2 else listOf(3, 3, 3, 4, 4, 4, 5, 4, 5, 6, 6)[level - 2], t.feelOptions.size)
+                // 알맞은 말은 하나뿐, 틀린 말마다 까닭이 있다
+                assertEquals(w, 1, t.sayOptions.count { o -> o.ok })
+                assertEquals(w, t.sayOptions.size, t.sayOptions.map { o -> o.text }.distinct().size)
+                assertTrue(w, t.sayOptions.all { o -> o.why.isNotBlank() })
+                assertEquals(w, if (level == 1) 2 else if (level <= 6) 3 else 4, t.sayOptions.size)
+                // 다른 마음에 어울리는 말이 이 손님에게도 맞을 수 있는 짝은 섞지 않는다
+                t.sayOptions.filter { o -> !o.ok }.forEach { o -> assertFalse(w, Feeling.entries.any { f -> o.text == f.generic && (f in sc.alsoOk || f == sc.feeling) }) }
+                if (t.clueOptions != null) {
+                    assertTrue(w, level >= 6)
+                    assertTrue(w, t.clueOptions.any { c -> c in sc.keys } && t.clueOptions.any { c -> c !in sc.keys })
+                }
+                if (sc.tier == 5 && sc.face != null && sc.face != sc.feeling && level >= 9) {
+                    assertTrue("겉으로 보이는 마음에 맞춘 말이 함정으로 나온다 $w", t.sayOptions.any { o -> o.text == sc.face.generic })
+                }
+            }
+            if (level == 1) assertTrue(tasks.all { t -> t.scene.tier == 1 && t.scene.feeling in setOf(Feeling.HAPPY, Feeling.SAD) })
+        }
+        assertEquals(3, Mind.stars(0)); assertEquals(2, Mind.stars(2)); assertEquals(1, Mind.stars(3))
+    }
+
     @Test fun koreanParticlesAndMoney() {
         assertEquals("팥을", eulReul("팥"))
         assertEquals("고구마를", eulReul("고구마"))
@@ -251,7 +301,7 @@ class LogicTest {
     }
 
     @Test fun dayPlansCoverEverySkill() {
-        val all = (0 until 4).flatMap { DayPlan.forDay(it) }.toSet()
+        val all = (0 until 5).flatMap { DayPlan.forDay(it) }.toSet()
         assertEquals(Skill.entries.toSet(), all)
         assertFalse(DayPlan.forDay(5).isEmpty())
     }
