@@ -13,9 +13,9 @@ import io.github.poohcjs.bungeoppang.game.MAX_LEVEL
 import io.github.poohcjs.bungeoppang.game.Order
 import io.github.poohcjs.bungeoppang.game.OrderTask
 import io.github.poohcjs.bungeoppang.game.Pack
-import io.github.poohcjs.bungeoppang.game.Pricing
+import io.github.poohcjs.bungeoppang.game.Forecast
+import io.github.poohcjs.bungeoppang.game.Clue
 import io.github.poohcjs.bungeoppang.game.Recipe
-import io.github.poohcjs.bungeoppang.game.RoundResult
 import io.github.poohcjs.bungeoppang.game.Skill
 import io.github.poohcjs.bungeoppang.game.Step
 import io.github.poohcjs.bungeoppang.game.Animal
@@ -54,10 +54,12 @@ class LogicTest {
         for (level in 1..MAX_LEVEL) repeat(50) {
             val t = Recipe.make(level, rnd)
             assertEquals(Ingredient.FLOUR, t.items[0].first)
-            assertTrue(t.items.all { it.second in 1..5 })
+            assertTrue(t.items.all { it.second in 1..6 })
             assertTrue(t.shelf.containsAll(t.items.map { it.first }))
             assertEquals(t.shelf.size, t.shelf.distinct().size)
-            assertTrue("단계가 오르면 재료가 늘거나 같다", t.items.size >= if (level >= 5) 4 else 2)
+            assertTrue(t.items.size in 2..6)
+            if (level == 1) assertEquals(2, t.items.size)
+            if (level == MAX_LEVEL) assertEquals(6, t.items.size)
         }
         val t = Recipe.make(2, Random(5))
         val right = t.items.toMap()
@@ -73,10 +75,11 @@ class LogicTest {
         for (level in 1..MAX_LEVEL) repeat(30) {
             val t = Bake.make(level, Random(level * 100 + it), starter)
             assertTrue(t.tools.containsAll(t.steps.map { it.tool }))
-            assertEquals(Step.TAKE, t.steps.last())
-            assertEquals(Step.FLIP, t.steps[t.steps.size - 2])
+            assertTrue(t.steps.indexOf(Step.FLIP) == t.steps.indexOf(Step.TAKE) - 1)
             assertTrue(t.steps.indexOf(t.cookStartsAfter) < t.steps.indexOf(Step.FLIP))
-            if (level < 4) assertEquals(null, t.decoy)
+            if (level < 5) assertEquals(null, t.decoy)
+            if (level == 1) assertEquals(4, t.steps.size)
+            if (level == MAX_LEVEL) assertEquals(8, t.steps.size)
             assertEquals(Doneness.GOOD, t.judge(1f))
             assertEquals(Doneness.UNDER, t.judge(0.5f))
             assertEquals(Doneness.OVER, t.judge(1.6f))
@@ -112,24 +115,30 @@ class LogicTest {
         assertEquals(3, Change.fewestCoins(700, listOf(500, 100)))
     }
 
-    @Test fun pricingFindsBestAndFewerBuyAtHigherPrice() {
-        for (level in 1..MAX_LEVEL) repeat(30) {
-            val d = Pricing.make(level, Random(level * 7 + it))
-            val best = Pricing.best(d)
-            assertTrue(Pricing.candidates(d).all { Pricing.profit(d, it) <= Pricing.profit(d, best) })
-            if (d.rival == null) {
-                var last = Int.MAX_VALUE
-                for (p in Pricing.MIN..Pricing.MAX step Pricing.STEP) {
-                    val n = Pricing.buys(d, p).count { it }
-                    assertTrue(n <= last); last = n
-                }
-            }
+    @Test fun forecastWorldIsConsistent() {
+        for (level in 1..MAX_LEVEL) repeat(60) {
+            val t = Forecast.make(level, Random(level * 97 + it))
+            assertTrue(t.log.size >= 2)
+            assertEquals(2, t.days.size)
+            (t.log.map { it.customers } + t.actual).forEach { n -> assertTrue("손님 수 $n", n in 1..Forecast.MAX_CUSTOMERS) }
+            // 모든 날은 이 놀이의 단서 묶음을 하나씩 가진다
+            (t.log.map { it.clues } + t.days).forEach { d -> assertEquals(t.groups.toSet(), d.map { c -> c.group }.toSet()) }
+            // 흔들림이 없는 단계: 일지의 손님 수 = 기본 + 단서 영향 (일지를 보면 규칙을 찾을 수 있다)
+            if (level <= 7) t.log.forEach { r -> assertEquals(Forecast.expected(t.base, r.clues), r.customers) }
+            if (level <= 3) assertTrue("낮은 단계: 오늘은 일지에 있는 날", t.log.any { r -> r.clues == t.days[0] })
+            if (level >= 4) assertTrue("높은 단계: 오늘은 일지에 없는 새로운 날 (단계 $level, $it) ${t.log.map { r -> r.clues }} 오늘 ${t.days[0]}", t.log.none { r -> r.clues == t.days[0] })
+            // 오늘·내일의 단서는 모두 일지 어딘가에 나와 있다 (경험으로 짐작할 수 있다)
+            t.days.flatten().forEach { c -> assertTrue("$c 가 일지에 없음 (단계 $level)", t.log.any { r -> c in r.clues }) }
+            // 여름에 눈은 오지 않는다
+            t.days.forEach { d -> assertFalse(Clue.SUMMER in d && Clue.SNOW in d) }
+            val (opts, ans) = t.reflect
+            assertTrue(ans in opts && ans.effect > 0 && opts.count { c -> c.effect > 0 } == 1)
+            if (level == 1) assertTrue(t.choices!!.contains(t.actual[0]))
         }
-        val d = Pricing.make(3, Random(2))
-        val best = Pricing.best(d)
-        val r = listOf(RoundResult(best, Pricing.buys(d, best), 5))
-        assertEquals(3, Pricing.stars(d, r, reflectionRight = true))
-        assertTrue(Pricing.stars(d, listOf(RoundResult(Pricing.MAX, Pricing.buys(d, Pricing.MAX), 0)), false) <= 2)
+        val t = Forecast.make(5, Random(1))
+        assertEquals(3, Forecast.stars(t, t.actual, true))
+        assertEquals(2, Forecast.stars(t, t.actual, false))
+        assertEquals(1, Forecast.stars(t, t.actual.map { it + 9 }, true))
     }
 
     @Test fun packScheduleFollowsRules() {

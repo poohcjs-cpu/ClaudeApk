@@ -77,11 +77,12 @@ private const val CUSTOMERS = 2
 @Composable
 fun OrderGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
     val rnd = remember { Random(System.nanoTime()) }
+    val keeperAnimal = io.github.poohcjs.bungeoppang.ui.LocalStore.current?.keeper?.animal
     val tasks = remember {
-        // 같은 손님이 잇달아 오지 않게
-        val a = Order.make(level, rnd, fillings, slow)
-        var b = Order.make(level, rnd, fillings, slow)
-        while (b.animal == a.animal) b = b.copy(animal = Animal.entries.random(rnd))
+        // 같은 손님이 잇달아 오지 않게 (가게 주인과 같은 동물도 손님으로 오지 않게)
+        val a = Order.make(level, rnd, fillings, slow, keeperAnimal)
+        var b = Order.make(level, rnd, fillings, slow, keeperAnimal)
+        while (b.animal == a.animal) b = b.copy(animal = Animal.entries.filter { it != keeperAnimal }.random(rnd))
         listOf(a, b)
     }
     var idx by remember { mutableIntStateOf(0) }

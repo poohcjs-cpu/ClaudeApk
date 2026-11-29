@@ -111,9 +111,8 @@ fun ShopScreen(onBack: () -> Unit) {
             // 미리 보기
             BoxWithConstraints(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(250.dp).clip(RoundedCornerShape(28.dp))) {
                 val W = maxWidth; val H = maxHeight
-                StallScene(Modifier.fillMaxSize(), 3.2f, look(Slot.AWNING), look(Slot.LIGHTS), look(Slot.FRIEND))
-                val mw = W * StallLayout.MASCOT_W; val mh = mw * 0.75f
-                Mascot(Modifier.offset(x = W * StallLayout.MASCOT_CX - mw / 2, y = H * StallLayout.COUNTER_Y - mh * 0.92f).size(mw, mh), Face.CHEER, look(Slot.HAT))
+                StallScene(Modifier.fillMaxSize(), 3.2f, look(Slot.AWNING), look(Slot.LIGHTS), look(Slot.FRIEND),
+                    keeper = store.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL, keeperFace = Face.CHEER, hat = look(Slot.HAT))
                 selected?.let { Pill("미리 보기", Color(0xCC000000), Modifier.align(Alignment.TopEnd).padding(10.dp), fontSize = 14.sp) }
             }
             Spacer(Modifier.height(10.dp))
@@ -286,7 +285,7 @@ private fun areaHelp(s: Skill) = when (s) {
     Skill.ORDER -> "들은 말 기억하기, 관련 없는 말 흘려듣기, 수 세기"
     Skill.CHANGE -> "돈 세기, 덧셈·뺄셈, 문제를 두 걸음으로 나눠 풀기"
     Skill.PACK -> "선택적 주의, 누르지 않고 참기, 규칙이 바뀌면 바꾸기"
-    Skill.PRICE -> "해 보고 살피기, 결과 예측, 기록 보고 판단하기"
+    Skill.FORECAST -> "기록(일지)에서 규칙 찾기, 단서를 더하고 빼서 예측하기, 결과와 견주어 되돌아보기"
 }
 
 @Composable
@@ -405,7 +404,7 @@ private fun SkillReport(s: Skill, level: Int, plays: List<Play>) {
 
 // ═══ 설정 ════════════════════════════════════════════════
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onPick: () -> Unit = {}, onBack: () -> Unit) {
     val store = LocalStore.current!!
     val audio = LocalAudio.current
     var s by remember { mutableStateOf(store.settings) }
@@ -418,10 +417,23 @@ fun SettingsScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxSize()) {
             TopBar("설정", onBack)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                // 함께하는 친구
+                Panel(Modifier.fillMaxWidth(), padding = 12.dp) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Mascot(Modifier.size(76.dp, 84.dp), Face.HAPPY, bounce = false)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("함께하는 친구", style = jua(16.sp, C.InkSoft))
+                            Text((store.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL).let { "${it.nick} (${it.label})" }, style = jua(24.sp))
+                        }
+                        ChunkyButton("바꾸기", C.Purple, Modifier.width(100.dp), height = 52.dp, fontSize = 19.sp, onClick = onPick)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
                 Panel(Modifier.fillMaxWidth(), padding = 8.dp) {
                     SettingRow("효과음", "누를 때·맞았을 때 소리", s.sfx) { update(s.copy(sfx = it)) }
                     SettingRow("배경 음악", "포근한 겨울 노래", s.music) { update(s.copy(music = it)) }
-                    SettingRow("목소리로 읽어 주기", "붕붕이와 손님 말을 소리로 들려줘요 (휴대폰의 글 읽어 주기 기능)", s.voice) { update(s.copy(voice = it)) }
+                    SettingRow("목소리로 읽어 주기", "가게 주인과 손님 말을 소리로 들려줘요 (휴대폰의 글 읽어 주기 기능)", s.voice) { update(s.copy(voice = it)) }
                     SettingRow("천천히 모드", "기억할 시간·누를 시간을 넉넉하게 줘요", s.slow) { update(s.copy(slow = it)) }
                 }
                 Spacer(Modifier.height(12.dp))

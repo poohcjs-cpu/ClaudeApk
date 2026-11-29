@@ -79,18 +79,20 @@ fun rememberClock(): Float {
     return t
 }
 
-private val greetings = listOf(
+private fun greetingsFor(nick: String) = listOf(
     "어서 와요! 오늘도 맛있는 붕어빵을 팔아 볼까요?",
-    "나는 붕붕이! 같이 붕어빵 가게를 꾸려요.",
+    "나는 $nick! 같이 붕어빵 가게를 꾸려요.",
     "천천히 해도 괜찮아요. 하나씩 해 봐요!",
     "기억하고, 생각하고, 셈하면 가게가 쑥쑥 커져요!",
     "붕어빵 냄새가 솔솔~ 손님이 기다려요!",
-    "모르면 붕붕이에게 물어봐요. 🔊 단추를 누르면 다시 말해 줘요.",
+    "모르면 나에게 물어봐요. 🔊 단추를 누르면 다시 말해 줘요.",
 )
 
 @Composable
 fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFriends: () -> Unit, onReport: () -> Unit, onSettings: () -> Unit) {
     val store = LocalStore.current!!
+    val keeper = store.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL
+    val greetings = remember(keeper) { greetingsFor(keeper.nick) }
     val t = rememberClock()
     val talk = say()
     val play = sfx()
@@ -102,15 +104,17 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val W = maxWidth; val H = maxHeight
-        StallScene(Modifier.fillMaxSize(), t, store.equipped(Slot.AWNING), store.equipped(Slot.LIGHTS), store.equipped(Slot.FRIEND))
+        StallScene(
+            Modifier.fillMaxSize(), t, store.equipped(Slot.AWNING), store.equipped(Slot.LIGHTS), store.equipped(Slot.FRIEND),
+            keeper = keeper, keeperFace = listOf(Face.HAPPY, Face.CHEER, Face.WOW)[face], hat = store.equipped(Slot.HAT), lift = jump.value,
+        )
 
-        // 붕붕이 (계산대 뒤에 서 있는 가게 주인). 누르면 폴짝 뛰며 말한다
-        val mw = W * StallLayout.MASCOT_W
-        val mh = mw * 0.75f
+        // 가게 주인 (계산대 뒤). 누르면 폴짝 뛰며 말한다
+        val mw = W * 0.4f
+        val mh = H * 0.2f
         Box(
-            Modifier.offset(x = W * StallLayout.MASCOT_CX - mw / 2, y = H * StallLayout.COUNTER_Y - mh * 0.92f)
+            Modifier.offset(x = W * 0.5f - mw / 2, y = H * StallLayout.COUNTER_Y - mh)
                 .size(mw, mh)
-                .graphicsLayer { translationY = -jump.value * 40.dp.toPx() }
                 .clickable(remember { MutableInteractionSource() }, null) {
                     line = (line + 1) % greetings.size
                     face = (face + 1) % 3
@@ -118,9 +122,7 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
                     talk(greetings[line])
                     scope.launch { jump.snapTo(0f); jump.animateTo(1f, spring(0.4f, Spring.StiffnessMedium)); jump.animateTo(0f, spring(0.5f, Spring.StiffnessMediumLow)) }
                 },
-        ) {
-            Mascot(Modifier.fillMaxSize(), listOf(Face.HAPPY, Face.CHEER, Face.WOW)[face], store.equipped(Slot.HAT))
-        }
+        )
 
         // 위: 제목, 돈, 출석, 설정
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
@@ -130,6 +132,8 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
                 val streak = store.streak()
                 if (streak > 0) Pill("${streak}일 연속", Color(0xCCE8455F))
                 Spacer(Modifier.weight(1f))
+                io.github.poohcjs.bungeoppang.ui.MusicToggle()
+                Spacer(Modifier.width(8.dp))
                 RoundButton(size = 46.dp, onClick = onSettings) { iconGear(C.InkSoft) }
             }
             Spacer(Modifier.height(4.dp))
@@ -141,7 +145,7 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
 
         // 말풍선 (가게 안쪽 위)
         SpeechBubble(
-            greetings[line], Modifier.offset(x = W * 0.12f, y = H * 0.37f).width(W * 0.76f), fontSize = 18.sp, tailDown = true,
+            greetings[line], Modifier.offset(x = W * 0.12f, y = H * 0.33f).width(W * 0.76f), fontSize = 18.sp, tailDown = true,
             color = Color(0xF7FFFFFF),
         )
 

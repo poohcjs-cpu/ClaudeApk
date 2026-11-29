@@ -115,18 +115,21 @@ class GameFlowTest {
         resultShown()
     }
 
-    @Test fun priceThreeRoundsAndReflect() {
-        start("play:PRICE")
-        repeat(3) { i ->
-            tap("이 가격으로 정했어요!")
-            tap("가게 문 열기!")
-            rule.mainClock.advanceTimeBy(9_000)
+    @Test fun forecastTwoDaysAndReflect() {
+        start("play:FORECAST")
+        repeat(2) { d ->
+            rule.onNodeWithText("굽고 가게 열기", substring = true).go()
+            rule.mainClock.advanceTimeBy(15_000)
             rule.waitForIdle()
-            tap(if (i < 2) "다른 가격으로 또 팔기" else "기록장 살펴보기")
+            tap(if (d == 0) "내일 장사 준비하기" else "되돌아보기")
         }
-        tag("reflect:800")
+        val reflect = androidx.compose.ui.test.SemanticsMatcher("reflect") {
+            it.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith("reflect:") == true
+        }
+        rule.onAllNodes(reflect, useUnmergedTree = true)[0].go()
         tap("결과 보기")
         resultShown()
+        assertEquals(Skill.FORECAST, store.plays.single().skill)
     }
 
     @Test fun dayEndCountsTheDay() {

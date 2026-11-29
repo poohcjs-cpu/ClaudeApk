@@ -44,6 +44,12 @@ object Fish {
     }
 }
 
+/** 구운 자국 점 (몸통 안쪽, 늘 같은 자리) */
+private val grain: List<Triple<Float, Float, Float>> = kotlin.random.Random(5).let { r ->
+    List(40) { Triple(30f + r.nextFloat() * 130f, 30f + r.nextFloat() * 64f, 1f + r.nextFloat() * 1.8f) }
+        .filter { (x, y, _) -> val dx = (x - 92f) / 72f; val dy = (y - 62f) / 40f; dx * dx + dy * dy < 1f }
+}
+
 private val RAW = Color(0xFFF7E7BF)
 private val GOLDEN = Color(0xFFEFA845)
 private val BROWN = Color(0xFFB0612A)
@@ -80,29 +86,44 @@ fun DrawScope.drawFish(
         val light = lerp(base, Color(0xFFFFF3D6), 0.45f)
         val dark = lerp(base, Color(0xFF5A2C0C), 0.35f)
         val line = lerp(base, Color(0xFF4A2408), 0.55f)
-        // 바삭한 테두리(날개) 그림자
-        withTransform({ translate(0f, 4f) }) { drawPath(Fish.path, Color(0x33000000), alpha = alpha) }
+        val crust = lerp(base, Color(0xFFFFE6A8), 0.25f)
+        // 그림자
+        withTransform({ translate(0f, 5f) }) { drawPath(Fish.path, Color(0x30000000), alpha = alpha) }
+        // 바삭한 날개 (틀 밖으로 살짝 넘친 얇은 반죽)
+        withTransform({ scale(1.045f, 1.075f, Offset(100f, 62f)) }) {
+            drawPath(Fish.path, crust.copy(alpha = 0.9f * alpha))
+            drawPath(Fish.path, lerp(crust, line, 0.5f).copy(alpha = 0.5f * alpha), style = Stroke(2f, join = StrokeJoin.Round))
+        }
+        // 몸통: 가운데 밝고, 가장자리로 노릇하게 더 구워진 색
         drawPath(Fish.path, Brush.radialGradient(listOf(light, base, dark), center = Offset(82f, 46f), radius = 135f), alpha = alpha)
+        drawPath(Fish.path, Brush.radialGradient(listOf(Color.Transparent, Color.Transparent, dark.copy(alpha = 0.45f)), center = Offset(96f, 58f), radius = 105f), alpha = alpha)
+        // 구운 자국 (점점이)
+        grain.forEach { (x, y, r) -> drawCircle(dark.copy(alpha = 0.16f * alpha), r, Offset(x, y)) }
         // 위쪽 빛
-        drawPath(Fish.path, Brush.verticalGradient(listOf(Color(0x40FFFFFF), Color.Transparent), startY = 14f, endY = 62f), alpha = alpha)
+        drawPath(Fish.path, Brush.verticalGradient(listOf(Color(0x48FFFFFF), Color.Transparent), startY = 14f, endY = 62f), alpha = alpha)
         drawPath(Fish.path, line, style = Stroke(4.2f, join = StrokeJoin.Round), alpha = alpha)
-        val detail = line.copy(alpha = 0.55f * alpha)
-        // 아가미
-        drawPath(Path().apply { moveTo(72f, 32f); quadraticTo(88f, 63f, 72f, 94f) }, detail, style = Stroke(3.2f, cap = StrokeCap.Round))
-        // 비늘
+        // 도드라진 무늬: 아래에 그림자, 위에 빛을 겹쳐 틀 무늬가 볼록하게
+        fun emboss(p: Path, w: Float) {
+            withTransform({ translate(0f, 1.6f) }) { drawPath(p, line.copy(alpha = 0.6f * alpha), style = Stroke(w, cap = StrokeCap.Round)) }
+            withTransform({ translate(0f, -1.4f) }) { drawPath(p, light.copy(alpha = 0.55f * alpha), style = Stroke(w * 0.7f, cap = StrokeCap.Round)) }
+        }
+        emboss(Path().apply { moveTo(72f, 32f); quadraticTo(88f, 63f, 72f, 94f) }, 3.2f)
         for ((row, y) in listOf(42f, 61f, 80f).withIndex()) {
             var x = 96f + (if (row % 2 == 1) 9f else 0f)
             while (x < 152f - row * 2) {
-                drawPath(Path().apply { moveTo(x - 7f, y); quadraticTo(x, y + 9f, x + 7f, y) }, detail, style = Stroke(2.6f, cap = StrokeCap.Round))
+                emboss(Path().apply { moveTo(x - 7f, y); quadraticTo(x, y + 9f, x + 7f, y) }, 2.6f)
                 x += 17f
             }
         }
-        // 등지느러미·꼬리 무늬
-        drawPath(Path().apply { moveTo(104f, 22f); quadraticTo(118f, 10f, 132f, 24f) }, detail, style = Stroke(2.6f, cap = StrokeCap.Round))
-        drawPath(Path().apply { moveTo(170f, 52f); lineTo(186f, 40f); moveTo(170f, 64f); lineTo(188f, 64f); moveTo(170f, 76f); lineTo(186f, 88f) }, detail, style = Stroke(2.4f, cap = StrokeCap.Round))
+        emboss(Path().apply { moveTo(104f, 22f); quadraticTo(118f, 10f, 132f, 24f) }, 2.6f)
+        emboss(Path().apply { moveTo(170f, 52f); lineTo(186f, 40f); moveTo(170f, 64f); lineTo(188f, 64f); moveTo(170f, 76f); lineTo(186f, 88f) }, 2.4f)
+        // 반들반들 윤기
+        drawPath(Path().apply { moveTo(48f, 30f); quadraticTo(90f, 14f, 140f, 30f) }, Color.White.copy(alpha = 0.14f * alpha), style = Stroke(10f, cap = StrokeCap.Round))
+        drawPath(Path().apply { moveTo(58f, 27f); quadraticTo(92f, 16f, 126f, 25f) }, Color.White.copy(alpha = 0.32f * alpha), style = Stroke(3.5f, cap = StrokeCap.Round))
         // 얼굴
         when (face) {
             Face.NONE -> {
+                drawCircle(light.copy(alpha = 0.6f * alpha), 8.5f, Offset(44f, 49f))
                 drawCircle(line, 6.5f, Offset(44f, 50f), alpha = alpha)
                 drawCircle(Color.White.copy(alpha = 0.8f * alpha), 2.2f, Offset(42f, 47.5f))
             }

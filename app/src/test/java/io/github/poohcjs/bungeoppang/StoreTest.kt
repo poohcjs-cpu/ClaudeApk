@@ -35,19 +35,28 @@ class StoreTest {
     }
 
     @Test fun buyEquipAndUnlockFillings() {
-        assertEquals(listOf(Filling.RED_BEAN, Filling.CUSTARD, Filling.SWEET_POTATO), store.fillings)
-        val choco = Shop.byId("filling:CHOCO")!!
-        assertFalse("돈이 모자라면 못 산다", store.buy(choco))
+        assertEquals(listOf(Filling.RED_BEAN, Filling.CUSTARD, Filling.SWEET_POTATO, Filling.CHOCO), store.fillings)
+        val cheese = Shop.byId("filling:CHEESE")!!
+        assertFalse("돈이 모자라면 못 산다", store.buy(cheese))
         store.earn(2000)
-        assertTrue(store.buy(choco))
-        assertEquals(2000 - choco.price, store.coins)
-        assertTrue(Filling.CHOCO in store.fillings)
+        assertTrue(store.buy(cheese))
+        assertEquals(2000 - cheese.price, store.coins)
+        assertTrue(Filling.CHEESE in store.fillings)
         val blue = Shop.byId("awning:blue")!!
         assertTrue(store.buy(blue))
         assertEquals("awning:blue", store.equipped(Slot.AWNING))
         store.equip(Shop.byId("awning:red")!!)
         assertEquals("awning:red", store.equipped(Slot.AWNING))
         assertFalse("두 번 사지 않는다", store.buy(blue))
+    }
+
+    @Test fun oldLevelsMoveToTwelveSteps() {
+        val prefs = ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("old", 0)
+        prefs.edit().putInt("lv_RECIPE", 3).putInt("lv_BAKE", 6).apply()
+        val s = GameStore(prefs)
+        assertEquals(4, s.level(Skill.RECIPE).level)
+        assertEquals(8, s.level(Skill.BAKE).level)
+        assertEquals(8, GameStore(prefs).level(Skill.BAKE).level)   // 두 번 옮기지 않는다
     }
 
     @Test fun resetKeepsSettings() {

@@ -299,6 +299,7 @@ private fun dotColor(i: Ingredient) = when (i) {
     Ingredient.FLOUR -> Color(0xFFFFFFFF); Ingredient.SUGAR -> Color(0xFFE6F3FF); Ingredient.SALT -> Color(0xFFD8DEE8)
     Ingredient.MILK -> Color(0xFFBFE0FF); Ingredient.EGG -> Color(0xFFFFD24D); Ingredient.BUTTER -> Color(0xFFFFE07A)
     Ingredient.HONEY -> Color(0xFFF0A92B); Ingredient.BEAN -> Color(0xFF7A2E2A)
+    Ingredient.WATER -> Color(0xFF8CCBFF); Ingredient.OIL -> Color(0xFFF2C230); Ingredient.POWDER -> Color(0xFFF8F0E4); Ingredient.CINNAMON -> Color(0xFF9A5428)
 }
 
 fun DrawScope.drawCheck(color: Color = C.Mint) {

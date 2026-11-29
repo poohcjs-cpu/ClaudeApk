@@ -65,8 +65,11 @@ private const val PROBLEMS = 2
 @Composable
 fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
     val rnd = remember { Random(System.nanoTime()) }
-    val tasks = remember { List(PROBLEMS) { Change.make(level, rnd) } }
-    val animals = remember { Animal.entries.shuffled(rnd).take(PROBLEMS) }
+    val store = io.github.poohcjs.bungeoppang.ui.LocalStore.current
+    val tasks = remember { List(PROBLEMS) { Change.make(level, rnd, store?.fillings ?: io.github.poohcjs.bungeoppang.game.Filling.entries.take(4)) } }
+    val animals = remember { Animal.entries.filter { it != store?.keeper?.animal }.shuffled(rnd).take(PROBLEMS) }
+    /** 주문 말: "팥 붕어빵 2개랑 슈크림 붕어빵 1개 주세요!" */
+    fun orderText(t: io.github.poohcjs.bungeoppang.game.ChangeTask) = t.lines.joinToString("랑 ") { "${it.filling.label} 붕어빵 ${it.qty}개" } + " 주세요!"
     var idx by remember { mutableIntStateOf(0) }
     val task = tasks[idx]
     var step by remember { mutableStateOf(CStep.TOTAL) }
@@ -89,7 +92,7 @@ fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
         step = if (task.askTotal) CStep.TOTAL else CStep.CHANGE
         given.clear(); tries = 0; message = null; solved = false; toast = null
         play(Sfx.BELL)
-        talk("붕어빵 ${task.qty}개 주세요! 여기 ${won(task.paidSum)}이요." + if (task.askTotal) " 모두 얼마일까요?" else " 거스름돈을 주세요.")
+        talk(orderText(task) + " 여기 ${won(task.paidSum)}이요." + if (task.askTotal) " 모두 얼마일까요?" else " 거스름돈을 주세요.")
     }
 
     GameFrame("거스름돈", level, color, onQuit) {
@@ -98,16 +101,18 @@ fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                 Text("손님 ${idx + 1} / $PROBLEMS", style = jua(17.sp, C.InkSoft))
                 Row(Modifier.fillMaxWidth().height(150.dp), verticalAlignment = Alignment.CenterVertically) {
                     AnimalArt(animals[idx], Modifier.width(110.dp).height(140.dp), if (solved) Mood.LOVE else Mood.HAPPY)
-                    SpeechBubble("붕어빵 ${task.qty}개 주세요!\n여기 ${won(task.paidSum)}이요.", Modifier.weight(1f), fontSize = 20.sp)
+                    SpeechBubble(orderText(task) + "\n여기 ${won(task.paidSum)}이요.", Modifier.weight(1f), fontSize = 19.sp)
                 }
                 // 값과 낸 돈
                 Panel(Modifier.fillMaxWidth(), padding = 14.dp) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        BreadArt(Modifier.size(64.dp, 44.dp))
-                        Text(" 1개  ", style = jua(20.sp))
-                        Text(won(task.unit), style = jua(26.sp, C.RedDeep))
-                        Spacer(Modifier.weight(1f))
-                        Text("× ${task.qty}개", style = jua(24.sp))
+                    task.lines.forEach { line ->
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+                            BreadArt(Modifier.size(64.dp, 44.dp), 1f, line.filling)
+                            Text(" ${line.filling.label} 1개  ", style = jua(19.sp))
+                            Text(won(line.unit), style = jua(25.sp, C.RedDeep))
+                            Spacer(Modifier.weight(1f))
+                            Text("× ${line.qty}개", style = jua(23.sp))
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     Text("손님이 낸 돈", style = jua(17.sp, C.InkSoft))
@@ -122,7 +127,7 @@ fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                     CStep.TOTAL -> {
                         Text("① 붕어빵 값은 모두 얼마일까요?", style = jua(24.sp))
                         Spacer(Modifier.height(6.dp))
-                        if (hintOpen) HintBox(List(task.qty) { won(task.unit) }.joinToString(" + ") + " = ?")
+                        if (hintOpen) HintBox(task.lines.flatMap { l -> List(l.qty) { won(l.unit) } }.joinToString(" + ") + " = ?")
                         else Text("힌트 보기", style = jua(18.sp, C.SkyDeep), modifier = Modifier.clickable { hintOpen = true; hintUsed = true; play(Sfx.TAP) }.padding(6.dp))
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -133,7 +138,7 @@ fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                                         talk("맞아요! ${won(v)}이에요. 이제 거스름돈을 주세요.")
                                     } else {
                                         play(Sfx.OOPS); errors++; tries++; hintOpen = true
-                                        message = "다시 세어 봐요! ${won(task.unit)}짜리가 ${task.qty}개예요."
+                                        message = "다시 세어 봐요! " + task.lines.joinToString(", ") { "${won(it.unit)}짜리 ${it.qty}개" } + "예요."
                                         talk(message!!)
                                     }
                                 }

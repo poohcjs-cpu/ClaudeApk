@@ -24,6 +24,7 @@ import io.github.poohcjs.bungeoppang.ui.screens.DayIntroScreen
 import io.github.poohcjs.bungeoppang.ui.screens.FriendsScreen
 import io.github.poohcjs.bungeoppang.ui.screens.HomeScreen
 import io.github.poohcjs.bungeoppang.ui.screens.MenuScreen
+import io.github.poohcjs.bungeoppang.ui.screens.PickScreen
 import io.github.poohcjs.bungeoppang.ui.screens.ReportScreen
 import io.github.poohcjs.bungeoppang.ui.screens.ResultScreen
 import io.github.poohcjs.bungeoppang.ui.screens.SettingsScreen
@@ -32,7 +33,7 @@ import io.github.poohcjs.bungeoppang.ui.games.BakeGame
 import io.github.poohcjs.bungeoppang.ui.games.ChangeGame
 import io.github.poohcjs.bungeoppang.ui.games.OrderGame
 import io.github.poohcjs.bungeoppang.ui.games.PackGame
-import io.github.poohcjs.bungeoppang.ui.games.PriceGame
+import io.github.poohcjs.bungeoppang.ui.games.ForecastGame
 import io.github.poohcjs.bungeoppang.ui.games.RecipeGame
 
 /** 오늘의 장사 진행 */
@@ -52,6 +53,8 @@ sealed interface Route {
     data object Friends : Route
     data object Report : Route
     data object Settings : Route
+    /** 함께할 친구(가게 주인) 고르기 */
+    data class Pick(val first: Boolean) : Route
 }
 
 /** 별 하나에 100원 */
@@ -60,12 +63,20 @@ const val COINS_PER_STAR = 100
 @Composable
 fun App(start: String = "home") {
     val store = LocalStore.current!!
-    var route by remember { mutableStateOf(startRoute(start)) }
+    var route by remember { mutableStateOf(if (store.keeper == null && start == "home") Route.Pick(true) else startRoute(start)) }
     // 쉬는 시간 알림
     var sessionStart by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var breakShown by remember { mutableStateOf(false) }
     val needBreak = store.settings.breakMinutes > 0 && !breakShown &&
         System.currentTimeMillis() - sessionStart > store.settings.breakMinutes * 60_000L
+
+    // 화면마다 알맞은 배경 음악: 놀이 중엔 차분하게, 포장하기는 신나게, 그 밖엔 가게 노래
+    val audio = LocalAudio.current
+    val track = when (val r = route) {
+        is Route.Play -> if (r.skill == Skill.PACK) io.github.poohcjs.bungeoppang.audio.Track.RUSH else io.github.poohcjs.bungeoppang.audio.Track.PLAY
+        else -> io.github.poohcjs.bungeoppang.audio.Track.HOME
+    }
+    androidx.compose.runtime.LaunchedEffect(track) { audio?.setTrack(track) }
 
     BackHandler(enabled = route != Route.Home) {
         route = when (val r = route) {
@@ -107,7 +118,7 @@ fun App(start: String = "home") {
                     Skill.ORDER -> OrderGame(lv, slow, store.fillings, done, quit)
                     Skill.CHANGE -> ChangeGame(lv, done, quit)
                     Skill.PACK -> PackGame(lv, slow, store.fillings, done, quit)
-                    Skill.PRICE -> PriceGame(lv, done, quit)
+                    Skill.FORECAST -> ForecastGame(lv, done, quit)
                 }
             }
             is Route.Result -> ResultScreen(
@@ -126,7 +137,8 @@ fun App(start: String = "home") {
             Route.Shop -> ShopScreen { route = Route.Home }
             Route.Friends -> FriendsScreen { route = Route.Home }
             Route.Report -> ReportScreen { route = Route.Home }
-            Route.Settings -> SettingsScreen { route = Route.Home }
+            Route.Settings -> SettingsScreen(onPick = { route = Route.Pick(false) }) { route = Route.Home }
+            is Route.Pick -> PickScreen(r.first, onBack = { route = Route.Settings }) { route = Route.Home }
         }
         // 놀이 사이(결과 화면)에서만 쉬는 시간을 권한다
         if (needBreak && route is Route.Result) {
@@ -143,6 +155,7 @@ private fun startRoute(s: String): Route = when {
     s == "friends" -> Route.Friends
     s == "report" -> Route.Report
     s == "settings" -> Route.Settings
+    s == "pick" -> Route.Pick(true)
     s.startsWith("intro:") -> Route.Intro(DayRun(DayPlan.forDay(s.removePrefix("intro:").toInt())))
     s.startsWith("result:") -> Route.Result(Skill.valueOf(s.removePrefix("result:")), Outcome(3, 1f, "레시피를 모두 기억했어요!", confidence = 2), 2, LevelChange.UP, 300, null, 0)
     s == "dayend" -> Route.DayEnd(DayRun(DayPlan.forDay(0), 3, DayPlan.forDay(0).mapIndexed { i, k -> k to Outcome(3 - i % 2, 0.9f, "") }, 1100))

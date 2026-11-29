@@ -36,6 +36,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -162,6 +164,31 @@ fun DrawScope.iconSpeaker(color: Color = C.SkyDeep) {
     drawArc(color, -50f, 100f, false, Offset(w * 0.46f, w * 0.12f), Size(w * 0.54f, w * 0.76f), style = Stroke(w * 0.09f, cap = StrokeCap.Round))
 }
 
+/** 음표 (배경 음악 켜고 끄기). 꺼지면 빗금 */
+fun DrawScope.iconMusic(on: Boolean) {
+    val w = size.width
+    val c = if (on) C.PurpleDeep else Color(0xFF9C8E7E)
+    drawLine(c, Offset(w * 0.36f, w * 0.72f), Offset(w * 0.36f, w * 0.16f), w * 0.09f, StrokeCap.Round)
+    drawLine(c, Offset(w * 0.8f, w * 0.62f), Offset(w * 0.8f, w * 0.06f), w * 0.09f, StrokeCap.Round)
+    drawLine(c, Offset(w * 0.36f, w * 0.16f), Offset(w * 0.8f, w * 0.06f), w * 0.14f, StrokeCap.Round)
+    drawOval(c, Offset(w * 0.08f, w * 0.62f), Size(w * 0.32f, w * 0.24f))
+    drawOval(c, Offset(w * 0.52f, w * 0.52f), Size(w * 0.32f, w * 0.24f))
+    if (!on) drawLine(C.Red, Offset(w * 0.05f, w * 0.05f), Offset(w * 0.95f, w * 0.95f), w * 0.11f, StrokeCap.Round)
+}
+
+/** 배경 음악 켜고 끄기 단추 (어디서나 바로) */
+@Composable
+fun MusicToggle(size: Dp = 46.dp) {
+    val store = LocalStore.current
+    val audio = LocalAudio.current
+    var on by remember { mutableStateOf(store?.settings?.music ?: true) }
+    RoundButton(size = size, color = if (on) C.Paper else Color(0xFFE9E1D6), onClick = {
+        on = !on
+        store?.let { it.settings = it.settings.copy(music = on) }
+        audio?.musicOn = on
+    }) { iconMusic(on) }
+}
+
 fun DrawScope.iconGear(color: Color = C.Ink) {
     val c = Offset(size.width / 2, size.height / 2); val r = size.width * 0.32f
     for (k in 0 until 8) {
@@ -253,28 +280,33 @@ fun SpeechBubble(text: String, modifier: Modifier = Modifier, fontSize: TextUnit
     ) { Text(text, style = jua(fontSize), textAlign = if (tailDown) TextAlign.Center else TextAlign.Start, modifier = if (tailDown) Modifier.fillMaxWidth() else Modifier) }
 }
 
-/** 붕붕이: 통통 튀는 마스코트 */
+/** 가게 주인 캐릭터 (학생이 고른 친구): 살랑살랑 움직인다 */
 @Composable
-fun Mascot(modifier: Modifier, face: Face = Face.HAPPY, hat: String = "", bounce: Boolean = true) {
+fun Mascot(modifier: Modifier, face: Face = Face.HAPPY, hat: String = "", bounce: Boolean = true, keeper: io.github.poohcjs.bungeoppang.game.Keeper? = null) {
     val k = if (bounce && !Motion.still) {
         val inf = rememberInfiniteTransition(label = "mascot")
-        val b by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart), label = "b")
+        val b by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart), label = "b")
         sin(b * 2 * PI.toFloat())
     } else 0f
-    BreadArt(
-        modifier.graphicsLayer { translationY = -k * 6.dp.toPx(); rotationZ = k * 3f; scaleY = 1f + k * 0.02f },
-        doneness = 1f, face = face, hat = hat,
+    val who = keeper ?: LocalStore.current?.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL
+    io.github.poohcjs.bungeoppang.ui.art.KeeperArt(
+        who, modifier.graphicsLayer { translationY = -k * 3.dp.toPx(); rotationZ = k * 2f; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) },
+        face, hat,
     )
 }
 
-/** 붕붕이가 말해요 (목소리로도 읽는다) */
+/** 고른 캐릭터 이름 (예: 하나) */
+@Composable
+fun keeperName(): String = (LocalStore.current?.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL).nick
+
+/** 가게 주인이 말해요 (목소리로도 읽는다) */
 @Composable
 fun MascotSays(text: String, modifier: Modifier = Modifier, face: Face = Face.HAPPY, mascotSize: Dp = 92.dp, speak: Boolean = true, fontSize: TextUnit = 21.sp) {
     val talk = say()
     val store = LocalStore.current
     LaunchedEffect(text) { if (speak) talk(text) }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Mascot(Modifier.size(mascotSize, mascotSize * 0.75f), face, store?.equipped(io.github.poohcjs.bungeoppang.game.Slot.HAT) ?: "")
+        Mascot(Modifier.size(mascotSize * 0.85f, mascotSize), face, store?.equipped(io.github.poohcjs.bungeoppang.game.Slot.HAT) ?: "")
         SpeechBubble(text, Modifier.weight(1f), fontSize)
         Spacer(Modifier.width(6.dp))
         RoundButton(size = 46.dp, onClick = { talk(text) }) { iconSpeaker() }
@@ -312,23 +344,33 @@ fun DrawScope.drawCoinIcon() {
 @Composable
 fun KitchenBackdrop(modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        drawRect(Brush.verticalGradient(listOf(Color(0xFFFFF3DC), Color(0xFFFFE7C4)), 0f, size.height))
-        // 타일 무늬
-        val step = 46.dp.toPx()
-        var y = 0f; var row = 0
-        while (y < size.height * 0.8f) {
-            var x = if (row % 2 == 0) 0f else step / 2
-            while (x < size.width + step) {
-                drawCircle(Color(0x14C98B4F), 3.dp.toPx(), Offset(x, y))
+        val w = size.width; val h = size.height
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFFFF5E2), Color(0xFFFFE6C2)), 0f, h))
+        // 둥근 타일 벽
+        val step = 54.dp.toPx(); val gap = 3.dp.toPx(); val r = 10.dp.toPx()
+        var y = 0f
+        while (y < h * 0.86f) {
+            var x = 0f
+            while (x < w) {
+                drawRoundRect(Color(0x0FC98B4F), Offset(x + gap, y + gap), Size(step - gap * 2, step - gap * 2), CornerRadius(r))
+                drawRoundRect(Color(0x10FFFFFF), Offset(x + gap * 1.6f, y + gap * 1.6f), Size(step * 0.5f, step * 0.18f), CornerRadius(r))
                 x += step
             }
-            y += step * 0.7f; row++
+            y += step
         }
-        // 조리대
-        val top = size.height * 0.86f
-        drawRect(Brush.verticalGradient(listOf(Color(0xFFD9A066), Color(0xFFB97B45)), top, size.height), Offset(0f, top), Size(size.width, size.height - top))
-        drawRect(Color(0x33FFFFFF), Offset(0f, top), Size(size.width, 3.dp.toPx()))
-        for (k in 1..3) drawLine(Color(0x22000000), Offset(0f, top + (size.height - top) * k / 4f), Offset(size.width, top + (size.height - top) * k / 4f), 1.dp.toPx())
+        // 위에서 비추는 따뜻한 빛
+        drawCircle(Brush.radialGradient(listOf(Color(0x55FFF4D0), Color.Transparent), Offset(w / 2, -h * 0.05f), w * 0.9f), w * 0.9f, Offset(w / 2, -h * 0.05f))
+        // 조리대 (나뭇결)
+        val top = h * 0.86f
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFDDA56B), Color(0xFFB97B45)), top, h), Offset(0f, top), Size(w, h - top))
+        drawRect(Color(0x40FFFFFF), Offset(0f, top), Size(w, 3.dp.toPx()))
+        drawRect(Brush.verticalGradient(listOf(Color(0x30000000), Color.Transparent), top - 8.dp.toPx(), top), Offset(0f, top - 8.dp.toPx()), Size(w, 8.dp.toPx()))
+        for (k in 0 until 6) {
+            val yy = top + (h - top) * (0.15f + k * 0.15f)
+            drawPath(Path().apply { moveTo(0f, yy); cubicTo(w * 0.3f, yy - 3f, w * 0.6f, yy + 4f, w, yy - 2f) }, Color(0x18000000), style = Stroke(1.dp.toPx()))
+        }
+        // 가장자리를 살짝 어둡게
+        drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Transparent, Color(0x22A0601E)), Offset(w / 2, h * 0.4f), maxOf(w, h) * 0.8f))
     }
 }
 
@@ -349,6 +391,8 @@ fun GameFrame(
                 RoundButton(onClick = onQuit) { iconClose() }
                 Spacer(Modifier.width(12.dp))
                 Text(title, style = jua(26.sp), modifier = Modifier.weight(1f))
+                MusicToggle(42.dp)
+                Spacer(Modifier.width(8.dp))
                 Pill("${level}단계", color)
             }
             Spacer(Modifier.height(10.dp))
@@ -381,7 +425,7 @@ fun Stepper(value: String, onMinus: () -> Unit, onPlus: () -> Unit, modifier: Mo
     }
 }
 
-/** 자신감 고르기 (메타인지): 붕붕이 얼굴 셋 */
+/** 자신감 고르기 (메타인지): 캐릭터 얼굴 셋 */
 @Composable
 fun ConfidencePicker(question: String, onPick: (Int) -> Unit) {
     Panel(Modifier.fillMaxWidth()) {
@@ -395,7 +439,7 @@ fun ConfidencePicker(question: String, onPick: (Int) -> Unit) {
                         .clickable { play(Sfx.TAP); onPick(v) }.padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Mascot(Modifier.size(78.dp, 58.dp), face, bounce = false)
+                    Mascot(Modifier.size(66.dp, 72.dp), face, bounce = false)
                     Spacer(Modifier.height(4.dp))
                     Text(label, style = jua(16.sp), textAlign = TextAlign.Center)
                 }

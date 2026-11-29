@@ -20,6 +20,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
 import io.github.poohcjs.bungeoppang.game.Animal
+import io.github.poohcjs.bungeoppang.game.Clue
 import io.github.poohcjs.bungeoppang.game.Filling
 import io.github.poohcjs.bungeoppang.ui.C
 import io.github.poohcjs.bungeoppang.ui.Jua
@@ -47,18 +48,39 @@ fun awningColor(id: String): Color = when (id) {
 private class Flake(val x: Float, val y: Float, val speed: Float, val r: Float, val phase: Float)
 private val flakes = Random(7).let { r -> List(70) { Flake(r.nextFloat(), r.nextFloat(), 0.025f + r.nextFloat() * 0.05f, 1.2f + r.nextFloat() * 2.6f, r.nextFloat() * 6f) } }
 private val stars = Random(11).let { r -> List(46) { Triple(r.nextFloat(), r.nextFloat() * 0.42f, r.nextFloat() * 6f) } }
+private val bokeh = Random(21).let { r -> List(14) { Triple(r.nextFloat(), 0.15f + r.nextFloat() * 0.5f, r.nextFloat()) } }
 private val buildings = Random(3).let { r -> List(9) { Triple(it / 9f + r.nextFloat() * 0.02f, 0.10f + r.nextFloat() * 0.12f, r.nextInt(1000)) } }
 
 /**
  * 겨울 저녁 붕어빵 가게. t: 흐르는 시간(초) — 눈·김·별 반짝임.
  */
 @Composable
-fun StallScene(modifier: Modifier, t: Float, awning: String, lights: String, friend: String) {
+fun StallScene(
+    modifier: Modifier, t: Float, awning: String, lights: String, friend: String,
+    /** 손님 예측 놀이: 그날 날씨·계절 (없으면 눈 내리는 겨울밤) */
+    weather: Clue? = null,
+    season: Clue? = null,
+    /** 계산대 뒤 가게 주인 (없으면 그리지 않는다) */
+    keeper: io.github.poohcjs.bungeoppang.game.Keeper? = null,
+    keeperFace: Face = Face.HAPPY,
+    hat: String = "",
+    /** 폴짝 뛰는 높이 (0~1) */
+    lift: Float = 0f,
+) {
     val tm = rememberTextMeasurer()
+    val warmSeason = season == Clue.SUMMER || season == Clue.SPRING
+    val snowGround = !warmSeason && (weather == null || weather == Clue.COLD || weather == Clue.SNOW || season == Clue.WINTER)
+    val snowing = weather == null || weather == Clue.SNOW
+    val raining = weather == Clue.RAIN
     Canvas(modifier) {
         val W = size.width; val H = size.height
         // ── 하늘 ──
-        drawRect(Brush.verticalGradient(listOf(C.Night1, C.Night2, C.Night3, Color(0xFFB66A7E)), 0f, H * 0.7f))
+        val sky = when {
+            raining -> listOf(Color(0xFF2B3346), Color(0xFF3E4A60), Color(0xFF59647A), Color(0xFF6E7A8E))
+            weather == Clue.MILD || warmSeason -> listOf(Color(0xFF2C3570), Color(0xFF6A4B8C), Color(0xFFD9798A), Color(0xFFF5B07A))
+            else -> listOf(C.Night1, C.Night2, C.Night3, Color(0xFFB66A7E))
+        }
+        drawRect(Brush.verticalGradient(sky, 0f, H * 0.7f))
         stars.forEach { (x, y, p) ->
             val a = 0.45f + 0.55f * (0.5f + 0.5f * sin(t * 1.6f + p))
             drawCircle(Color.White.copy(alpha = a * 0.9f), 1.3f + (p % 1f) * 1.4f, Offset(x * W, y * H))
@@ -93,22 +115,46 @@ fun StallScene(modifier: Modifier, t: Float, awning: String, lights: String, fri
             cubicTo(W * 0.25f, H * 0.67f, W * 0.55f, H * 0.72f, W, H * 0.68f)
             lineTo(W, H); lineTo(0f, H); close()
         }
-        drawPath(ground, Brush.verticalGradient(listOf(Color(0xFFF3F1FF), Color(0xFFD7DBF5), Color(0xFFC3C6EA)), H * 0.67f, H))
+        drawPath(ground, Brush.verticalGradient(
+            if (snowGround) listOf(Color(0xFFF3F1FF), Color(0xFFD7DBF5), Color(0xFFC3C6EA))
+            else if (raining) listOf(Color(0xFF4A5468), Color(0xFF3A4254), Color(0xFF2E3444))
+            else listOf(Color(0xFFB9A592), Color(0xFF9C8874), Color(0xFF7E6C5C)),
+            H * 0.67f, H,
+        ))
+        if (raining) for (k in 0 until 4) drawOval(Color(0x335C7AA8), Offset(W * (0.05f + k * 0.26f), H * (0.8f + (k % 2) * 0.08f)), Size(W * 0.2f, H * 0.025f))
         drawOval(Color(0x33FFC06A), Offset(W * 0.12f, H * 0.735f), Size(W * 0.76f, H * 0.06f))
 
-        stall(W, H, t, awning, lights, tm)
+        // 흐릿한 불빛 방울 (보케)
+        bokeh.forEach { (x, y, k) ->
+            val a = 0.1f + 0.08f * sin(t * 0.8f + k * 7f)
+            val c = Offset(x * W, y * H); val r = W * (0.02f + k * 0.035f)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFD58A).copy(alpha = a), Color.Transparent), c, r), r, c)
+        }
+        stall(W, H, t, awning, lights, tm, keeper, keeperFace, hat, lift, snowGround)
         friendArt(friend, W, H, t)
 
-        // ── 눈송이 ──
-        flakes.forEach { f ->
+        // ── 눈송이 / 빗줄기 ──
+        if (snowing) flakes.forEach { f ->
             val y = ((f.y + t * f.speed) % 1f) * H
             val x = f.x * W + sin(t * 0.9f + f.phase) * W * 0.015f
-            drawCircle(Color.White.copy(alpha = 0.85f), f.r * density * 0.6f, Offset(x, y))
+            val r = f.r * density * 0.6f
+            drawCircle(Brush.radialGradient(listOf(Color.White, Color(0x00FFFFFF)), Offset(x, y), r * 1.8f), r * 1.8f, Offset(x, y))
+            drawCircle(Color.White.copy(alpha = 0.9f), r * 0.75f, Offset(x, y))
+        }
+        // 가장자리를 살짝 어둡게 (시선이 가게로)
+        drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Transparent, Color(0x40000000)), Offset(W / 2, H * 0.45f), maxOf(W, H) * 0.75f))
+        if (raining) flakes.forEach { f ->
+            val y = ((f.y + t * f.speed * 6f) % 1f) * H
+            val x = f.x * W
+            drawLine(Color(0x88B9D4F5), Offset(x, y), Offset(x - W * 0.012f, y + H * 0.035f), 1.4f * density, StrokeCap.Round)
         }
     }
 }
 
-private fun DrawScope.stall(W: Float, H: Float, t: Float, awning: String, lights: String, tm: androidx.compose.ui.text.TextMeasurer) {
+private fun DrawScope.stall(
+    W: Float, H: Float, t: Float, awning: String, lights: String, tm: androidx.compose.ui.text.TextMeasurer,
+    keeper: io.github.poohcjs.bungeoppang.game.Keeper?, keeperFace: Face, hat: String, lift: Float, snowCap: Boolean = true,
+) {
     val sw = W * 0.8f
     val sx = (W - sw) / 2
     val counterY = H * StallLayout.COUNTER_Y
@@ -134,11 +180,25 @@ private fun DrawScope.stall(W: Float, H: Float, t: Float, awning: String, lights
     drawCircle(Color(0xFFFFEBB5), W * 0.022f, lamp)
     // 기둥
     for (px in listOf(sx + sw * 0.05f, sx + sw * 0.95f)) drawRect(C.WoodDeep, Offset(px - W * 0.012f, awnTop), Size(W * 0.024f, counterY - awnTop))
+    // 가게 주인 (계산대 뒤에 서서, 아래쪽은 계산대에 가려진다)
+    if (keeper != null) {
+        val kh = minOf(H * 0.27f, W * 0.5f)
+        val breathe = sin(t * 2.2f) * kh * 0.006f
+        drawOval(Color(0x33000000), Offset(W * 0.5f - kh * 0.4f, counterY - kh * 0.06f), Size(kh * 0.8f, kh * 0.1f))
+        drawKeeper(keeper, Offset(W * 0.5f, counterY + kh * 0.1f - lift * kh * 0.35f + breathe), kh, keeperFace, hat)
+    }
     // 수레 몸통
     val bodyTop = counterY + H * 0.02f
     val bodyBot = H * 0.74f
     drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFD89A5B), Color(0xFFB57340)), bodyTop, bodyBot), Offset(sx, bodyTop), Size(sw, bodyBot - bodyTop), CornerRadius(W * 0.02f))
     for (k in 1..3) drawLine(Color(0x33000000), Offset(sx + sw * 0.03f, bodyTop + (bodyBot - bodyTop) * k / 4f), Offset(sx + sw * 0.97f, bodyTop + (bodyBot - bodyTop) * k / 4f), 1.2f * density)
+    // 나뭇결
+    for (k in 0 until 8) {
+        val y = bodyTop + (bodyBot - bodyTop) * (0.08f + k * 0.12f)
+        drawPath(Path().apply { moveTo(sx + sw * 0.04f, y); cubicTo(sx + sw * 0.3f, y - H * 0.004f, sx + sw * 0.6f, y + H * 0.005f, sx + sw * 0.96f, y - H * 0.002f) },
+            Color(0x14000000), style = Stroke(1f * density))
+    }
+    drawRoundRect(Color(0x33FFFFFF), Offset(sx, bodyTop), Size(sw, H * 0.006f), CornerRadius(W * 0.02f))
     // 수레 앞 차림표
     val board = Offset(W * 0.5f - sw * 0.26f, bodyTop + (bodyBot - bodyTop) * 0.16f)
     val bs = Size(sw * 0.52f, (bodyBot - bodyTop) * 0.66f)
@@ -196,6 +256,12 @@ private fun DrawScope.stall(W: Float, H: Float, t: Float, awning: String, lights
         drawArc(if (k % 2 == 0) ac else Color(0xFFFFF6E8), 0f, 180f, true, c - Offset(sc / 2, sc * 0.42f), Size(sc, sc * 0.84f))
     }
     drawLine(Color(0x22000000), Offset(ax, awnBot), Offset(ax + aw, awnBot), 1f * density)
+    if (snowCap) {
+        val y = awnTop
+        drawRoundRect(Color(0xFFF7F9FF), Offset(sx + sw * 0.01f, y - H * 0.008f), Size(sw * 0.98f, H * 0.014f), CornerRadius(H * 0.007f))
+        for (k in 0 until 9) drawCircle(Color(0xFFF7F9FF), H * (0.008f + (k % 3) * 0.003f), Offset(sx + sw * (0.06f + k * 0.11f), y - H * 0.006f))
+        drawRoundRect(Color(0x33A9B4D8), Offset(sx + sw * 0.01f, y + H * 0.003f), Size(sw * 0.98f, H * 0.003f), CornerRadius(H * 0.002f))
+    }
     // 전구
     if (lights != "lights:none" && lights.isNotEmpty()) {
         val rainbow = listOf(Color(0xFFFF6B6B), Color(0xFFFFC94A), Color(0xFF6BD68A), Color(0xFF6BB8FF), Color(0xFFC08BFF))
@@ -219,6 +285,10 @@ private fun DrawScope.stall(W: Float, H: Float, t: Float, awning: String, lights
     val tp = Offset(signL.x + (signW - tl.size.width) / 2, signL.y + (signH - tl.size.height) / 2)
     drawText(tm.measure("붕어빵", title.copy(color = Color(0xFF3A1E0C))), topLeft = tp + Offset(0f, 3f))
     drawText(tl, topLeft = tp)
+    if (snowCap) {
+        drawRoundRect(Color(0xFFF7F9FF), Offset(signL.x + signW * 0.04f, signL.y - H * 0.007f), Size(signW * 0.92f, H * 0.012f), CornerRadius(H * 0.006f))
+        for (k in 0 until 6) drawCircle(Color(0xFFF7F9FF), H * (0.007f + (k % 2) * 0.003f), Offset(signL.x + signW * (0.1f + k * 0.16f), signL.y - H * 0.005f))
+    }
     val sfw = signH * 0.95f
     drawFish(Offset(signL.x + signW * 0.05f, signL.y + signH / 2 - sfw * 0.3f), sfw, 1f, flip = true)
     drawFish(Offset(signL.x + signW * 0.95f - sfw, signL.y + signH / 2 - sfw * 0.3f), sfw, 1f)
@@ -277,6 +347,8 @@ fun MoldArt(
     flip: Float,
     t: Float,
     heat: Boolean,
+    closed: Boolean = false,
+    bagged: Boolean = false,
 ) {
     Canvas(modifier) {
         val W = size.width; val H = size.height
@@ -331,6 +403,19 @@ fun MoldArt(
             val sx = abs(cos(flip * PI.toFloat())).coerceAtLeast(0.04f)
             withTransform({ scale(sx, 1f, Offset(W / 2, H / 2)); translate(0f, -sin(flip * PI.toFloat()) * H * 0.18f) }) {
                 drawFish(fl + Offset(fw * 0.015f, fw * 0.009f), fw * 0.97f, cook!!)
+            }
+            // 닫은 뚜껑 (빵 색이 비쳐 보이게 반투명)
+            if (closed) {
+                drawRoundRect(Color(0x99303036), pl, ps, CornerRadius(W * 0.06f))
+                drawRoundRect(Color(0x55FFFFFF), pl + Offset(6f, 6f), Size(ps.width - 12f, ps.height - 12f), CornerRadius(W * 0.05f), style = Stroke(2f * density))
+                drawRoundRect(Color(0xFF2A2A30), Offset(W * 0.44f, pl.y - H * 0.06f), Size(W * 0.12f, H * 0.1f), CornerRadius(H * 0.03f))
+            }
+            if (bagged) {
+                val bw = W * 0.34f; val bh = H * 0.5f; val bx = W / 2 - bw / 2; val by = pl.y + ps.height * 0.25f
+                drawPath(Path().apply { moveTo(bx, by); lineTo(bx + bw, by); lineTo(bx + bw * 1.06f, by + bh); lineTo(bx - bw * 0.06f, by + bh); close() },
+                    Brush.verticalGradient(listOf(Color(0xFFE2B880), Color(0xFFC08B52)), by, by + bh))
+                drawFish(Offset(bx + bw * 0.1f, by - bw * 0.28f), bw * 0.8f, cook!!)
+                drawRect(Color(0xFFEB5043), Offset(bx, by + bh * 0.42f), Size(bw * 1.02f, bh * 0.14f))
             }
             // 김
             if (cook!! > 0.25f) for (j in 0 until 5) {

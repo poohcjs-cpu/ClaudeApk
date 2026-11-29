@@ -102,6 +102,8 @@ fun BakeGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
     var oiled by remember { mutableStateOf(false) }
     var batter by remember { mutableIntStateOf(0) }
     var filled by remember { mutableStateOf(false) }
+    var closed by remember { mutableStateOf(false) }
+    var bagged by remember { mutableStateOf(false) }
     var cooking by remember { mutableStateOf(false) }
     var side by remember { mutableIntStateOf(0) }       // 0 앞면, 1 뒷면
     var done by remember { mutableFloatStateOf(0f) }
@@ -164,6 +166,8 @@ fun BakeGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
             Step.BATTER -> { batter = 1; play(Sfx.POUR); message = "반죽을 주르륵 부었어요." }
             Step.FILL -> { filled = true; play(Sfx.POP); message = "${eulReul(task.filling.label)} 듬뿍 넣었어요." }
             Step.COVER -> { batter = 2; filled = false; play(Sfx.POUR); message = "반죽으로 덮었어요." }
+            Step.CLOSE -> { closed = true; play(Sfx.TAP); message = "틀을 꾹 닫았어요." }
+            Step.BAG -> { bagged = true; play(Sfx.POP); message = "봉투에 쏙! 따끈할 때 드려요." }
             Step.FLIP, Step.TAKE -> {
                 // 너무 일찍 누르면 기다리게 한다 (참는 연습): 틀린 순서로 치지 않는다
                 if (done < 0.42f) {
@@ -177,7 +181,7 @@ fun BakeGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
                     scope.launch { delay(260); side = 1; done = 0.3f }
                     message = if (j == Doneness.GOOD) "딱 좋을 때 뒤집었어요! 이제 뒷면을 구워요." else "${j.label}. 뒷면은 잘 봐요!"
                 } else {
-                    cooking = false
+                    cooking = false; closed = false
                     play(if (j == Doneness.GOOD) Sfx.CORRECT else Sfx.TAP)
                     message = if (j == Doneness.GOOD) "노릇노릇 맛있게 구워졌어요!" else "${j.label}."
                 }
@@ -219,7 +223,7 @@ fun BakeGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
                     Box(Modifier.fillMaxWidth().weight(1f).graphicsLayer { translationX = shake.value * 10.dp.toPx() }, contentAlignment = Alignment.Center) {
                         MoldArt(
                             Modifier.fillMaxWidth().aspectRatio(1.35f), oiled, batter, if (filled) task.filling else null,
-                            if (cooking || (step >= task.steps.size)) done else null, flip.value, t, heat = cooking,
+                            if (cooking || judged.size >= 2) done else null, flip.value, t, heat = cooking, closed = closed, bagged = bagged,
                         )
                     }
                     if (cooking) DonenessGauge(done, task.window.start, task.window.endInclusive)

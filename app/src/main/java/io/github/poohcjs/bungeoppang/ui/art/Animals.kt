@@ -42,6 +42,7 @@ fun DrawScope.drawAnimal(a: Animal, bottomCenter: Offset, h: Float, mood: Mood =
         val outline = Color(0x40000000)
         // 몸 (외투)
         drawRoundRect(L.coat, Offset(22f, 66f), Size(56f, 40f), CornerRadius(22f, 22f))
+        drawRoundRect(Color(L.coat.red * 0.7f, L.coat.green * 0.7f, L.coat.blue * 0.7f), Offset(22f, 66f), Size(56f, 40f), CornerRadius(22f, 22f), style = Stroke(1.4f))
         drawRoundRect(Brush.verticalGradient(listOf(Color(0x22FFFFFF), Color(0x22000000)), 66f, 106f), Offset(22f, 66f), Size(56f, 40f), CornerRadius(22f, 22f))
         drawLine(Color(0x33000000), Offset(50f, 72f), Offset(50f, 100f), 1.6f)
         drawCircle(Color(0x55FFFFFF), 2.2f, Offset(50f, 80f)); drawCircle(Color(0x55FFFFFF), 2.2f, Offset(50f, 90f))
@@ -49,9 +50,11 @@ fun DrawScope.drawAnimal(a: Animal, bottomCenter: Offset, h: Float, mood: Mood =
         ears(a, L, behind = true)
         // 머리
         val head = Offset(50f, 42f)
-        drawCircle(L.head, 30f, head)
-        drawCircle(Brush.radialGradient(listOf(Color(0x30FFFFFF), Color.Transparent), center = Offset(40f, 30f), radius = 26f), 30f, head)
-        drawCircle(outline, 30f, head, style = Stroke(1.6f))
+        val hl = androidx.compose.ui.graphics.lerp(L.head, Color.White, 0.35f)
+        val hd = Color(L.head.red * 0.82f, L.head.green * 0.82f, L.head.blue * 0.82f)
+        drawCircle(Brush.radialGradient(listOf(hl, L.head, hd), center = Offset(40f, 30f), radius = 42f), 30f, head)
+        drawCircle(Brush.verticalGradient(listOf(Color.Transparent, Color(0x18000000)), 50f, 72f), 30f, head)
+        drawCircle(Color(L.head.red * 0.66f, L.head.green * 0.66f, L.head.blue * 0.66f), 30f, head, style = Stroke(1.6f))
         ears(a, L, behind = false)
         face(a, L, mood)
         // 목도리
@@ -130,7 +133,14 @@ private fun DrawScope.face(a: Animal, L: Look, mood: Mood) {
     val ly = 40f
     when (mood) {
         Mood.HAPPY, Mood.LOVE -> for (x in listOf(38f, 62f)) drawPath(Path().apply { moveTo(x - 5f, ly + 2f); quadraticTo(x, ly - 5f, x + 5f, ly + 2f) }, eyeC, style = Stroke(2.8f, cap = StrokeCap.Round))
-        else -> for (x in listOf(38f, 62f)) { drawCircle(eyeC, 4f, Offset(x, ly)); drawCircle(if (a == Animal.PANDA) ink else Color.White, 1.4f, Offset(x - 1.2f, ly - 1.4f)) }
+        else -> for (x in listOf(38f, 62f)) {
+            // 반짝이는 큰 눈 (가게 주인과 같은 모양)
+            val iris = if (a == Animal.PANDA) Color(0xFF1C1C22) else Color(0xFF3A2418)
+            if (a == Animal.PANDA) drawOval(Color.White, Offset(x - 5.6f, ly - 6.6f), Size(11.2f, 13.2f))
+            drawOval(Brush.verticalGradient(listOf(iris, androidx.compose.ui.graphics.lerp(iris, Color.White, 0.25f)), ly - 5.5f, ly + 5.5f), Offset(x - 4.4f, ly - 5.4f), Size(8.8f, 10.8f))
+            drawCircle(Color.White, 2.1f, Offset(x - 1.4f, ly - 2.3f))
+            drawCircle(Color.White.copy(alpha = 0.85f), 1f, Offset(x + 1.7f, ly + 2.1f))
+        }
     }
     // 볼
     drawOval(Color(0x66FF6F8A), Offset(25f, 47f), Size(11f, 7f))

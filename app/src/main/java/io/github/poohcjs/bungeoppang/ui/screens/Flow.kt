@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -86,6 +87,7 @@ import io.github.poohcjs.bungeoppang.ui.art.drawFish
 import io.github.poohcjs.bungeoppang.ui.iconBack
 import io.github.poohcjs.bungeoppang.ui.drawCoinIcon
 import io.github.poohcjs.bungeoppang.ui.games.drawCheck
+import io.github.poohcjs.bungeoppang.ui.games.drawClue
 import io.github.poohcjs.bungeoppang.ui.Jua
 import io.github.poohcjs.bungeoppang.ui.jua
 import io.github.poohcjs.bungeoppang.ui.say
@@ -100,7 +102,7 @@ fun SkillIcon(s: Skill, modifier: Modifier) {
         Skill.ORDER -> AnimalArt(Animal.CAT, modifier, Mood.HAPPY)
         Skill.CHANGE -> MoneyArt(500, modifier)
         Skill.PACK -> BreadArt(modifier, 1f, Filling.CUSTARD)
-        Skill.PRICE -> PriceTagArt(modifier)
+        Skill.FORECAST -> Canvas(modifier) { drawClue(io.github.poohcjs.bungeoppang.game.Clue.MILD) }
     }
 }
 
@@ -175,11 +177,17 @@ fun MenuScreen(onBack: () -> Unit, onPick: (Skill) -> Unit) {
     }
 }
 
+/** 단계: "5단계" + 12칸 막대 */
 @Composable
 fun LevelDots(level: Int, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("${level}단계 ", style = jua(16.sp, color.let { C.run { it.darker(0.8f) } }))
-        repeat(MAX_LEVEL) { i -> Box(Modifier.padding(1.5.dp).size(9.dp).clip(CircleShape).background(if (i < level) color else Color(0x22000000))) }
+        Row(Modifier.width(96.dp).height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color(0x1A000000))) {
+            repeat(MAX_LEVEL) { i ->
+                Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 0.6.dp).background(if (i < level) color else Color.Transparent))
+            }
+        }
+        Text(" /$MAX_LEVEL", style = jua(12.sp, C.InkSoft))
     }
 }
 
@@ -272,7 +280,7 @@ fun ResultScreen(r: Route.Result, onNext: () -> Unit, onStop: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Text(head, style = jua(38.sp, c.let { C.run { it.darker(0.85f) } }))
             Spacer(Modifier.height(10.dp))
-            Mascot(Modifier.size(150.dp, 112.dp), if (o.stars >= 2) Face.CHEER else Face.HAPPY, store.equipped(io.github.poohcjs.bungeoppang.game.Slot.HAT))
+            Mascot(Modifier.size(124.dp, 136.dp), if (o.stars >= 2) Face.CHEER else Face.HAPPY, store.equipped(io.github.poohcjs.bungeoppang.game.Slot.HAT))
             Spacer(Modifier.height(10.dp))
             Panel(Modifier.fillMaxWidth()) {
                 Text(o.note, style = jua(22.sp), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -414,7 +422,7 @@ fun BreakOverlay(onDone: () -> Unit) {
     }
     Box(Modifier.fillMaxSize().background(Color(0xB3000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
         Panel(Modifier.padding(24.dp).fillMaxWidth()) {
-            Mascot(Modifier.size(140.dp, 105.dp).align(Alignment.CenterHorizontally), Face.SLEEPY)
+            Mascot(Modifier.size(112.dp, 124.dp).align(Alignment.CenterHorizontally), Face.SLEEPY)
             Text("잠깐 쉬어 가요!", style = jua(32.sp), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
             Spacer(Modifier.height(10.dp))
             listOf("먼 곳을 바라봐요", "어깨를 쭉 펴요", "숨을 크게 쉬어요").forEachIndexed { i, s ->

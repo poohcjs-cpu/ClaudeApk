@@ -11,6 +11,9 @@ private fun starsFor(errors: Int, hintUsed: Boolean): Int = when {
     else -> 1
 }
 
+/** 단계 표에서 고르기 (1단계부터, 넘치면 마지막) */
+private fun <T> List<T>.at(level: Int): T = this[(level - 1).coerceIn(0, lastIndex)]
+
 // ═══ 1. 비밀 레시피: 재료와 양 기억하기 (작업 기억) ═══════════════════════
 data class RecipeTask(
     val items: List<Pair<Ingredient, Int>>,
@@ -25,16 +28,15 @@ data class RecipeCheck(val rows: List<Triple<Ingredient, Int, Int>>, val errors:
 }
 
 object Recipe {
+    /** (재료 수, 가장 많은 양, 섞이는 다른 재료 수, 보여 주는 시간) — 1단계는 처음 그대로, 조금씩 어려워진다 */
+    private val table = listOf(
+        Spec(2, 2, 0, null), Spec(2, 3, 0, null), Spec(2, 3, 1, null), Spec(3, 3, 1, null),
+        Spec(3, 4, 1, null), Spec(3, 4, 2, null), Spec(4, 4, 2, null), Spec(4, 5, 2, 15),
+        Spec(4, 5, 3, 12), Spec(5, 5, 3, 12), Spec(5, 6, 3, 10), Spec(6, 6, 4, 10),
+    )
+
     fun make(level: Int, rnd: Random): RecipeTask {
-        // (재료 수, 가장 많은 양, 섞이는 다른 재료 수, 보여 주는 시간)
-        val (n, maxAmt, distract, secs) = when (level) {
-            1 -> Spec(2, 2, 0, null)
-            2 -> Spec(2, 3, 1, null)
-            3 -> Spec(3, 3, 1, null)
-            4 -> Spec(3, 4, 2, null)
-            5 -> Spec(4, 4, 2, null)
-            else -> Spec(5, 4, 3, 12)
-        }
+        val (n, maxAmt, distract, secs) = table.at(level)
         // 밀가루는 반죽의 기본이라 늘 들어간다
         val others = Ingredient.entries.filter { it != Ingredient.FLOUR }.shuffled(rnd)
         val chosen = listOf(Ingredient.FLOUR) + others.take(n - 1)
@@ -61,6 +63,7 @@ object Recipe {
         "재료 그림을 머릿속에 사진처럼 찍어 봐요. 찰칵!",
         "노래처럼 리듬을 붙여 외워 봐요.",
         "두 개씩 묶어서 기억해 봐요.",
+        "많은 것부터 외워 봐요. 가장 많은 건 뭐였죠?",
     )
 }
 
@@ -68,20 +71,22 @@ private data class Spec(val a: Int, val b: Int, val c: Int, val d: Int?)
 
 // ═══ 2. 붕어빵 굽기: 순서 기억 + 알맞은 때 기다리기 (순서·계획·참기) ═════════════
 enum class Tool(val label: String) {
-    BRUSH("기름솔"), PITCHER("반죽 주전자"), SCOOP("속 숟가락"), FLIP("뒤집기"), TONGS("집게"),
+    BRUSH("기름솔"), PITCHER("반죽 주전자"), SCOOP("속 숟가락"), LID("틀 뚜껑"), FLIP("뒤집기"), TONGS("집게"), BAG("종이봉투"),
     SALT("소금통"), SUGAR("설탕통"), WATER("물컵"), OTHER_SCOOP("다른 속"),
 }
 
 enum class Step(val tool: Tool) {
-    OIL(Tool.BRUSH), BATTER(Tool.PITCHER), FILL(Tool.SCOOP), COVER(Tool.PITCHER), FLIP(Tool.FLIP), TAKE(Tool.TONGS);
+    OIL(Tool.BRUSH), BATTER(Tool.PITCHER), FILL(Tool.SCOOP), COVER(Tool.PITCHER), CLOSE(Tool.LID), FLIP(Tool.FLIP), TAKE(Tool.TONGS), BAG(Tool.BAG);
 
     fun label(f: Filling) = when (this) {
         OIL -> "틀에 기름 바르기"
         BATTER -> "반죽 붓기"
         FILL -> "${f.label} 넣기"
         COVER -> "반죽으로 덮기"
+        CLOSE -> "틀 닫기"
         FLIP -> "뒤집기"
         TAKE -> "꺼내기"
+        BAG -> "봉투에 담기"
     }
 }
 
@@ -101,8 +106,8 @@ data class BakeTask(
     /** 순서 카드를 보여 주는 시간(초). null이면 '다 외웠어요'를 누를 때까지 */
     val showSeconds: Int?,
 ) {
-    /** 이 단계 뒤부터 굽기 시작 (속을 넣거나 덮은 뒤) */
-    val cookStartsAfter: Step get() = if (Step.COVER in steps) Step.COVER else Step.FILL
+    /** 이 단계 뒤부터 굽기 시작 (속을 넣거나, 덮거나, 틀을 닫은 뒤) */
+    val cookStartsAfter: Step get() = listOf(Step.CLOSE, Step.COVER, Step.FILL).first { it in steps }
 
     fun judge(d: Float): Doneness = when {
         d < window.start -> Doneness.UNDER
@@ -112,24 +117,37 @@ data class BakeTask(
 }
 
 object Bake {
+    private val S4 = listOf(Step.BATTER, Step.FILL, Step.FLIP, Step.TAKE)
+    private val S5 = listOf(Step.OIL, Step.BATTER, Step.FILL, Step.FLIP, Step.TAKE)
+    private val S6 = listOf(Step.OIL, Step.BATTER, Step.FILL, Step.COVER, Step.FLIP, Step.TAKE)
+    private val S7 = listOf(Step.OIL, Step.BATTER, Step.FILL, Step.COVER, Step.CLOSE, Step.FLIP, Step.TAKE)
+    private val S8 = S7 + Step.BAG
+
+    private data class B(val steps: List<Step>, val extra: List<Tool>, val speed: Float, val lo: Float, val hi: Float, val show: Int?)
+
+    private val table = listOf(
+        B(S4, emptyList(), 0.20f, 0.72f, 1.32f, null),
+        B(S5, emptyList(), 0.20f, 0.72f, 1.32f, null),
+        B(S5, listOf(Tool.SALT), 0.21f, 0.74f, 1.30f, null),
+        B(S6, listOf(Tool.SALT), 0.22f, 0.74f, 1.30f, null),
+        B(S6, listOf(Tool.SALT, Tool.OTHER_SCOOP), 0.24f, 0.77f, 1.27f, null),
+        B(S6, listOf(Tool.SALT, Tool.OTHER_SCOOP), 0.26f, 0.79f, 1.25f, null),
+        B(S7, listOf(Tool.SALT, Tool.SUGAR, Tool.OTHER_SCOOP), 0.27f, 0.80f, 1.24f, null),
+        B(S7, listOf(Tool.SALT, Tool.SUGAR, Tool.OTHER_SCOOP), 0.29f, 0.82f, 1.22f, 12),
+        B(S8, listOf(Tool.SALT, Tool.SUGAR, Tool.OTHER_SCOOP), 0.30f, 0.83f, 1.21f, 12),
+        B(S8, listOf(Tool.SALT, Tool.SUGAR, Tool.WATER, Tool.OTHER_SCOOP), 0.32f, 0.85f, 1.19f, 10),
+        B(S8, listOf(Tool.SALT, Tool.SUGAR, Tool.WATER, Tool.OTHER_SCOOP), 0.34f, 0.86f, 1.17f, 9),
+        B(S8, listOf(Tool.SALT, Tool.SUGAR, Tool.WATER, Tool.OTHER_SCOOP), 0.37f, 0.88f, 1.15f, 8),
+    )
+
     fun make(level: Int, rnd: Random, fillings: List<Filling>, slow: Boolean = false): BakeTask {
-        val steps = when (level) {
-            1 -> listOf(Step.BATTER, Step.FILL, Step.FLIP, Step.TAKE)
-            2 -> listOf(Step.OIL, Step.BATTER, Step.FILL, Step.FLIP, Step.TAKE)
-            else -> listOf(Step.OIL, Step.BATTER, Step.FILL, Step.COVER, Step.FLIP, Step.TAKE)
-        }
+        val b = table.at(level)
         val filling = fillings.random(rnd)
-        val decoy = if (level >= 4) fillings.filter { it != filling }.randomOrNull(rnd) else null
-        val extra = when (level) {
-            1, 2 -> emptyList()
-            3 -> listOf(Tool.SALT)
-            4 -> listOf(Tool.SALT, Tool.OTHER_SCOOP)
-            else -> listOf(Tool.SALT, Tool.SUGAR, Tool.OTHER_SCOOP)
-        }.filter { it != Tool.OTHER_SCOOP || decoy != null }
-        val tools = (steps.map { it.tool }.distinct() + extra).shuffled(rnd)
-        val speed = when (level) { 1, 2 -> 0.2f; 3 -> 0.23f; 4 -> 0.26f; 5 -> 0.3f; else -> 0.34f } * (if (slow) 0.75f else 1f)
-        val window = when (level) { 1, 2 -> 0.72f..1.32f; 3 -> 0.76f..1.28f; 4 -> 0.8f..1.25f; else -> 0.84f..1.2f }
-        return BakeTask(steps, tools, filling, decoy, speed, window, if (level >= 6) 8 else null)
+        val decoy = if (Tool.OTHER_SCOOP in b.extra) fillings.filter { it != filling }.randomOrNull(rnd) else null
+        val extra = b.extra.filter { it != Tool.OTHER_SCOOP || decoy != null }
+        val tools = (b.steps.map { it.tool }.distinct() + extra).shuffled(rnd)
+        val speed = b.speed * (if (slow) 0.75f else 1f)
+        return BakeTask(b.steps, tools, filling, decoy, speed, b.lo..b.hi, b.show?.let { if (slow) it + 6 else it })
     }
 
     fun stars(orderErrors: Int, good: Int): Int {
@@ -168,24 +186,25 @@ data class OrderTask(
 }
 
 object Order {
-    private val chats = listOf("오늘 정말 춥네요!", "냄새가 정말 좋아요!", "학교 끝나고 왔어요.", "눈이 펑펑 와요!", "친구랑 나눠 먹을 거예요.")
+    private val chats = listOf("오늘 정말 춥네요!", "냄새가 정말 좋아요!", "학교 끝나고 왔어요.", "눈이 펑펑 와요!", "친구랑 나눠 먹을 거예요.", "어제도 왔었어요!")
 
-    fun make(level: Int, rnd: Random, fillings: List<Filling>, slow: Boolean = false): OrderTask {
-        val (kinds, maxN, hide) = when (level) {
-            1 -> Triple(1, 2, null)
-            2 -> Triple(1, 3, 5)
-            3 -> Triple(2, 2, 6)
-            4 -> Triple(2, 3, 6)
-            5 -> Triple(3, 2, 7)
-            else -> Triple(3, 3, 7)
-        }
-        val chosen = fillings.shuffled(rnd).take(kinds.coerceAtMost(fillings.size))
-        val items = chosen.map { it to 1 + rnd.nextInt(maxN) }
-        // 1단계는 주문한 맛만, 2단계부터는 다른 맛 하나가 섞인다
-        val tray = (chosen + fillings.filter { it !in chosen }.shuffled(rnd).take(if (level >= 2) 1 else 0)).sortedBy { it.ordinal }
+    /** (맛 종류, 한 맛의 가장 많은 수, 말풍선 사라지는 초, 쟁반에 섞이는 다른 맛, 딴소리) */
+    private data class O(val kinds: Int, val maxN: Int, val hide: Int?, val decoys: Int, val chat: Boolean)
+
+    private val table = listOf(
+        O(1, 2, null, 0, false), O(1, 2, 6, 1, false), O(1, 3, 5, 1, false), O(2, 2, 6, 1, false),
+        O(2, 3, 6, 1, false), O(2, 3, 5, 2, false), O(3, 2, 7, 1, false), O(3, 3, 7, 1, true),
+        O(3, 3, 6, 2, true), O(3, 4, 6, 2, true), O(4, 3, 7, 1, true), O(4, 4, 6, 2, true),
+    )
+
+    fun make(level: Int, rnd: Random, fillings: List<Filling>, slow: Boolean = false, exclude: Animal? = null): OrderTask {
+        val o = table.at(level)
+        val chosen = fillings.shuffled(rnd).take(o.kinds.coerceAtMost(fillings.size))
+        val items = chosen.map { it to 1 + rnd.nextInt(o.maxN) }
+        val tray = (chosen + fillings.filter { it !in chosen }.shuffled(rnd).take(o.decoys)).sortedBy { it.ordinal }
         return OrderTask(
-            Animal.entries.random(rnd), items, hide?.let { if (slow) it + 3 else it }, tray,
-            if (level >= 6) chats.random(rnd) else null,
+            Animal.entries.filter { it != exclude }.random(rnd), items, o.hide?.let { if (slow) it + 3 else it }, tray,
+            if (o.chat) chats.random(rnd) else null,
         )
     }
 
@@ -198,12 +217,16 @@ object Order {
 }
 
 // ═══ 4. 거스름돈: 값 셈하기 + 거스름돈 (수·돈 개념) ══════════════════════
+/** 산 것 한 줄: 맛 · 1개 값 · 개수 */
+data class ChangeLine(val filling: Filling, val unit: Int, val qty: Int) {
+    val sum get() = unit * qty
+}
+
 data class ChangeTask(
-    val unit: Int,
-    val qty: Int,
+    val lines: List<ChangeLine>,
     /** 손님이 낸 돈 (지폐·동전) */
     val paid: List<Int>,
-    /** 내줄 수 있는 동전 */
+    /** 내줄 수 있는 돈 */
     val coins: List<Int>,
     /** 먼저 '모두 얼마?'를 묻는다 (두 걸음으로 나눠 풀기) */
     val askTotal: Boolean,
@@ -212,31 +235,41 @@ data class ChangeTask(
     /** 셈 힌트를 처음부터 펼쳐 둔다 */
     val hintOpen: Boolean,
 ) {
-    val total get() = unit * qty
+    val total get() = lines.sumOf { it.sum }
     val paidSum get() = paid.sum()
     val change get() = paidSum - total
+    val qty get() = lines.sumOf { it.qty }
 }
 
 object Change {
-    val BILLS = listOf(10000, 5000, 1000)
+    private data class C(val units: List<Int>, val qty: IntRange, val lines: Int, val coins: List<Int>, val combo: Boolean, val ask: Boolean, val running: Boolean, val hint: Boolean)
 
-    fun make(level: Int, rnd: Random): ChangeTask {
-        fun pick(vararg v: Int) = v[rnd.nextInt(v.size)]
-        val (unit, qty) = when (level) {
-            1 -> 500 to 1
-            2 -> pick(300, 600, 700, 800) to 1
-            3 -> pick(300, 500) to 2 + rnd.nextInt(2)
-            4 -> pick(300, 400, 500, 600) to 2 + rnd.nextInt(3)
-            5 -> pick(350, 450, 550) to 1 + rnd.nextInt(3)
-            else -> pick(250, 350, 450, 650, 750) to 2 + rnd.nextInt(3)
-        }
-        val total = unit * qty
-        val paid = if (level >= 6) comboOver(total, rnd) else paidFor(total)
+    private val table = listOf(
+        C(listOf(500), 1..1, 1, listOf(500, 100), false, false, true, true),
+        C(listOf(300, 600, 700, 800), 1..1, 1, listOf(500, 100), false, false, true, true),
+        C(listOf(300, 500), 2..2, 1, listOf(500, 100), false, true, true, true),
+        C(listOf(300, 500), 2..3, 1, listOf(500, 100), false, true, true, true),
+        C(listOf(300, 400, 500, 600), 2..3, 1, listOf(500, 100), false, true, true, false),
+        C(listOf(300, 400, 500, 600), 2..4, 1, listOf(500, 100), false, true, true, false),
+        C(listOf(350, 450, 550), 1..2, 1, listOf(500, 100, 50), false, true, false, false),
+        C(listOf(350, 450, 550), 2..3, 1, listOf(500, 100, 50), false, true, false, false),
+        C(listOf(250, 350, 450, 650, 750), 2..3, 1, listOf(500, 100, 50, 10), true, true, false, false),
+        C(listOf(300, 400, 500, 600), 1..2, 2, listOf(500, 100), false, true, true, false),
+        C(listOf(350, 450, 550, 650), 1..3, 2, listOf(500, 100, 50), true, true, false, false),
+        C(listOf(250, 350, 450, 650, 750, 850), 2..3, 2, listOf(500, 100, 50, 10), true, true, false, false),
+    )
+
+    fun make(level: Int, rnd: Random, fillings: List<Filling> = Filling.entries.take(4)): ChangeTask {
+        val c = table.at(level)
+        val fs = fillings.shuffled(rnd).take(c.lines)
+        val units = c.units.shuffled(rnd)
+        val lines = fs.mapIndexed { i, f -> ChangeLine(f, units[i % units.size], c.qty.first + rnd.nextInt(c.qty.last - c.qty.first + 1)) }
+        val total = lines.sumOf { it.sum }
+        val paid = if (c.combo) comboOver(total, rnd) else paidFor(total)
         val change = paid.sum() - total
-        val coins = when (level) { 1, 2, 3, 4 -> listOf(500, 100); 5 -> listOf(500, 100, 50); else -> listOf(500, 100, 50, 10) }
         // 거스름돈이 천 원을 넘으면 천 원짜리도 내줄 수 있게
-        val money = (if (change >= 1000) listOf(1000) else emptyList()) + coins
-        return ChangeTask(unit, qty, paid, money, askTotal = level >= 3, showRunning = level <= 4, hintOpen = level <= 3)
+        val money = (if (change >= 1000) listOf(1000) else emptyList()) + c.coins
+        return ChangeTask(lines, paid, money, askTotal = c.ask, showRunning = c.running, hintOpen = c.hint)
     }
 
     /** 값보다 많이 내기: 천 원 한 장 → 두 장 → 오천 원 → 만 원 */
@@ -260,7 +293,9 @@ object Change {
 
     /** '모두 얼마?' 보기 셋 (헷갈리기 쉬운 답 섞기) */
     fun totalChoices(t: ChangeTask, rnd: Random): List<Int> {
-        val wrong = listOf(t.unit * (t.qty + 1), t.unit * (t.qty - 1), t.unit + t.qty * 100, t.total + 100, t.total - 100)
+        val u = t.lines.first().unit
+        val wrong = (listOf(t.total + u, t.total - u, t.total + 100, t.total - 100, t.total + 500) +
+            (if (t.lines.size > 1) t.lines.map { t.total - it.sum } else emptyList()))
             .filter { it > 0 && it != t.total }.distinct().shuffled(rnd).take(2)
         return (wrong + t.total).shuffled(rnd)
     }
@@ -273,80 +308,176 @@ object Change {
     }
 }
 
-// ═══ 5. 가격 정하기: 해 보고 살펴보고 생각하기 (탐색·예측·되돌아보기) ═══════════
-enum class Weather(val label: String, val delta: Int, val count: Int, val note: String) {
-    COLD("추운 날", 200, 12, "추운 날엔 붕어빵이 더 먹고 싶어져요"),
-    MILD("포근한 날", -100, 8, "포근한 날엔 손님이 조금 적어요"),
+// ═══ 5. 손님 예측: 단서와 경험으로 예상하기 (추론·예측·되돌아보기) ═════════════
+/** 단서 묶음 */
+enum class ClueGroup(val label: String) { WEATHER("날씨"), DAY("요일"), EVENT("행사"), SALE("할인"), SEASON("계절") }
+
+/** 단서 하나와 손님 수에 주는 영향 (아이에게는 숨기고, 일지를 보고 알아내게 한다) */
+enum class Clue(val group: ClueGroup, val label: String, val effect: Int, val why: String) {
+    COLD(ClueGroup.WEATHER, "추운 날", 4, "추운 날엔 따뜻한 붕어빵이 더 먹고 싶어요"),
+    MILD(ClueGroup.WEATHER, "포근한 날", 0, "포근한 날은 보통이에요"),
+    RAIN(ClueGroup.WEATHER, "비 오는 날", -3, "비가 오면 밖에 나오는 사람이 적어요"),
+    SNOW(ClueGroup.WEATHER, "눈 오는 날", 2, "눈 오는 날엔 붕어빵 생각이 나요"),
+    WEEKDAY(ClueGroup.DAY, "평일", 0, "평일은 보통이에요"),
+    WEEKEND(ClueGroup.DAY, "주말", 3, "주말엔 나들이 나온 사람이 많아요"),
+    NO_EVENT(ClueGroup.EVENT, "행사 없음", 0, "특별한 일이 없는 날이에요"),
+    FESTIVAL(ClueGroup.EVENT, "학교 축제", 5, "축제 날엔 사람이 아주 많아요"),
+    VACATION(ClueGroup.EVENT, "방학", -2, "방학엔 학교 앞에 학생이 적어요"),
+    REGULAR(ClueGroup.SALE, "보통 값", 0, "평소 값이에요"),
+    ONE_PLUS(ClueGroup.SALE, "1+1 행사", 4, "하나 사면 하나 더! 손님이 늘어요"),
+    WINTER(ClueGroup.SEASON, "겨울", 3, "붕어빵은 겨울 간식이에요"),
+    SPRING(ClueGroup.SEASON, "봄·가을", 0, "봄·가을은 보통이에요"),
+    SUMMER(ClueGroup.SEASON, "여름", -4, "더운 여름엔 붕어빵을 덜 찾아요"),
+    ;
+
+    companion object {
+        fun of(g: ClueGroup) = entries.filter { it.group == g }
+    }
 }
 
-data class Shopper(val animal: Animal, val maxPay: Int)
+/** 하루: 단서들 + 온 손님 수. mine = 내가 직접 장사한 날 (경험) */
+data class DayRecord(val clues: List<Clue>, val customers: Int, val mine: Boolean = false) {
+    fun get(g: ClueGroup) = clues.firstOrNull { it.group == g }
+}
 
-data class PriceDay(
-    val shoppers: List<Shopper>,
-    /** 붕어빵 하나 만드는 데 드는 돈 (0이면 생각하지 않음) */
-    val unitCost: Int,
-    /** 고를 수 있는 값 (null이면 + − 로 자유롭게) */
+data class ForecastTask(
+    val groups: List<ClueGroup>,
+    val base: Int,
+    /** 지난 장사 일지 */
+    val log: List<DayRecord>,
+    /** 오늘·내일 (두 날을 차례로 예상한다) */
+    val days: List<List<Clue>>,
+    /** 실제 손님 수 (흔들림 포함) */
+    val actual: List<Int>,
+    /** 이만큼 차이 나면 '잘 맞혔어요' */
+    val tolerance: Int,
+    /** 1단계: 보기 셋 중 고르기 */
     val choices: List<Int>?,
-    val weather: Weather?,
-    /** 옆 가게 값 */
-    val rival: Int?,
-    val rounds: Int,
+    /** 되돌아보기: 손님을 늘리는 단서 고르기 (보기, 정답) */
+    val reflect: Pair<List<Clue>, Clue>,
 )
 
-data class RoundResult(val price: Int, val buys: List<Boolean>, val predicted: Int) {
-    val sold get() = buys.count { it }
-}
+object Forecast {
+    const val MAX_CUSTOMERS = 20
 
-object Pricing {
-    const val MIN = 200
-    const val MAX = 2000
-    const val STEP = 100
+    /** (단서 묶음, 일지 날 수, 흔들림, 허용 오차, 오늘이 일지와 같은 날인지) */
+    private data class F(val groups: List<ClueGroup>, val logDays: Int, val noise: Boolean, val tol: Int, val sameAsLog: Boolean)
 
-    fun make(level: Int, rnd: Random): PriceDay {
-        val weather = if (level >= 4) Weather.entries.random(rnd) else null
-        val n = weather?.count ?: 10
-        val shoppers = List(n) {
-            val base = (900 + rnd.nextGaussian() * 320 + (weather?.delta ?: 0)).roundToInt()
-            Shopper(Animal.entries.random(rnd), (base / 100 * 100).coerceIn(300, 1900))
-        }
-        return PriceDay(
-            shoppers = shoppers,
-            unitCost = if (level >= 3) 300 else 0,
-            choices = when (level) { 1 -> listOf(300, 800, 1500); 2 -> listOf(300, 600, 900, 1400); else -> null },
-            weather = weather,
-            rival = if (level >= 5) listOf(700, 800, 900).random(rnd) else null,
-            rounds = if (level >= 6) 4 else 3,
-        )
+    private val W = ClueGroup.WEATHER; private val D = ClueGroup.DAY; private val E = ClueGroup.EVENT; private val S = ClueGroup.SALE; private val SE = ClueGroup.SEASON
+
+    private val table = listOf(
+        F(listOf(W), 2, false, 0, true),
+        F(listOf(W), 3, false, 1, true),
+        F(listOf(W, D), 3, false, 1, true),
+        F(listOf(W, D), 4, false, 1, false),
+        F(listOf(W, D), 5, false, 1, false),
+        F(listOf(W, D, E), 5, false, 1, false),
+        F(listOf(SE, W, D), 5, false, 1, false),
+        F(listOf(W, D, E), 5, true, 2, false),
+        F(listOf(W, D, E, S), 6, true, 2, false),
+        F(listOf(SE, W, D, E), 6, true, 2, false),
+        F(listOf(SE, W, D, E, S), 7, true, 2, false),
+        F(listOf(SE, W, D, E, S), 6, true, 2, false),
+    )
+
+    /** 1단계 날씨: 추운 날 / 포근한 날 */
+    private fun values(g: ClueGroup, level: Int): List<Clue> = when {
+        g == ClueGroup.WEATHER && level <= 1 -> listOf(Clue.COLD, Clue.MILD)
+        g == ClueGroup.WEATHER && level <= 3 -> listOf(Clue.COLD, Clue.MILD, Clue.RAIN)
+        else -> Clue.of(g)
     }
 
-    /** 이 값이면 누가 살까: 낼 수 있는 돈 이하이고, 옆 가게보다 비싸면 단골(여유 있는 손님)만 산다 */
-    fun buys(day: PriceDay, price: Int): List<Boolean> = day.shoppers.map { s ->
-        price <= s.maxPay && (day.rival == null || price <= day.rival || s.maxPay >= price + 400)
-    }
-
-    fun profit(day: PriceDay, price: Int): Int = buys(day, price).count { it } * (price - day.unitCost)
-
-    fun candidates(day: PriceDay): List<Int> = day.choices ?: (MIN..MAX step STEP).toList()
-
-    /** 가장 많이 버는 값 (같으면 더 싼 값) */
-    fun best(day: PriceDay): Int = candidates(day).sorted().maxBy { profit(day, it) }
-
-    /**
-     * 별: 해 본 값 중 가장 많이 번 이익이 가장 좋은 값의 이익에 얼마나 가까운지 + 되돌아보기 답이 맞았는지.
-     * 예측이 잘 맞으면(±1명) 따로 칭찬한다.
-     */
-    fun stars(day: PriceDay, rounds: List<RoundResult>, reflectionRight: Boolean): Int {
-        val bestProfit = profit(day, best(day)).coerceAtLeast(1)
-        val got = rounds.maxOfOrNull { profit(day, it.price) } ?: 0
-        val ratio = got.toFloat() / bestProfit
-        return when {
-            ratio >= 0.85f && reflectionRight -> 3
-            ratio >= 0.6f || reflectionRight -> 2
-            else -> 1
+    /** 계절에 맞지 않는 날씨는 나오지 않게 (여름에 눈 같은) */
+    private fun fits(clues: List<Clue>): Boolean {
+        val season = clues.firstOrNull { it.group == ClueGroup.SEASON } ?: return true
+        val w = clues.firstOrNull { it.group == ClueGroup.WEATHER } ?: return true
+        return when (season) {
+            Clue.SUMMER -> w == Clue.MILD || w == Clue.RAIN
+            Clue.SPRING -> w != Clue.SNOW
+            else -> true
         }
     }
 
-    fun predictionHits(rounds: List<RoundResult>) = rounds.count { abs(it.predicted - it.sold) <= 1 }
+    fun expected(base: Int, clues: List<Clue>) = base + clues.sumOf { it.effect }
+
+    fun make(level: Int, rnd: Random): ForecastTask {
+        val f = table.at(level)
+        val base = 6
+        fun ok(c: List<Clue>) = fits(c) && expected(base, c) in 2..MAX_CUSTOMERS
+        fun randomDay(): List<Clue> {
+            repeat(200) {
+                val d = f.groups.map { values(it, level).random(rnd) }
+                if (ok(d)) return d
+            }
+            return f.groups.map { values(it, level).first() }
+        }
+        fun noisy(n: Int) = if (f.noise) (n + rnd.nextInt(-1, 2)).coerceIn(1, MAX_CUSTOMERS) else n
+
+        // 일지: 기준 날 하나 + 그 날에서 단서 하나씩만 바꾼 날들 (무엇이 손님을 바꾸는지 견줄 수 있게).
+        // 단서 묶음마다 '하나만 바꾼 날'이 적어도 하나씩 꼭 들어간다.
+        // 기준 날은 '보통 날' (포근한 평일, 행사 없음, 보통 값, 봄·가을): 여기서 하나씩 바꾸면 무엇이 손님을 바꾸는지 보인다
+        val ref = f.groups.map { g -> values(g, level).minBy { abs(it.effect) } }
+        val log = ArrayList<List<Clue>>()
+        log += ref
+        val singles = HashMap<ClueGroup, MutableList<Clue>>()
+        fun addSingle(g: ClueGroup, v: Clue): Boolean {
+            val d = ref.map { if (it.group == g) v else it }
+            if (!ok(d) || d in log) return false
+            log += d; singles.getOrPut(g) { mutableListOf() } += v
+            return true
+        }
+        for (g in f.groups.shuffled(rnd)) {
+            values(g, level).filter { it != ref.first { c -> c.group == g } }.shuffled(rnd).firstOrNull { addSingle(g, it) }
+        }
+        // 남은 자리: 다른 '하나만 바꾼 날' → 그래도 남으면 아무 날
+        val more = f.groups.flatMap { g -> values(g, level).filter { it != ref.first { c -> c.group == g } && it !in (singles[g] ?: emptyList<Clue>()) }.map { g to it } }.shuffled(rnd)
+        for ((g, v) in more) { if (log.size >= f.logDays) break; addSingle(g, v) }
+        var guard = 0
+        while (log.size < f.logDays && guard++ < 100) { val d = randomDay(); if (d !in log) log += d }
+
+        // 오늘·내일: 낮은 단계는 일지에 있던 날, 높은 단계는 '하나만 바꾼 날' 두세 개를 합친 날 (차이를 더해서 맞힐 수 있게)
+        fun pickDay(avoid: List<Clue>?): List<Clue> {
+            if (f.sameAsLog) return log.filter { it != avoid }.random(rnd)
+            val groups = singles.keys.toList()
+            repeat(300) {
+                val k = when { groups.size < 2 -> 1; level >= 10 && groups.size >= 3 && rnd.nextBoolean() -> 3; else -> 2 }
+                var d = ref
+                groups.shuffled(rnd).take(k).forEach { g -> val v = singles[g]!!.random(rnd); d = d.map { c -> if (c.group == g) v else c } }
+                if (ok(d) && d !in log && d != avoid) return d
+            }
+            // 새로운 날을 만들 수 없으면 일지에 있던 날 (그래도 일지를 보면 맞힐 수 있다)
+            return log.filter { it != avoid }.random(rnd)
+        }
+        val today = pickDay(null)
+        val tomorrow = pickDay(today)
+        val days = listOf(today, tomorrow)
+        val actual = days.map { noisy(expected(base, it)) }
+
+        val records = log.map { DayRecord(it, noisy(expected(base, it))) }.shuffled(rnd)
+        val choices = if (level <= 1) {
+            val a = actual[0]
+            (listOf(a) + records.map { it.customers }.filter { it != a } + listOf(a + 4, a - 3).filter { it > 0 }).distinct().take(3).sorted()
+        } else null
+
+        // 되돌아보기: 이 놀이에 나온 단서 중 손님을 늘리는 것 하나 + 늘리지 않는 것들
+        val inPlay = (log.flatten() + days.flatten()).distinct()
+        val up = inPlay.filter { it.effect >= 2 }.randomOrNull(rnd) ?: Clue.COLD
+        val notUp = inPlay.filter { it.effect <= 0 }.shuffled(rnd).take(2)
+        val reflect = (notUp + up).shuffled(rnd) to up
+
+        return ForecastTask(f.groups, base, records, days, actual, f.tol, choices, reflect)
+    }
+
+    /** 하루 별: 허용 오차 안이면 3, 두 배 안이면 2 */
+    fun dayStars(task: ForecastTask, predicted: Int, actual: Int): Int {
+        val e = abs(predicted - actual)
+        return when { e <= task.tolerance -> 3; e <= task.tolerance * 2 + 1 -> 2; else -> 1 }
+    }
+
+    fun stars(task: ForecastTask, predictions: List<Int>, reflectionRight: Boolean): Int {
+        val s = predictions.indices.map { dayStars(task, predictions[it], task.actual[it]) }.average().roundToInt()
+        return if (reflectionRight) s else minOf(s, 2)
+    }
 }
 
 // ═══ 6. 포장하기: 알맞은 것만 재빨리 (선택적 주의·참기·규칙 바꾸기) ═══════════
@@ -378,33 +509,45 @@ object Pack {
     fun golden() = PackRule("노릇노릇 잘 익은 것만!", "노릇노릇 잘 익은 붕어빵만 담아요", { b, _ -> b == Bakedness.GOLDEN })
     fun only(f: Filling) = PackRule("${f.label}만!", "${f.label} 붕어빵만 담아요", { _, x -> x == f })
     fun goldenAnd(f: Filling) = PackRule("잘 익은 ${f.label}만!", "잘 익은 ${f.label} 붕어빵만 담아요", { b, x -> b == Bakedness.GOLDEN && x == f })
+    /** 거꾸로 규칙: 이것만 빼고 모두 담기 */
+    fun allBut(b: Bakedness) = PackRule("${b.label} 것만 빼고 모두!", "${b.label} 붕어빵만 빼고 모두 담아요", { x, _ -> x != b })
+    fun allButFilling(f: Filling) = PackRule("${f.label}만 빼고 모두!", "${f.label} 붕어빵만 빼고 모두 담아요", { _, x -> x != f })
+
+    /** (시간, 나오는 간격, 머무는 시간, 담을 것 비율) */
+    private data class P(val dur: Long, val spawn: Long, val life: Long, val ratio: Float)
+
+    private val table = listOf(
+        P(30_000, 1600, 2800, 0.7f), P(30_000, 1500, 2600, 0.65f), P(30_000, 1400, 2400, 0.6f), P(30_000, 1350, 2300, 0.55f),
+        P(32_000, 1300, 2200, 0.55f), P(35_000, 1250, 2100, 0.5f), P(35_000, 1200, 2000, 0.5f), P(38_000, 1150, 1950, 0.5f),
+        P(40_000, 1100, 1850, 0.45f), P(40_000, 1050, 1750, 0.45f), P(45_000, 1000, 1650, 0.45f), P(45_000, 950, 1550, 0.4f),
+    )
 
     fun make(level: Int, rnd: Random, owned: List<Filling>, slow: Boolean = false): PackTask {
         val two = owned.take(2).ifEmpty { listOf(Filling.RED_BEAN, Filling.CUSTARD) }
-        val three = owned.take(3)
+        val three = owned.take(3).let { if (it.size < 3) two else it }
         val pick = two.random(rnd)
-        val (dur, spawn, life, ratio) = when (level) {
-            1 -> Quad(30_000L, 1600L, 2800L, 0.7f)
-            2 -> Quad(30_000L, 1400L, 2400L, 0.6f)
-            3 -> Quad(30_000L, 1300L, 2300L, 0.55f)
-            4 -> Quad(35_000L, 1200L, 2100L, 0.5f)
-            5 -> Quad(40_000L, 1150L, 2000L, 0.5f)
-            else -> Quad(40_000L, 1050L, 1850L, 0.45f)
-        }
+        val other = two.first { it != pick }
+        val (dur, spawn, life, ratio) = table.at(level)
         val k = if (slow) 1.3f else 1f
+        val total = (dur * k).toLong()
+        fun at(frac: Float) = (total * frac).toLong()
         val rules: List<Pair<Long, PackRule>> = when (level) {
-            1, 2 -> listOf(0L to golden())
-            3 -> listOf(0L to only(pick))
-            4 -> listOf(0L to only(three.random(rnd)))
-            5 -> listOf(0L to golden(), (dur * k / 2).toLong() to only(pick))
-            else -> listOf(0L to goldenAnd(pick), (dur * k / 2).toLong() to only(two.first { it != pick }))
+            1, 2, 3 -> listOf(0L to golden())
+            4 -> listOf(0L to only(pick))
+            5 -> listOf(0L to only(three.random(rnd)))
+            6 -> listOf(0L to goldenAnd(pick))
+            7 -> listOf(0L to golden(), at(0.5f) to only(pick))
+            8 -> listOf(0L to only(pick), at(0.5f) to only(other))
+            9 -> listOf(0L to goldenAnd(pick), at(0.5f) to only(other))
+            10 -> listOf(0L to golden(), at(0.34f) to only(pick), at(0.67f) to only(other))
+            11 -> listOf(0L to allBut(Bakedness.BURNT), at(0.34f) to only(pick), at(0.67f) to goldenAnd(other))
+            else -> listOf(0L to goldenAnd(pick), at(0.25f) to allButFilling(pick), at(0.5f) to allBut(Bakedness.RAW), at(0.75f) to only(other))
         }
-        val fillings = when (level) { 1, 2, 3 -> two; else -> three }
-        val bakes = when (level) { 1, 2 -> Bakedness.entries; 3, 4 -> listOf(Bakedness.GOLDEN); else -> Bakedness.entries }
+        val fillings = when (level) { 1, 2, 3, 4, 6 -> two; else -> three }
+        val bakes = when (level) { 4, 5 -> listOf(Bakedness.GOLDEN); else -> Bakedness.entries }
         val items = ArrayList<PackItem>()
         var t = 900L
         val busy = LongArray(SLOTS)
-        val total = (dur * k).toLong()
         val spawnK = (spawn * k).toLong()
         val lifeK = (life * k).toLong()
         // 끝나기 전에 사라질 수 있는 것만 낸다 (마지막에 나와서 누를 틈도 없이 끝나지 않게)
@@ -412,6 +555,9 @@ object Pack {
             val free = (0 until SLOTS).filter { busy[it] <= t }
             if (free.isNotEmpty()) {
                 val slot = free.random(rnd)
+                // 규칙이 바뀌는 때를 넘기면, 바뀐 뒤 규칙으로 판정한다 (누를 때의 규칙이 바뀌지 않게, 걸치는 것은 바뀐 뒤에 낸다)
+                val nextSwitch = rules.map { it.first }.firstOrNull { it > t && it < t + lifeK }
+                if (nextSwitch != null) { t = nextSwitch + 300; continue }
                 val rule = rules.last { it.first <= t }.second
                 val wantTarget = rnd.nextFloat() < ratio
                 // 규칙에 맞는(또는 안 맞는) 붕어빵이 나올 때까지 골라 본다
@@ -443,8 +589,6 @@ object Pack {
         return PackScore(h, m, f, r)
     }
 }
-
-private data class Quad<A, B, C, D>(val a: A, val b: B, val c: C, val d: D)
 
 /** 정규분포 (Kotlin Random에는 없음) */
 fun Random.nextGaussian(): Double {

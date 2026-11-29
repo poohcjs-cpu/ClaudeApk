@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import io.github.poohcjs.bungeoppang.game.Animal
 import io.github.poohcjs.bungeoppang.game.Filling
+import io.github.poohcjs.bungeoppang.game.Keeper
 import io.github.poohcjs.bungeoppang.game.LevelChange
 import io.github.poohcjs.bungeoppang.game.LevelState
 import io.github.poohcjs.bungeoppang.game.Outcome
@@ -44,6 +45,24 @@ data class Settings(
  */
 class GameStore(private val prefs: SharedPreferences) {
     constructor(c: Context) : this(c.getSharedPreferences("game", Context.MODE_PRIVATE))
+
+    init { migrate() }
+
+    /** 단계가 6개 → 12개로 세분화됨: 전에 오른 단계를 새 단계로 옮긴다 (1단계는 그대로) */
+    private fun migrate() {
+        if (prefs.getInt("lvv", 1) >= 2) return
+        val map = mapOf(1 to 1, 2 to 3, 3 to 4, 4 to 6, 5 to 7, 6 to 8)
+        val e = prefs.edit()
+        Skill.entries.forEach { s ->
+            if (prefs.contains("lv_${s.name}")) e.putInt("lv_${s.name}", map[prefs.getInt("lv_${s.name}", 1)] ?: 1).putInt("up_${s.name}", 0).putInt("dn_${s.name}", 0)
+        }
+        e.putInt("lvv", 2).apply()
+    }
+
+    /** 가게 주인 캐릭터 (처음에 고른다) */
+    var keeper: Keeper?
+        get() = prefs.getString("keeper", null)?.let { runCatching { Keeper.valueOf(it) }.getOrNull() }
+        set(v) = prefs.edit().putString("keeper", v?.name).apply()
 
     var coins: Int
         get() = prefs.getInt("coins", 0)
@@ -159,8 +178,10 @@ class GameStore(private val prefs: SharedPreferences) {
     /** 기록만 지우기 (설정은 그대로) */
     fun resetProgress() {
         val keep = settings
-        prefs.edit().clear().apply()
+        val k = keeper
+        prefs.edit().clear().putInt("lvv", 2).apply()
         settings = keep
+        keeper = k
     }
 
     companion object {

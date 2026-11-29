@@ -105,13 +105,15 @@ class ScreenshotTest {
 
     /** 가게를 조금 꾸민 상태 (돈·도장·꾸미기·손님) */
     private val decorated: GameStore.() -> Unit = {
+        keeper = io.github.poohcjs.bungeoppang.game.Keeper.RABBIT
         earn(5200)
         buy(Shop.byId("lights:warm")!!); buy(Shop.byId("friend:snowman")!!); buy(Shop.byId("hat:beanie")!!)
         stampToday()
         record(Skill.ORDER, Outcome(3, 1f, "", met = listOf(io.github.poohcjs.bungeoppang.game.Animal.CAT, io.github.poohcjs.bungeoppang.game.Animal.RABBIT, io.github.poohcjs.bungeoppang.game.Animal.PANDA)))
     }
 
-    @Test fun s01_home() = shot("01_home", "home")
+    @Test fun s00_pick() = shot("00_pick", "pick")
+    @Test fun s01_home() = shot("01_home", "home", { keeper = io.github.poohcjs.bungeoppang.game.Keeper.BOY })
     @Test fun s02_homeDecorated() = shot("02_home_decorated", "home", decorated)
     @Test fun s03_menu() = shot("03_menu", "menu")
     @Test fun s04_intro() = shot("04_intro", "intro:0")
@@ -128,8 +130,8 @@ class ScreenshotTest {
     @Test fun s41_changeL4() = shot("41_change_l4", "play:CHANGE", { repeat(6) { record(Skill.CHANGE, Outcome(3, 1f, "")) } })
     @Test fun s50_packRule() = shot("50_pack_rule", "play:PACK")
     @Test fun s51_packPlay() = shot("51_pack_play", "play:PACK") { tap("준비됐어요!"); rule.mainClock.advanceTimeBy(3000) }
-    @Test fun s60_priceSet() = shot("60_price_set", "play:PRICE")
-    @Test fun s61_priceSell() = shot("61_price_sell", "play:PRICE") { tap("이 가격으로 정했어요!"); tap("가게 문 열기!") }
+    @Test fun s60_forecastPlan() = shot("60_forecast_plan", "play:FORECAST", { repeat(10) { record(Skill.FORECAST, Outcome(3, 1f, "")) } })
+    @Test fun s61_forecastOpen() = shot("61_forecast_open", "play:FORECAST", { repeat(10) { record(Skill.FORECAST, Outcome(3, 1f, "")) } }) { rule.onNodeWithText("굽고 가게 열기", substring = true).performScrollTo().performClick(); rule.mainClock.advanceTimeBy(800) }
     @Test fun s70_result() = shot("70_result", "result:RECIPE")
     @Test fun s71_dayEnd() = shot("71_dayend", "dayend")
     @Test fun s80_shop() = shot("80_shop", "shop", { earn(3000) }) { tap("반짝이 전구"); tap("무지개 전구") }
@@ -140,6 +142,16 @@ class ScreenshotTest {
         reflect(Skill.PACK, Skill.CHANGE); daysDone = 4
     })
     @Test fun s83_settings() = shot("83_settings", "settings")
+
+    @Test fun keeperGallery() = compose("00_keepers") {
+        Column(Modifier.fillMaxSize().background(C.Cream).padding(8.dp)) {
+            Row { io.github.poohcjs.bungeoppang.game.Keeper.entries.take(3).forEach { io.github.poohcjs.bungeoppang.ui.art.KeeperArt(it, Modifier.size(130.dp, 145.dp)) } }
+            Row { io.github.poohcjs.bungeoppang.game.Keeper.entries.drop(3).forEach { io.github.poohcjs.bungeoppang.ui.art.KeeperArt(it, Modifier.size(130.dp, 145.dp)) } }
+            Row { listOf(Face.CHEER, Face.WOW, Face.THINK, Face.SLEEPY).forEach { io.github.poohcjs.bungeoppang.ui.art.KeeperArt(io.github.poohcjs.bungeoppang.game.Keeper.GIRL, Modifier.size(98.dp, 110.dp), it) } }
+            Row { listOf("hat:beanie", "hat:chef", "hat:crown", "hat:ribbon").forEach { io.github.poohcjs.bungeoppang.ui.art.KeeperArt(io.github.poohcjs.bungeoppang.game.Keeper.BOY, Modifier.size(98.dp, 110.dp), Face.HAPPY, it) } }
+            Row { listOf(io.github.poohcjs.bungeoppang.game.Keeper.CAT to Face.CHEER, io.github.poohcjs.bungeoppang.game.Keeper.BEAR to Face.WOW, io.github.poohcjs.bungeoppang.game.Keeper.RABBIT to Face.THINK, io.github.poohcjs.bungeoppang.game.Keeper.PENGUIN to Face.SLEEPY).forEach { (k, f) -> io.github.poohcjs.bungeoppang.ui.art.KeeperArt(k, Modifier.size(98.dp, 110.dp), f) } }
+        }
+    }
 
     @Test fun artGallery() = compose("00_art") {
         Column(Modifier.fillMaxSize().background(C.Cream).padding(8.dp)) {

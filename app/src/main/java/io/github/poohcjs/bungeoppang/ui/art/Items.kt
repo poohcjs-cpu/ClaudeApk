@@ -100,6 +100,39 @@ private fun DrawScope.ingredientBody(i: Ingredient) {
             drawLine(Color(0x88FFFFFF), Offset(30f, 50f), Offset(30f, 76f), 3f, StrokeCap.Round)
         }
         Ingredient.BEAN -> bowl(Color(0xFF7A2E2A), beans = true)
+        Ingredient.WATER -> {
+            drawPath(Path().apply { moveTo(28f, 24f); lineTo(72f, 24f); lineTo(66f, 88f); lineTo(34f, 88f); close() }, Color(0xAAE4F2FF))
+            drawPath(Path().apply { moveTo(30f, 42f); lineTo(70f, 42f); lineTo(66f, 88f); lineTo(34f, 88f); close() },
+                Brush.verticalGradient(listOf(Color(0xFF9AD4FF), Color(0xFF4FA8F0)), 42f, 88f))
+            drawPath(Path().apply { moveTo(30f, 42f); quadraticTo(40f, 38f, 50f, 42f); quadraticTo(60f, 46f, 70f, 42f) }, Color(0xCCFFFFFF), style = Stroke(2f))
+            drawLine(Color(0xAAFFFFFF), Offset(36f, 48f), Offset(38f, 82f), 3f, StrokeCap.Round)
+            drawPath(Path().apply { moveTo(28f, 24f); lineTo(72f, 24f); lineTo(66f, 88f); lineTo(34f, 88f); close() }, Color(0x553A6A9A), style = Stroke(1.6f))
+        }
+        Ingredient.OIL -> {
+            drawRoundRect(Brush.horizontalGradient(listOf(Color(0xFFFFE58A), Color(0xFFF2C230), Color(0xFFFFE58A)), 32f, 68f), Offset(32f, 34f), Size(36f, 54f), CornerRadius(10f))
+            drawPath(Path().apply { moveTo(40f, 34f); lineTo(44f, 20f); lineTo(56f, 20f); lineTo(60f, 34f); close() }, Color(0xFFF2C230))
+            drawRoundRect(Color(0xFF3FA66B), Offset(42f, 10f), Size(16f, 12f), CornerRadius(3f))
+            drawRoundRect(Color(0xFFFFFFFF), Offset(36f, 52f), Size(28f, 20f), CornerRadius(4f))
+            drawPath(Path().apply { moveTo(50f, 55f); quadraticTo(57f, 63f, 50f, 68f); quadraticTo(43f, 63f, 50f, 55f) }, Color(0xFFF2B020))
+            drawLine(Color(0x88FFFFFF), Offset(38f, 40f), Offset(38f, 82f), 3f, StrokeCap.Round)
+        }
+        Ingredient.POWDER -> {
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFFF8A80), Color(0xFFE85A50)), 28f, 88f), Offset(28f, 28f), Size(44f, 60f), CornerRadius(6f))
+            drawRoundRect(Color(0xFFFFF6E8), Offset(32f, 44f), Size(36f, 26f), CornerRadius(4f))
+            for ((x, y) in listOf(40f to 52f, 50f to 58f, 60f to 52f, 45f to 63f, 56f to 64f)) drawCircle(Color(0xFFE8D9C0), 3f, Offset(x, y))
+            drawRoundRect(Color(0xFFC8433A), Offset(28f, 22f), Size(44f, 10f), CornerRadius(3f))
+            drawCircle(Color(0xCCFFFFFF), 5f, Offset(64f, 14f)); drawCircle(Color(0x99FFFFFF), 3.5f, Offset(72f, 20f))
+        }
+        Ingredient.CINNAMON -> {
+            for ((k, y) in listOf(48f, 60f, 72f).withIndex()) {
+                withTransform({ rotate(-18f + k * 6f, Offset(50f, y)) }) {
+                    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFB86B3A), Color(0xFF7E4220)), y - 6f, y + 6f), Offset(18f, y - 6f), Size(64f, 12f), CornerRadius(6f))
+                    drawOval(Color(0xFF5E2E14), Offset(76f, y - 6f), Size(8f, 12f))
+                    drawArc(Color(0xFFD99A66), 200f, 220f, false, Offset(77f, y - 4f), Size(6f, 8f), style = Stroke(1.4f))
+                    drawLine(Color(0x55FFFFFF), Offset(24f, y - 3f), Offset(72f, y - 3f), 1.6f, StrokeCap.Round)
+                }
+            }
+        }
     }
 }
 
@@ -169,6 +202,21 @@ fun DrawScope.drawTool(t: Tool, filling: Filling?, decoy: Filling?) = unit {
             drawCircle(Color(0xFF7C8796), 6f, Offset(50f, 88f))
             drawRoundRect(Color(0xFFEB5043), Offset(18f, 8f), Size(14f, 16f), CornerRadius(4f))
             drawRoundRect(Color(0xFFEB5043), Offset(68f, 8f), Size(14f, 16f), CornerRadius(4f))
+        }
+        Tool.LID -> {
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF5C5C66), Color(0xFF2E2E34)), 40f, 84f), Offset(10f, 40f), Size(80f, 44f), CornerRadius(14f))
+            drawRoundRect(Color(0x55FFFFFF), Offset(14f, 44f), Size(72f, 36f), CornerRadius(12f), style = Stroke(2f))
+            drawRoundRect(Color(0xFF2A2A30), Offset(40f, 22f), Size(20f, 22f), CornerRadius(6f))
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFC88A52), Color(0xFF8E5730)), 16f, 30f), Offset(32f, 14f), Size(36f, 14f), CornerRadius(7f))
+            drawFish(Offset(28f, 52f), 44f, 1f, alpha = 0.35f)
+        }
+        Tool.BAG -> {
+            drawPath(Path().apply { moveTo(26f, 34f); lineTo(74f, 34f); lineTo(80f, 90f); lineTo(20f, 90f); close() },
+                Brush.verticalGradient(listOf(Color(0xFFE2B880), Color(0xFFC08B52)), 34f, 90f))
+            drawPath(Path().apply { moveTo(26f, 34f); lineTo(32f, 22f); lineTo(68f, 22f); lineTo(74f, 34f); close() }, Color(0xFFB57D45))
+            drawFish(Offset(28f, 4f), 44f, 1f)
+            drawRect(Color(0xFFEB5043), Offset(22f, 56f), Size(56f, 10f))
+            drawLine(Color(0x33000000), Offset(50f, 36f), Offset(50f, 88f), 1.2f)
         }
         Tool.SALT -> ingredientBody(Ingredient.SALT)
         Tool.SUGAR -> ingredientBody(Ingredient.SUGAR)
