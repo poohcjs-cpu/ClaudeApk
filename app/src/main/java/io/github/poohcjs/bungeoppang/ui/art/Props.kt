@@ -22,27 +22,41 @@ import kotlin.math.sin
 
 /** 손님 그림과 같은 칸(100×100, 가운데 아래 기준)에서 물건이 놓이는 자리 */
 fun propAnchor(p: Prop): Offset = when (p) {
-    Prop.TROPHY -> Offset(22f, 70f)
-    Prop.GIFT -> Offset(50f, 88f)
+    Prop.TROPHY -> Offset(17f, 56f)
+    Prop.GIFT -> Offset(50f, 84f)
     Prop.MASK -> Offset(50f, 53f)
     Prop.UMBRELLA -> Offset(86f, 10f)
     Prop.ICECREAM -> Offset(14f, 96f)
     Prop.BANDAGE -> Offset(64f, 28f)
     Prop.CLOCK -> Offset(12f, 4f)
-    Prop.PAPER -> Offset(84f, 74f)
-    Prop.BALLOON -> Offset(88f, 0f)
+    Prop.PAPER -> Offset(89f, 57f)
+    Prop.BALLOON -> Offset(13f, 0f)
     Prop.NONE -> Offset(50f, 42f)
 }
 
+/** 물건을 든 손의 자리 (팔이 거기까지 뻗는다). 통화 중이면 오른손은 귀 옆 */
+fun propHands(p: Prop, phone: Boolean): Hands {
+    val h = when (p) {
+        Prop.TROPHY -> Hands(left = Offset(17f, 72.5f))
+        Prop.GIFT -> Hands(left = Offset(33f, 86f), right = Offset(67f, 86f))
+        Prop.UMBRELLA -> Hands(right = Offset(82f, 77f))
+        Prop.PAPER -> Hands(right = Offset(81f, 70f))
+        Prop.BALLOON -> Hands(left = Offset(18f, 77f))
+        else -> Hands()
+    }
+    return if (phone) h.copy(right = Offset(80f, 56f)) else h
+}
+
 /**
- * 손님이 든 물건·쓴 것·통화 중인 휴대폰. drawAnimal 다음에 같은 자리·크기로 그린다.
+ * 손님이 든 물건·쓴 것·통화 중인 휴대폰. drawAnimal(hands = propHands(..)) 다음에 같은 자리·크기로 그린다.
+ * 물건을 쥔 앞발은 물건 위에 다시 그려 '쥔' 모습이 되게 한다.
  */
-fun DrawScope.drawCustomerProps(prop: Prop, phone: Boolean, bottomCenter: Offset, h: Float, tm: TextMeasurer? = null) {
+fun DrawScope.drawCustomerProps(prop: Prop, phone: Boolean, bottomCenter: Offset, h: Float, tm: TextMeasurer? = null, paw: Color = Color(0xFFFFE2C6)) {
     val s = h / 100f
     withTransform({ translate(bottomCenter.x - 50f * s, bottomCenter.y - 100f * s); scale(s, s, Offset.Zero) }) {
-        val hand = Color(0xFFFFE2C6)
+        val hands = propHands(prop, phone)
         when (prop) {
-            Prop.TROPHY -> {
+            Prop.TROPHY -> withTransform({ translate(-5f, -14f) }) {
                 val gold = Brush.verticalGradient(listOf(Color(0xFFFFE89A), Color(0xFFF2B724), Color(0xFFC98A1E)), 52f, 86f)
                 drawArc(Color(0xFFD9A41E), 90f, 180f, false, Offset(4f, 56f), Size(12f, 12f), style = Stroke(2.6f))
                 drawArc(Color(0xFFD9A41E), -90f, 180f, false, Offset(28f, 56f), Size(12f, 12f), style = Stroke(2.6f))
@@ -51,15 +65,14 @@ fun DrawScope.drawCustomerProps(prop: Prop, phone: Boolean, bottomCenter: Offset
                 drawRoundRect(Color(0xFF8E5A2B), Offset(13f, 81f), Size(18f, 6f), CornerRadius(2f))
                 drawCircle(Color(0x99FFFFFF), 2.4f, Offset(15f, 57f))
                 drawStarShape(Offset(22f, 62f), 4.4f, Color(0xFFFFF6C8))
-                drawCircle(hand, 5f, Offset(32f, 78f))
             }
             Prop.GIFT -> {
-                drawRoundRect(Color(0xFFFF6B8B), Offset(33f, 78f), Size(34f, 24f), CornerRadius(3f))
-                drawRoundRect(Color(0xFFFF8FA8), Offset(31f, 74f), Size(38f, 8f), CornerRadius(2f))
-                drawRect(Color(0xFFFFD34D), Offset(47f, 74f), Size(6f, 28f))
-                drawOval(Color(0xFFFFD34D), Offset(38f, 66f), Size(12f, 9f), style = Stroke(3f))
-                drawOval(Color(0xFFFFD34D), Offset(50f, 66f), Size(12f, 9f), style = Stroke(3f))
-                drawCircle(hand, 5f, Offset(31f, 88f)); drawCircle(hand, 5f, Offset(69f, 88f))
+                drawRoundRect(Color(0xFFFF6B8B), Offset(35f, 77f), Size(30f, 19f), CornerRadius(3f))
+                drawRoundRect(Color(0xFFC94765), Offset(35f, 77f), Size(30f, 19f), CornerRadius(3f), style = Stroke(1f))
+                drawRoundRect(Color(0xFFFF8FA8), Offset(33f, 73f), Size(34f, 7f), CornerRadius(2f))
+                drawRect(Color(0xFFFFD34D), Offset(47.5f, 73f), Size(5f, 23f))
+                drawOval(Color(0xFFFFD34D), Offset(39f, 66f), Size(11f, 8f), style = Stroke(2.8f))
+                drawOval(Color(0xFFFFD34D), Offset(50f, 66f), Size(11f, 8f), style = Stroke(2.8f))
             }
             Prop.MASK -> {
                 drawLine(Color(0xFFDDE6F0), Offset(36f, 47f), Offset(22f, 42f), 1.6f)
@@ -69,13 +82,12 @@ fun DrawScope.drawCustomerProps(prop: Prop, phone: Boolean, bottomCenter: Offset
                 for (y in listOf(50f, 55f)) drawLine(Color(0xFFD5DEE8), Offset(38f, y), Offset(62f, y), 1.1f)
             }
             Prop.UMBRELLA -> {
-                drawLine(Color(0xFF5A4636), Offset(80f, 82f), Offset(88f, 8f), 2.4f, StrokeCap.Round)
+                drawLine(Color(0xFF5A4636), Offset(81f, 86f), Offset(88f, 8f), 2.4f, StrokeCap.Round)
                 // 바람에 뒤집힌 우산
                 drawPath(Path().apply { moveTo(70f, -8f); quadraticTo(88f, 12f, 106f, -4f); lineTo(100f, 6f); quadraticTo(88f, 16f, 76f, 4f); close() }, Color(0xFF6BB8FF))
                 for (x in listOf(74f, 82f, 92f, 101f)) drawLine(Color(0xFF3D6E9E), Offset(88f, 9f), Offset(x, -2f + (x - 88f) * (x - 88f) / 60f), 1.2f)
                 drawLine(Color(0xFF3D6E9E), Offset(102f, -3f), Offset(108f, -9f), 1.2f)
                 for ((x, y) in listOf(66f to 14f, 98f to 22f, 74f to 28f, 104f to 34f)) drawLine(Color(0xAA6BB8FF), Offset(x, y), Offset(x - 2f, y + 6f), 1.6f, StrokeCap.Round)
-                drawCircle(hand, 5f, Offset(81f, 80f))
             }
             Prop.ICECREAM -> {
                 drawOval(Color(0xFFFFB3CC), Offset(0f, 93f), Size(28f, 9f))
@@ -105,37 +117,38 @@ fun DrawScope.drawCustomerProps(prop: Prop, phone: Boolean, bottomCenter: Offset
                 drawLine(Color(0xFF2B1A10), Offset(10f, 0f), Offset(15f, 2f), 1.6f, StrokeCap.Round)
             }
             Prop.PAPER -> {
-                withTransform({ rotate(8f, Offset(84f, 74f)) }) {
-                    drawRoundRect(Color(0x33000000), Offset(73f, 59f), Size(24f, 31f), CornerRadius(2f))
-                    drawRoundRect(Color.White, Offset(72f, 57f), Size(24f, 31f), CornerRadius(2f))
-                    for (k in 0 until 4) drawLine(Color(0xFFCFD8E3), Offset(75f, 72f + k * 4f), Offset(93f, 72f + k * 4f), 1f)
-                    drawCircle(Color(0xFFEB5043), 7.5f, Offset(84f, 64f), style = Stroke(1.6f))
+                withTransform({ rotate(8f, Offset(89f, 57f)) }) {
+                    drawRoundRect(Color(0x33000000), Offset(79f, 44f), Size(22f, 30f), CornerRadius(2f))
+                    drawRoundRect(Color.White, Offset(78f, 42f), Size(22f, 30f), CornerRadius(2f))
+                    for (k in 0 until 4) drawLine(Color(0xFFCFD8E3), Offset(81f, 56f + k * 4f), Offset(97f, 56f + k * 4f), 1f)
+                    drawCircle(Color(0xFFEB5043), 7f, Offset(89f, 49.5f), style = Stroke(1.6f))
                     if (tm != null) {
-                        val m = tm.measure("100", TextStyle(fontFamily = Jua, fontSize = (6.4f * s / density).sp, color = Color(0xFFEB5043)))
+                        val m = tm.measure("100", TextStyle(fontFamily = Jua, fontSize = (6f * s / density).sp, color = Color(0xFFEB5043)))
                         // 글자는 화면 크기로 재고, 이 칸의 크기로 되돌려 놓는다
-                        withTransform({ scale(1f / s, 1f / s, Offset(84f, 64f)) }) {
-                            drawText(m, topLeft = Offset(84f - m.size.width / 2f, 64f - m.size.height / 2f))
+                        withTransform({ scale(1f / s, 1f / s, Offset(89f, 49.5f)) }) {
+                            drawText(m, topLeft = Offset(89f - m.size.width / 2f, 49.5f - m.size.height / 2f))
                         }
                     }
                 }
-                drawCircle(hand, 5f, Offset(74f, 82f))
             }
             Prop.BALLOON -> {
-                drawPath(Path().apply { moveTo(78f, 80f); quadraticTo(92f, 50f, 86f, 12f) }, Color(0xFF8A7A6A), style = Stroke(1f))
-                drawOval(Brush.radialGradient(listOf(Color(0xFFFF9EB5), Color(0xFFFF4D7A)), Offset(84f, -6f), 18f), Offset(76f, -14f), Size(22f, 27f))
-                drawPath(Path().apply { moveTo(85f, 12f); lineTo(83f, 16f); lineTo(89f, 16f); close() }, Color(0xFFFF4D7A))
-                drawOval(Color(0x88FFFFFF), Offset(80f, -9f), Size(5f, 8f))
-                drawCircle(hand, 5f, Offset(78f, 80f))
+                // 왼손에 든 풍선
+                drawPath(Path().apply { moveTo(18f, 77f); quadraticTo(6f, 48f, 14f, 13f) }, Color(0xFF8A7A6A), style = Stroke(1f))
+                drawOval(Brush.radialGradient(listOf(Color(0xFFFF9EB5), Color(0xFFFF4D7A)), Offset(9f, -6f), 18f), Offset(2f, -14f), Size(22f, 27f))
+                drawPath(Path().apply { moveTo(13f, 12f); lineTo(11f, 16f); lineTo(17f, 16f); close() }, Color(0xFFFF4D7A))
+                drawOval(Color(0x88FFFFFF), Offset(6f, -9f), Size(5f, 8f))
             }
             Prop.NONE -> {}
         }
+        // 물건을 쥔 앞발 (물건 위에)
+        if (prop != Prop.NONE) { hands.left?.let { drawPaw(paw, it) }; if (!phone) hands.right?.let { drawPaw(paw, it) } }
         if (phone) {
             // 귀에 댄 휴대폰
             withTransform({ rotate(14f, Offset(80f, 46f)) }) {
                 drawRoundRect(Color(0xFF2E3550), Offset(76f, 32f), Size(10f, 22f), CornerRadius(3f))
                 drawRoundRect(Color(0xFF7FB6F2), Offset(77.5f, 34.5f), Size(7f, 15f), CornerRadius(1.5f))
             }
-            drawCircle(hand, 5.5f, Offset(80f, 56f))
+            drawPaw(paw, Offset(80f, 56f))
             // 소리 물결
             for (k in 0 until 2) drawArc(Color(0x996BB8FF), -60f, 120f, false, Offset(84f + k * 5f, 34f - k * 3f), Size(10f + k * 6f, 16f + k * 6f), style = Stroke(1.6f, cap = StrokeCap.Round))
         }

@@ -33,20 +33,48 @@ private fun look(a: Animal) = when (a) {
     Animal.HAMSTER -> Look(Color(0xFFF1BE86), Color(0xFFFFF4E6), Color(0xFF9B6CF0), Color(0xFF2FBF8F))
 }
 
+/** 손 위치 (100칸 좌표, 왼쪽은 화면 왼쪽). null이면 팔을 자연스럽게 내린다 */
+data class Hands(val left: Offset? = null, val right: Offset? = null)
+
+private fun Color.dk(f: Float) = Color(red * f, green * f, blue * f, alpha)
+private fun Color.lt(f: Float) = androidx.compose.ui.graphics.lerp(this, Color.White, f)
+
+/** 손(앞발) 색: 판다는 까만 팔, 나머지는 털 색 */
+fun pawColor(a: Animal): Color = when (a) {
+    Animal.PANDA -> Color(0xFF2A2A30)
+    else -> look(a).head
+}
+
 /**
- * 손님 한 명 (머리 + 목도리 + 외투). 크기 h(전체 높이)에 맞춰 그린다. 가운데 아래가 기준점.
+ * 손님 한 명: 둥근 머리 · 목을 감싼 목도리 · 어깨가 둥근 외투 · 팔과 앞발 · 신발.
+ * 크기 h(전체 높이)에 맞춰 그린다. 가운데 아래가 기준점.
  */
-fun DrawScope.drawAnimal(a: Animal, bottomCenter: Offset, h: Float, mood: Mood = Mood.NORMAL) {
+fun DrawScope.drawAnimal(a: Animal, bottomCenter: Offset, h: Float, mood: Mood = Mood.NORMAL, hands: Hands = Hands()) {
     val s = h / 100f
     withTransform({ translate(bottomCenter.x - 50f * s, bottomCenter.y - 100f * s); scale(s, s, Offset.Zero) }) {
         val L = look(a)
-        val outline = Color(0x40000000)
-        // 몸 (외투)
-        drawRoundRect(L.coat, Offset(22f, 66f), Size(56f, 40f), CornerRadius(22f, 22f))
-        drawRoundRect(Color(L.coat.red * 0.7f, L.coat.green * 0.7f, L.coat.blue * 0.7f), Offset(22f, 66f), Size(56f, 40f), CornerRadius(22f, 22f), style = Stroke(1.4f))
-        drawRoundRect(Brush.verticalGradient(listOf(Color(0x22FFFFFF), Color(0x22000000)), 66f, 106f), Offset(22f, 66f), Size(56f, 40f), CornerRadius(22f, 22f))
-        drawLine(Color(0x33000000), Offset(50f, 72f), Offset(50f, 100f), 1.6f)
-        drawCircle(Color(0x55FFFFFF), 2.2f, Offset(50f, 80f)); drawCircle(Color(0x55FFFFFF), 2.2f, Offset(50f, 90f))
+        // 신발
+        for (x in listOf(40f, 60f)) {
+            drawOval(Color(0xFF5A4636), Offset(x - 8.5f, 93.5f), Size(17f, 6.5f))
+            drawOval(Color(0x40FFFFFF), Offset(x - 5.5f, 94.3f), Size(8f, 2f))
+        }
+        // 외투: 목에서 둥근 어깨로 내려오는 모양
+        val coat = Path().apply {
+            moveTo(39f, 67f)
+            cubicTo(29f, 68f, 22.5f, 74f, 21.5f, 83f)
+            lineTo(20.5f, 92f); quadraticTo(20.5f, 96.5f, 25f, 96.5f)
+            lineTo(75f, 96.5f); quadraticTo(79.5f, 96.5f, 79.5f, 92f)
+            lineTo(78.5f, 83f)
+            cubicTo(77.5f, 74f, 71f, 68f, 61f, 67f); close()
+        }
+        drawPath(coat, Brush.verticalGradient(listOf(L.coat.lt(0.16f), L.coat, L.coat.dk(0.86f)), 68f, 97f))
+        drawPath(coat, L.coat.dk(0.68f), style = Stroke(1.4f))
+        // 여밈·단추·주머니
+        drawLine(Color(0x30000000), Offset(50f, 77f), Offset(50f, 96f), 1.3f)
+        for (y in listOf(82f, 89.5f)) { drawCircle(L.coat.dk(0.7f), 2f, Offset(53.6f, y)); drawCircle(Color(0x66FFFFFF), 0.9f, Offset(53.2f, y - 0.5f)) }
+        for (sx in listOf(-1f, 1f)) drawLine(Color(0x26000000), Offset(50f + sx * 9f, 88f), Offset(50f + sx * 18f, 88f), 1.4f, StrokeCap.Round)
+        // 목도리: 목을 감싼 띠 (턱 아래로 보인다) + 매듭 + 늘어진 끝
+        scarf(L.scarf)
         // 귀 (머리 뒤)
         ears(a, L, behind = true)
         // 머리
@@ -60,13 +88,59 @@ fun DrawScope.drawAnimal(a: Animal, bottomCenter: Offset, h: Float, mood: Mood =
         if (mood == Mood.ANGRY) drawCircle(Brush.verticalGradient(listOf(Color(0x55FF3B2F), Color.Transparent), 12f, 46f), 30f, head)
         if (mood == Mood.SICK) drawCircle(Brush.verticalGradient(listOf(Color(0x33A8D08D), Color.Transparent), 12f, 50f), 30f, head)
         face(a, L, mood)
-        // 목도리
-        drawRoundRect(L.scarf, Offset(26f, 64f), Size(48f, 11f), CornerRadius(6f))
-        drawRoundRect(L.scarf, Offset(56f, 68f), Size(10f, 22f), CornerRadius(4f))
-        for (x in listOf(32f, 42f, 52f, 62f)) drawLine(Color(0x33FFFFFF), Offset(x, 65f), Offset(x, 74f), 2.2f)
+        // 팔: 내리거나, 물건을 든 쪽은 그 자리까지 (휴대폰은 귀 옆으로)
+        arm(L, pawColor(a), Offset(29.5f, 75f), hands.left ?: Offset(25.5f, 91f), -1f)
+        arm(L, pawColor(a), Offset(70.5f, 75f), hands.right ?: Offset(74.5f, 91f), 1f)
         if (mood == Mood.LOVE) heart(Offset(80f, 10f), 9f)
         moodExtras(mood)
     }
+}
+
+/** 목에 두른 목도리 */
+private fun DrawScope.scarf(c: Color) {
+    val band = Path().apply {
+        moveTo(29.5f, 66f); quadraticTo(50f, 79f, 70.5f, 66f)
+        quadraticTo(73.5f, 70f, 71.5f, 74.5f)
+        quadraticTo(50f, 87f, 28.5f, 74.5f)
+        quadraticTo(26.5f, 70f, 29.5f, 66f); close()
+    }
+    drawPath(band, Brush.verticalGradient(listOf(c.lt(0.18f), c, c.dk(0.82f)), 66f, 82f))
+    drawPath(Path().apply { moveTo(30f, 70.5f); quadraticTo(50f, 83f, 70f, 70.5f) }, c.lt(0.35f), style = Stroke(1.6f, cap = StrokeCap.Round))
+    drawPath(band, c.dk(0.66f), style = Stroke(1.2f))
+    // 늘어진 끝 (앞쪽 오른편)
+    val tail = Path().apply { moveTo(57.5f, 77f); lineTo(66.5f, 75.5f); lineTo(67f, 90.5f); lineTo(58.5f, 91.5f); close() }
+    drawPath(tail, Brush.verticalGradient(listOf(c, c.dk(0.84f)), 76f, 92f))
+    drawPath(tail, c.dk(0.66f), style = Stroke(1.1f))
+    for (k in 0 until 4) drawLine(c.dk(0.75f), Offset(59f + k * 2.4f, 91.3f), Offset(59f + k * 2.4f, 94.3f), 1.1f, StrokeCap.Round)
+    drawLine(c.lt(0.35f), Offset(58.8f, 84f), Offset(66.6f, 83.2f), 1.3f)
+    // 매듭
+    drawOval(c.dk(0.92f), Offset(56.5f, 72.5f), Size(11f, 8f))
+    drawOval(c.dk(0.66f), Offset(56.5f, 72.5f), Size(11f, 8f), style = Stroke(1.1f))
+}
+
+/** 팔 한쪽: 어깨에서 손까지 소매(살짝 굽은 관) + 소맷부리 + 앞발 */
+private fun DrawScope.arm(L: Look, paw: Color, shoulder: Offset, hand: Offset, side: Float) {
+    val d = hand - shoulder
+    val len = d.getDistance().coerceAtLeast(1f)
+    var n = Offset(-d.y / len, d.x / len)
+    if (n.x * side < 0) n = -n
+    val ctrl = (shoulder + hand) / 2f + n * (len * 0.16f)
+    val dir = d / len
+    val wrist = hand - dir * 3.2f
+    val path = Path().apply { moveTo(shoulder.x, shoulder.y); quadraticTo(ctrl.x, ctrl.y, wrist.x, wrist.y) }
+    drawPath(path, L.coat.dk(0.66f), style = Stroke(12.4f, cap = StrokeCap.Round))
+    drawPath(path, L.coat.dk(0.95f), style = Stroke(10f, cap = StrokeCap.Round))
+    drawPath(path, Color(0x22FFFFFF), style = Stroke(3f, cap = StrokeCap.Round))
+    // 소맷부리
+    drawCircle(L.coat.lt(0.28f), 5.6f, wrist)
+    drawCircle(L.coat.dk(0.66f), 5.6f, wrist, style = Stroke(1.1f))
+    drawPaw(paw, hand)
+}
+
+/** 앞발 (손) */
+fun DrawScope.drawPaw(paw: Color, c: Offset) {
+    drawCircle(Brush.radialGradient(listOf(paw.lt(0.3f), paw), c - Offset(1.4f, 1.4f), 6f), 4.9f, c)
+    drawCircle(paw.dk(0.66f), 4.9f, c, style = Stroke(1.1f))
 }
 
 private fun DrawScope.ears(a: Animal, L: Look, behind: Boolean) {

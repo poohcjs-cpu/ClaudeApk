@@ -155,6 +155,17 @@ class ScreenshotTest {
     @Test fun s9f_mindMasked() = shot("9f_mind_masked", "play:MIND", lv(Skill.MIND, 9)) { tag("mindf:ok"); wrong("mindc:no") }
     @Test fun s9g_mindSay() = shot("9g_mind_say", "play:MIND", lv(Skill.MIND, 5)) { tag("mindf:ok"); runCatching { tag("mindc:ok") } }
     @Test fun s9h_mindDone() = shot("9h_mind_done", "play:MIND", lv(Skill.MIND, 7)) { tag("mindf:ok"); runCatching { tag("mindc:ok") }; tag("minds:ok"); rule.mainClock.advanceTimeBy(1500) }
+    /** 크게 보기: 머리·목·몸이 자연스럽게 이어지는지 */
+    @Test fun bigCharacters() = compose("00_big") {
+        Column(Modifier.fillMaxSize().background(C.Cream).padding(4.dp)) {
+            Row { io.github.poohcjs.bungeoppang.game.Keeper.entries.take(3).forEach { io.github.poohcjs.bungeoppang.ui.art.KeeperArt(it, Modifier.size(134.dp, 150.dp)) } }
+            Row { io.github.poohcjs.bungeoppang.game.Keeper.entries.drop(3).forEach { io.github.poohcjs.bungeoppang.ui.art.KeeperArt(it, Modifier.size(134.dp, 150.dp)) } }
+            Row { Animal.entries.take(4).forEach { AnimalArt(it, Modifier.size(100.dp, 110.dp), Mood.NORMAL) } }
+            Row { Animal.entries.drop(4).take(3).forEach { AnimalArt(it, Modifier.size(134.dp, 146.dp), Mood.HAPPY) } }
+            Row { Animal.entries.drop(7).forEach { AnimalArt(it, Modifier.size(134.dp, 146.dp), Mood.NORMAL) } }
+        }
+    }
+
     @Test fun moodGallery() = compose("00_moods") {
         Column(Modifier.fillMaxSize().background(C.Cream).padding(8.dp)) {
             listOf(Animal.CAT, Animal.PANDA, Animal.PENGUIN).forEach { a ->
@@ -165,7 +176,7 @@ class ScreenshotTest {
                 io.github.poohcjs.bungeoppang.game.Prop.entries.drop(1).take(5).forEach { p ->
                     androidx.compose.foundation.Canvas(Modifier.size(78.dp, 96.dp)) {
                         val h = size.height * 0.7f
-                        run { drawAnimal(Animal.DOG, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h, Mood.NORMAL); drawCustomerProps(p, p == io.github.poohcjs.bungeoppang.game.Prop.TROPHY, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h) }
+                        run { val ph = p == io.github.poohcjs.bungeoppang.game.Prop.TROPHY; drawAnimal(Animal.DOG, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h, Mood.NORMAL, io.github.poohcjs.bungeoppang.ui.art.propHands(p, ph)); drawCustomerProps(p, ph, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h, null, io.github.poohcjs.bungeoppang.ui.art.pawColor(Animal.DOG)) }
                     }
                 }
             }
@@ -173,7 +184,7 @@ class ScreenshotTest {
                 io.github.poohcjs.bungeoppang.game.Prop.entries.drop(6).forEach { p ->
                     androidx.compose.foundation.Canvas(Modifier.size(78.dp, 96.dp)) {
                         val h = size.height * 0.7f
-                        run { drawAnimal(Animal.RABBIT, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h, Mood.NORMAL); drawCustomerProps(p, false, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h) }
+                        run { drawAnimal(Animal.RABBIT, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h, Mood.NORMAL, io.github.poohcjs.bungeoppang.ui.art.propHands(p, false)); drawCustomerProps(p, false, androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.95f), h, null, io.github.poohcjs.bungeoppang.ui.art.pawColor(Animal.RABBIT)) }
                     }
                 }
             }

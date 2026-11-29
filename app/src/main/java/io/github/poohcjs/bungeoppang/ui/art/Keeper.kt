@@ -44,10 +44,11 @@ fun DrawScope.drawKeeper(k: Keeper, bottomCenter: Offset, h: Float, face: Face =
     val s = h / 110f
     withTransform({ translate(bottomCenter.x - 50f * s, bottomCenter.y - 110f * s); scale(s, s, Offset.Zero) }) {
         val L = klook(k)
+        // 긴 머리는 목·어깨 뒤로 내려온다 (몸보다 먼저)
+        if (k == Keeper.GIRL) girlBackHair(L.hair!!)
         body(k, L)
-        // 머리 뒤쪽 (긴 머리·귀)
+        // 머리 뒤쪽 (귀)
         when (k) {
-            Keeper.GIRL -> girlBackHair(L.hair!!)
             Keeper.RABBIT -> rabbitEars(L.skin)
             Keeper.CAT -> catEars(L.skin)
             Keeper.BEAR -> bearEars(L.skin)
@@ -67,34 +68,63 @@ fun DrawScope.drawKeeper(k: Keeper, bottomCenter: Offset, h: Float, face: Face =
 
 private fun DrawScope.body(k: Keeper, L: KLook) {
     val sw = L.sweater
-    // 목 그림자
-    drawOval(Color(0x33000000), Offset(36f, 68f), Size(28f, 9f))
-    // 어깨·몸
+    val neckCol = L.skin
+    // 목: 턱 아래로 짧게, 아래는 스웨터 깃 속으로
+    // 사람은 가는 목, 동물은 털이 많아 굵고 짧은 목
+    val human = k == Keeper.BOY || k == Keeper.GIRL
+    val nw = if (human) 13f else 19f
+    drawRoundRect(Brush.horizontalGradient(listOf(neckCol.dk(0.9f), neckCol, neckCol.dk(0.9f)), 50f - nw / 2, 50f + nw / 2), Offset(50f - nw / 2, 58f), Size(nw, 20f), CornerRadius(6f))
+    // 턱 그림자 (머리가 덮고 남은 아랫부분만 보인다)
+    drawRoundRect(Brush.verticalGradient(listOf(neckCol.dk(if (k == Keeper.PENGUIN) 0.5f else 0.7f), neckCol.dk(0.9f).copy(alpha = 0f)), 66f, 74f), Offset(50f - nw / 2, 62f), Size(nw, 12f), CornerRadius(6f))
+    // 스웨터: 목에서 비스듬히 내려오는 어깨, 둥근 깃 (U자)
     val torso = Path().apply {
-        moveTo(12f, 112f); cubicTo(12f, 92f, 20f, 76f, 50f, 72f); cubicTo(80f, 76f, 88f, 92f, 88f, 112f); close()
+        moveTo(39.5f, 71.5f)
+        cubicTo(29f, 72.5f, 20f, 77f, 17.5f, 87f)
+        lineTo(14f, 112f); lineTo(86f, 112f); lineTo(82.5f, 87f)
+        cubicTo(80f, 77f, 71f, 72.5f, 60.5f, 71.5f)
+        quadraticTo(50f, 78.5f, 39.5f, 71.5f); close()
     }
     drawPath(torso, Brush.verticalGradient(listOf(sw.lt(0.18f), sw, sw.dk(0.85f)), 72f, 112f))
-    drawPath(torso, sw.dk(0.7f), style = Stroke(1.6f))
-    // 앞치마
+    drawPath(torso, sw.dk(0.7f), style = Stroke(1.5f))
+    // 둥근 깃 (골지)
+    drawPath(Path().apply { moveTo(38.5f, 71.8f); quadraticTo(50f, 80.5f, 61.5f, 71.8f) }, sw.lt(0.22f), style = Stroke(3.6f, cap = StrokeCap.Round))
+    drawPath(Path().apply { moveTo(38.5f, 71.8f); quadraticTo(50f, 80.5f, 61.5f, 71.8f) }, sw.dk(0.7f), style = Stroke(0.9f, cap = StrokeCap.Round))
+    // 어깨 솔기 (팔이 시작되는 곳)
+    for (sx in listOf(-1f, 1f)) drawPath(Path().apply { moveTo(50f + sx * 26f, 77f); quadraticTo(50f + sx * 29f, 84f, 50f + sx * 30.5f, 92f) }, Color(0x22000000), style = Stroke(1.2f))
+    // 앞치마 (목에 거는 가슴받이 + 치마)
     val apron = Path().apply {
-        moveTo(31f, 80f); quadraticTo(50f, 77f, 69f, 80f); lineTo(73f, 112f); lineTo(27f, 112f); close()
+        moveTo(37.5f, 82f); lineTo(62.5f, 82f)
+        quadraticTo(63.5f, 92f, 69f, 95f); lineTo(72.5f, 112f); lineTo(27.5f, 112f); lineTo(31f, 95f)
+        quadraticTo(36.5f, 92f, 37.5f, 82f); close()
     }
-    drawPath(apron, Brush.verticalGradient(listOf(Color(0xFFFFFBF2), Color(0xFFF1E4CC)), 78f, 112f))
-    drawPath(apron, Color(0x33A0601E), style = Stroke(1.4f))
-    drawLine(Color(0xFFE8D6B8), Offset(33f, 80f), Offset(29f, 72f), 3f, StrokeCap.Round)
-    drawLine(Color(0xFFE8D6B8), Offset(67f, 80f), Offset(71f, 72f), 3f, StrokeCap.Round)
-    // 앞치마 붕어빵 무늬
-    drawFish(Offset(40f, 85f), 20f, 1f)
-    drawRoundRect(Color(0x22A0601E), Offset(38f, 99f), Size(24f, 9f), CornerRadius(3f), style = Stroke(1.2f))
-    // 팔·손 (계산대에 얹은 손)
+    drawPath(apron, Brush.verticalGradient(listOf(Color(0xFFFFFBF2), Color(0xFFF1E4CC)), 80f, 112f))
+    drawPath(apron, Color(0x44A0601E), style = Stroke(1.3f))
+    // 목끈: 가슴받이 위 모서리에서 목 뒤로
+    drawLine(Color(0xFFEADBC0), Offset(38.5f, 82.5f), Offset(41.5f, 73.5f), 2.6f, StrokeCap.Round)
+    drawLine(Color(0xFFEADBC0), Offset(61.5f, 82.5f), Offset(58.5f, 73.5f), 2.6f, StrokeCap.Round)
+    // 허리끈
+    drawLine(Color(0xFFE8D6B8), Offset(31f, 95.5f), Offset(69f, 95.5f), 2.2f)
+    // 앞치마 붕어빵 무늬 · 주머니
+    drawFish(Offset(40f, 84.5f), 20f, 1f)
+    drawRoundRect(Color(0x26A0601E), Offset(39f, 100f), Size(22f, 8f), CornerRadius(3f), style = Stroke(1.2f))
+    // 팔: 어깨에서 내려와 앞으로 굽혀 계산대에 손을 얹는다
+    val handCol = if (k == Keeper.PENGUIN) Color(0xFF2F3650) else L.skin
     for (sx in listOf(-1f, 1f)) {
-        val c = Offset(50f + sx * 33f, 98f)
-        drawCircle(Brush.radialGradient(listOf(sw.lt(0.15f), sw.dk(0.88f)), c - Offset(sx * 2f, 4f), 13f), 11f, c)
-        drawCircle(sw.dk(0.7f), 11f, c, style = Stroke(1.4f))
-        val hand = Offset(50f + sx * 25f, 106f)
-        val handCol = if (k == Keeper.PENGUIN) Color(0xFF2F3650) else L.skin
-        drawCircle(handCol, 6.5f, hand)
-        drawCircle(handCol.dk(0.75f), 6.5f, hand, style = Stroke(1.2f))
+        val sh = Offset(50f + sx * 27f, 81f)
+        val el = Offset(50f + sx * 32f, 99f)
+        val wr = Offset(50f + sx * 22.5f, 105.5f)
+        val arm = Path().apply { moveTo(sh.x, sh.y); quadraticTo(el.x, el.y, wr.x, wr.y) }
+        drawPath(arm, sw.dk(0.7f), style = Stroke(13.4f, cap = StrokeCap.Round))
+        drawPath(arm, Brush.verticalGradient(listOf(sw.lt(0.08f), sw.dk(0.9f)), 80f, 108f), style = Stroke(11f, cap = StrokeCap.Round))
+        drawPath(Path().apply { moveTo(sh.x - sx * 1f, sh.y + 2f); quadraticTo(el.x - sx * 3f, el.y - 3f, wr.x + sx * 2f, wr.y - 4f) }, Color(0x26FFFFFF), style = Stroke(3f, cap = StrokeCap.Round))
+        // 소맷부리
+        drawOval(sw.lt(0.25f), Offset(wr.x - 6.5f, wr.y - 5.5f), Size(13f, 11f))
+        drawOval(sw.dk(0.7f), Offset(wr.x - 6.5f, wr.y - 5.5f), Size(13f, 11f), style = Stroke(1.1f))
+        // 손
+        val hand = Offset(50f + sx * 18f, 107f)
+        drawOval(handCol, Offset(hand.x - 6.5f, hand.y - 5f), Size(13f, 10f))
+        drawOval(handCol.dk(0.72f), Offset(hand.x - 6.5f, hand.y - 5f), Size(13f, 10f), style = Stroke(1.1f))
+        for (f in 0 until 2) drawLine(handCol.dk(0.8f), Offset(hand.x - sx * (1f - f * 3f), hand.y + 1.5f), Offset(hand.x - sx * (1f - f * 3f), hand.y + 4f), 0.9f, StrokeCap.Round)
     }
 }
 

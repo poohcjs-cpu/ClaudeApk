@@ -286,8 +286,9 @@ private fun Stage(s: MindScene, animal: io.github.poohcjs.bungeoppang.game.Anima
                 val h = minOf(size.height * 0.66f, size.width * 0.8f)
                 val bc = Offset(size.width * 0.5f, size.height * 0.92f)
                 val mood = if (done) Mood.LOVE else moodOf(s.face)
-                drawAnimal(animal, bc, h, mood)
-                drawCustomerProps(s.prop, s.call != null && !done, bc, h, tm)
+                val phone = s.call != null && !done
+                drawAnimal(animal, bc, h, mood, io.github.poohcjs.bungeoppang.ui.art.propHands(s.prop, phone))
+                drawCustomerProps(s.prop, phone, bc, h, tm, io.github.poohcjs.bungeoppang.ui.art.pawColor(animal))
                 val k = h / 100f
                 fun at(p: Offset) = Offset(bc.x - 50f * k + p.x * k, bc.y - 100f * k + p.y * k)
                 if (Channel.FACE in hint) drawCircle(glow.copy(alpha = pulse), 36f * k, at(Offset(50f, 42f)), style = Stroke(5.dp.toPx()))
