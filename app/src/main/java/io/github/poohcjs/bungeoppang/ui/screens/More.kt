@@ -42,6 +42,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.rememberTextMeasurer
+import io.github.poohcjs.bungeoppang.ui.art.KeeperArt
+import io.github.poohcjs.bungeoppang.ui.art.awningPattern
+import io.github.poohcjs.bungeoppang.ui.art.awningStripe
+import io.github.poohcjs.bungeoppang.ui.art.drawKeeper
+import io.github.poohcjs.bungeoppang.ui.art.drawSign
+import io.github.poohcjs.bungeoppang.ui.art.drawStallLights
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -108,16 +124,30 @@ fun ShopScreen(onBack: () -> Unit) {
         KitchenBackdrop(Modifier.fillMaxSize())
         Column(Modifier.fillMaxSize()) {
             TopBar("가게 꾸미기", onBack, coins)
-            // 미리 보기
-            BoxWithConstraints(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(250.dp).clip(RoundedCornerShape(28.dp))) {
-                val W = maxWidth; val H = maxHeight
-                StallScene(Modifier.fillMaxSize(), 3.2f, look(Slot.AWNING), look(Slot.LIGHTS), look(Slot.FRIEND),
-                    keeper = store.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL, keeperFace = Face.CHEER, hat = look(Slot.HAT))
+            // 미리 보기: 액세서리는 가게 주인을 크게, 나머지는 가게 전체
+            val keeper = store.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL
+            Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(250.dp).clip(RoundedCornerShape(28.dp))) {
+                if (slot == Slot.HAT) {
+                    Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0xFFFFF4D6), Color(0xFFFFD9A8), Color(0xFFE9A866)))), contentAlignment = Alignment.BottomCenter) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            val c = Offset(size.width / 2, size.height * 0.45f)
+                            drawCircle(Brush.radialGradient(listOf(Color(0x88FFFFFF), Color.Transparent), c, size.height * 0.6f), size.height * 0.6f, c)
+                            for (k in 0 until 10) {
+                                val a = k * 36f * PI.toFloat() / 180f
+                                drawCircle(Color(0x55FFFFFF), 3.dp.toPx(), c + Offset(cos(a) * size.width * 0.38f, sin(a) * size.height * 0.36f))
+                            }
+                        }
+                        KeeperArt(keeper, Modifier.size(200.dp, 236.dp), Face.CHEER, look(Slot.HAT))
+                    }
+                } else {
+                    StallScene(Modifier.fillMaxSize(), 3.2f, look(Slot.AWNING), look(Slot.LIGHTS), look(Slot.FRIEND),
+                        keeper = keeper, keeperFace = Face.CHEER, hat = look(Slot.HAT), sign = look(Slot.SIGN))
+                }
                 selected?.let { Pill("미리 보기", Color(0xCC000000), Modifier.align(Alignment.TopEnd).padding(10.dp), fontSize = 14.sp) }
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Slot.AWNING, Slot.LIGHTS, Slot.FRIEND, Slot.HAT, Slot.FILLING).forEach { s ->
+                Slot.entries.forEach { s ->
                     val on = s == slot
                     Text(s.label, style = jua(18.sp, if (on) Color.White else C.Ink),
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) C.Purple else Color.White).border(2.dp, if (on) C.Purple else C.Line, RoundedCornerShape(50))
@@ -138,7 +168,7 @@ fun ShopScreen(onBack: () -> Unit) {
                                     .clickable { selected = item; play(Sfx.TAP) }.padding(10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                ItemIcon(item, Modifier.size(110.dp, 72.dp))
+                                ItemIcon(item, keeper, Modifier.size(120.dp, if (item.slot == Slot.HAT) 92.dp else 80.dp))
                                 Text(item.label, style = jua(19.sp), textAlign = TextAlign.Center)
                                 Text(
                                     when { using -> "쓰는 중"; owned && item.slot == Slot.FILLING -> "팔 수 있어요"; owned -> "가지고 있어요"; else -> won(item.price) },
@@ -188,49 +218,96 @@ fun ShopScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun ItemIcon(item: ShopItem, modifier: Modifier) {
+private fun ItemIcon(item: ShopItem, keeper: io.github.poohcjs.bungeoppang.game.Keeper, modifier: Modifier) {
+    val tm = rememberTextMeasurer()
     when (item.slot) {
         Slot.FILLING -> BreadArt(modifier, 1f, Filling.valueOf(item.id.removePrefix("filling:")))
-        Slot.HAT -> BreadArt(modifier, 1f, face = Face.HAPPY, hat = item.id)
+        // 액세서리: 내 가게 주인이 착용한 얼굴 (머리 위·목까지 보이게)
+        Slot.HAT -> Canvas(modifier.clipToBounds()) {
+            if (item.id == "hat:none") { drawCircle(C.Line, size.height * 0.3f, Offset(size.width / 2, size.height / 2), style = Stroke(3.dp.toPx())); return@Canvas }
+            // 머리 위 장식부터 목(나비넥타이·목도리)까지만 크게
+            val top = maxOf(io.github.poohcjs.bungeoppang.ui.art.accessoryTop(keeper, item.id), 6f)
+            val s = size.height / (top + 84f)
+            drawKeeper(keeper, Offset(size.width / 2, (top + 110f) * s), 110f * s, Face.HAPPY, item.id)
+        }
         else -> Canvas(modifier) {
             val w = size.width; val h = size.height
             when (item.slot) {
                 Slot.AWNING -> {
-                    val c = awningColor(item.id)
-                    for (k in 0 until 6) {
-                        val col = if (k % 2 == 0) c else Color(0xFFFFF6E8)
-                        drawRect(col, Offset(w * k / 6f, h * 0.15f), Size(w / 6f + 1f, h * 0.5f))
-                        drawArc(col, 0f, 180f, true, Offset(w * k / 6f, h * 0.5f), Size(w / 6f, h * 0.3f))
+                    val n = 6
+                    val clip = androidx.compose.ui.graphics.Path().apply { addRect(androidx.compose.ui.geometry.Rect(0f, h * 0.12f, w, h * 0.6f)) }
+                    clipPath(clip) {
+                        for (k in 0 until n) drawRect(awningStripe(item.id, k), Offset(w * k / n, h * 0.12f), Size(w / n + 1f, h * 0.48f))
+                        awningPattern(item.id, 0f, h * 0.12f, w, h * 0.48f)
                     }
+                    for (k in 0 until n) drawArc(awningStripe(item.id, k), 0f, 180f, true, Offset(w * k / n, h * 0.45f), Size(w / n, h * 0.3f))
+                    drawRect(Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0x14000000)), h * 0.12f, h * 0.6f), Offset(0f, h * 0.12f), Size(w, h * 0.48f))
                 }
+                Slot.SIGN -> drawSign(item.id, Offset(w * 0.04f, h * 0.24f), Size(w * 0.92f, h * 0.5f), 1.2f, tm)
                 Slot.LIGHTS -> {
-                    drawLine(Color(0xFF6E5A4A), Offset(0f, h * 0.3f), Offset(w, h * 0.3f), 2.dp.toPx())
-                    if (item.id == "lights:none") drawLine(C.InkSoft, Offset(w * 0.3f, h * 0.2f), Offset(w * 0.7f, h * 0.8f), 4.dp.toPx(), StrokeCap.Round)
-                    else {
-                        val rainbow = listOf(Color(0xFFFF6B6B), Color(0xFFFFC94A), Color(0xFF6BD68A), Color(0xFF6BB8FF), Color(0xFFC08BFF))
-                        for (k in 0 until 6) {
-                            val col = if (item.id == "lights:rainbow") rainbow[k % 5] else Color(0xFFFFE08A)
-                            val p = Offset(w * (k + 0.5f) / 6f, h * 0.45f + (k % 2) * h * 0.08f)
-                            drawCircle(col.copy(alpha = 0.35f), w * 0.07f, p); drawCircle(col, w * 0.035f, p)
-                        }
-                    }
+                    if (item.id == "lights:none") {
+                        drawLine(Color(0xFF6E5A4A), Offset(0f, h * 0.3f), Offset(w, h * 0.3f), 2.dp.toPx())
+                        drawLine(C.InkSoft, Offset(w * 0.3f, h * 0.15f), Offset(w * 0.7f, h * 0.8f), 4.dp.toPx(), StrokeCap.Round)
+                    } else if (item.id == "lights:lantern") drawStallLights(item.id, -w * 0.02f, w * 1.04f, h * 0.08f, w * 3.2f, h * 3f, 1.1f, 4)
+                    else drawStallLights(item.id, w * 0.06f, w * 0.88f, h * 0.36f, w * 4.6f, h * 4f, 1.1f, 4)
                 }
-                Slot.FRIEND -> when (item.id) {
-                    "friend:snowman" -> {
-                        drawCircle(Color(0xFFF4F6FF), h * 0.28f, Offset(w / 2, h * 0.7f)); drawCircle(Color(0xFFFAFBFF), h * 0.2f, Offset(w / 2, h * 0.32f))
-                        drawCircle(Color(0xFF2B2B2B), h * 0.025f, Offset(w / 2 - h * 0.06f, h * 0.3f)); drawCircle(Color(0xFF2B2B2B), h * 0.025f, Offset(w / 2 + h * 0.06f, h * 0.3f))
-                        drawCircle(Color(0xFFFF8A3D), h * 0.03f, Offset(w / 2, h * 0.36f))
-                    }
-                    "friend:cat" -> drawAnimal(Animal.CAT, Offset(w / 2, h), h, Mood.HAPPY)
-                    "friend:tree" -> for (k in 0 until 3) {
-                        val tw = h * (0.8f - k * 0.2f); val y = h * (0.95f - k * 0.27f)
-                        drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w / 2 - tw / 2, y); lineTo(w / 2 + tw / 2, y); lineTo(w / 2, y - h * 0.38f); close() }, Color(0xFF2E9E62))
-                    }
-                    else -> drawCircle(C.Line, h * 0.3f, Offset(w / 2, h / 2), style = Stroke(3.dp.toPx()))
-                }
+                Slot.FRIEND -> friendIcon(item.id, w, h)
                 else -> {}
             }
         }
+    }
+}
+
+/** 가게 친구 아이콘 */
+private fun DrawScope.friendIcon(id: String, w: Float, h: Float) {
+    val mid = Offset(w / 2, h)
+    when (id) {
+        "friend:snowman" -> {
+            drawCircle(Color(0xFFF4F6FF), h * 0.28f, Offset(w / 2, h * 0.7f)); drawCircle(Color(0xFFFAFBFF), h * 0.2f, Offset(w / 2, h * 0.32f))
+            drawCircle(Color(0x22000000), h * 0.28f, Offset(w / 2, h * 0.7f), style = Stroke(1.dp.toPx()))
+            drawCircle(Color(0xFF2B2B2B), h * 0.025f, Offset(w / 2 - h * 0.06f, h * 0.3f)); drawCircle(Color(0xFF2B2B2B), h * 0.025f, Offset(w / 2 + h * 0.06f, h * 0.3f))
+            drawCircle(Color(0xFFFF8A3D), h * 0.03f, Offset(w / 2, h * 0.36f))
+            drawRoundRect(Color(0xFFE8455F), Offset(w / 2 - h * 0.18f, h * 0.47f), Size(h * 0.36f, h * 0.07f), CornerRadius(h * 0.03f))
+        }
+        "friend:cat" -> drawAnimal(Animal.CAT, mid, h, Mood.HAPPY)
+        "friend:puppy" -> drawAnimal(Animal.DOG, mid, h, Mood.HAPPY)
+        "friend:penguins" -> {
+            drawAnimal(Animal.PENGUIN, Offset(w * 0.4f, h), h * 0.95f, Mood.HAPPY)
+            drawAnimal(Animal.PENGUIN, Offset(w * 0.66f, h), h * 0.7f, Mood.NORMAL)
+        }
+        "friend:tree" -> {
+            drawRect(Color(0xFF7A4A2A), Offset(w / 2 - h * 0.05f, h * 0.82f), Size(h * 0.1f, h * 0.18f))
+            for (k in 0 until 3) {
+                val tw = h * (0.8f - k * 0.2f); val y = h * (0.86f - k * 0.25f)
+                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w / 2 - tw / 2, y); lineTo(w / 2 + tw / 2, y); lineTo(w / 2, y - h * 0.36f); close() }, Color(0xFF2E9E62))
+            }
+            val cols = listOf(Color(0xFFFF6B6B), Color(0xFFFFC94A), Color(0xFF6BB8FF))
+            for (k in 0 until 5) drawCircle(cols[k % 3], h * 0.035f, Offset(w / 2 + (k % 3 - 1) * h * 0.12f, h * (0.75f - (k / 3) * 0.22f)))
+            drawPath(io.github.poohcjs.bungeoppang.ui.starPath(Offset(w / 2, h * 0.12f), h * 0.1f), Color(0xFFFFD34D))
+        }
+        "friend:lamp" -> {
+            drawRect(Color(0xFF2E3446), Offset(w / 2 - h * 0.03f, h * 0.3f), Size(h * 0.06f, h * 0.68f))
+            drawCircle(Brush.radialGradient(listOf(Color(0xAAFFE29A), Color.Transparent), Offset(w / 2, h * 0.25f), h * 0.45f), h * 0.45f, Offset(w / 2, h * 0.25f))
+            drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w / 2 - h * 0.14f, h * 0.14f); lineTo(w / 2 + h * 0.14f, h * 0.14f); lineTo(w / 2 + h * 0.1f, h * 0.36f); lineTo(w / 2 - h * 0.1f, h * 0.36f); close() }, Color(0xFFFFE9A8))
+            drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w / 2 - h * 0.18f, h * 0.14f); lineTo(w / 2, h * 0.02f); lineTo(w / 2 + h * 0.18f, h * 0.14f); close() }, Color(0xFF2E3446))
+        }
+        "friend:balloons" -> {
+            val cols = listOf(Color(0xFFFF6B8B), Color(0xFFFFC94A), Color(0xFF6BB8FF), Color(0xFF7ED68A))
+            cols.forEachIndexed { k, col ->
+                val c = Offset(w / 2 + (k - 1.5f) * h * 0.26f, h * (0.26f + (k % 2) * 0.12f))
+                drawLine(Color(0xAA8A7A6A), Offset(c.x, c.y + h * 0.16f), Offset(w / 2, h * 0.98f), 1.dp.toPx())
+                drawOval(Brush.radialGradient(listOf(lerp(col, Color.White, 0.45f), col), c - Offset(h * 0.05f, h * 0.06f), h * 0.2f), Offset(c.x - h * 0.13f, c.y - h * 0.17f), Size(h * 0.26f, h * 0.33f))
+            }
+        }
+        "friend:flowers" -> {
+            val pw = h * 0.45f; val base = Offset(w / 2, h * 0.98f)
+            drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(base.x - pw / 2, base.y - pw * 0.9f); lineTo(base.x + pw / 2, base.y - pw * 0.9f); lineTo(base.x + pw * 0.38f, base.y); lineTo(base.x - pw * 0.38f, base.y); close() }, Color(0xFFC8683A))
+            for (k in 0 until 5) { val a = -PI.toFloat() / 2 + (k - 2) * 0.45f; drawLine(Color(0xFF2E9E62), Offset(base.x, base.y - pw * 0.9f), Offset(base.x + cos(a) * pw * 0.8f, base.y - pw * 0.9f + sin(a) * pw * 0.8f), pw * 0.12f, StrokeCap.Round) }
+            val fc = Offset(base.x, base.y - pw * 1.65f)
+            for (k in 0 until 6) { val a = k * PI.toFloat() / 3 + 0.3f; drawOval(Color(0xFFE53935), Offset(fc.x + cos(a) * pw * 0.3f - pw * 0.2f, fc.y + sin(a) * pw * 0.3f - pw * 0.13f), Size(pw * 0.4f, pw * 0.26f)) }
+            drawCircle(Color(0xFFFFD34D), pw * 0.12f, fc)
+        }
+        else -> drawCircle(C.Line, h * 0.3f, Offset(w / 2, h / 2), style = Stroke(3.dp.toPx()))
     }
 }
 

@@ -107,6 +107,7 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
         StallScene(
             Modifier.fillMaxSize(), t, store.equipped(Slot.AWNING), store.equipped(Slot.LIGHTS), store.equipped(Slot.FRIEND),
             keeper = keeper, keeperFace = listOf(Face.HAPPY, Face.CHEER, Face.WOW)[face], hat = store.equipped(Slot.HAT), lift = jump.value,
+            sign = store.equipped(Slot.SIGN),
         )
 
         // 가게 주인 (계산대 뒤). 누르면 폴짝 뛰며 말한다

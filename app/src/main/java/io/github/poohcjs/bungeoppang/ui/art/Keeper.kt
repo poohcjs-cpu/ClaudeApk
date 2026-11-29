@@ -194,8 +194,6 @@ private fun DrawScope.girlFrontHair(hair: Color) {
     drawPath(p, Brush.verticalGradient(listOf(hair.lt(0.2f), hair, hair.dk(0.86f)), 11f, 47f))
     drawPath(p, hair.dk(0.65f), style = Stroke(1.5f, join = StrokeJoin.Round))
     drawPath(Path().apply { moveTo(30f, 19f); quadraticTo(46f, 10f, 64f, 15f) }, hair.lt(0.45f).copy(alpha = 0.7f), style = Stroke(3f, cap = StrokeCap.Round))
-    // 붕어빵 머리핀
-    drawFish(Offset(61f, 18f), 15f, 0.95f)
 }
 
 private fun DrawScope.catEars(fur: Color) {
@@ -342,6 +340,122 @@ private fun DrawScope.keeperHat(k: Keeper, hat: String) {
             drawCircle(Color(0x14000000), 15f, Offset(50f, -4f), style = Stroke(1f))
             drawRoundRect(Color(0xFFEDEFF4), Offset(27f, 20f), Size(46f, 9f), CornerRadius(3f))
         }
+        "hat:flower" -> {
+            val c = Offset(69f, 21f)
+            for (k in 0 until 2) drawOval(Color(0xFF5FB86B), Offset(c.x - 9f + k * 9f, c.y + 3f), Size(9f, 5f))
+            for (k in 0 until 5) {
+                val a = k * 2f * PI.toFloat() / 5f - PI.toFloat() / 2
+                drawCircle(Color(0xFFFFD34D), 4.4f, c + angle(a * 180f / PI.toFloat()) * 4.6f)
+                drawCircle(Color(0xFFF2B724), 4.4f, c + angle(a * 180f / PI.toFloat()) * 4.6f, style = Stroke(0.8f))
+            }
+            drawCircle(Color(0xFFFF8A3D), 3.2f, c)
+            drawCircle(Color(0x88FFFFFF), 1.1f, c - Offset(1f, 1f))
+        }
+        "hat:starpin" -> {
+            val c = Offset(69f, 21f)
+            drawPath(io.github.poohcjs.bungeoppang.ui.starPath(c, 8f), Brush.radialGradient(listOf(Color(0xFFFFF3A8), Color(0xFFF5B92E)), c - Offset(2f, 2f), 10f))
+            drawPath(io.github.poohcjs.bungeoppang.ui.starPath(c, 8f), Color(0xFFD08626), style = Stroke(1f, join = StrokeJoin.Round))
+            sparkle(Offset(78f, 13f), 2.6f)
+        }
+        "hat:earmuff" -> {
+            drawArc(Color(0xFFE8574B), 180f, 180f, false, Offset(22f, 12f), Size(56f, 60f), style = Stroke(4f, cap = StrokeCap.Round))
+            for (x in listOf(22f, 78f)) {
+                val c = Offset(x, 44f)
+                drawCircle(Color(0xFFF7E3E3), 10f, c)
+                for (k in 0 until 8) drawCircle(Color.White, 3.6f, c + angle(k * 45f) * 7f)
+                drawCircle(Color(0xFFFFD6DE), 6f, c)
+                drawCircle(Color(0x22000000), 10.5f, c, style = Stroke(0.8f))
+            }
+        }
+        "hat:glasses", "hat:heartglass" -> {
+            val heartStyle = hat == "hat:heartglass"
+            val frame = if (heartStyle) Color(0xFFE84A8A) else Color(0xFF3A2A22)
+            for (x in listOf(39f, 61f)) {
+                if (heartStyle) {
+                    val c = Offset(x, 45f)
+                    heart(c, 8.5f, Color(0x99FF7FB4))
+                    drawPath(Path().apply {
+                        moveTo(c.x, c.y + 8.5f * 0.9f)
+                        cubicTo(c.x - 8.5f * 1.6f, c.y - 8.5f * 0.2f, c.x - 8.5f * 0.6f, c.y - 8.5f * 1.3f, c.x, c.y - 8.5f * 0.4f)
+                        cubicTo(c.x + 8.5f * 0.6f, c.y - 8.5f * 1.3f, c.x + 8.5f * 1.6f, c.y - 8.5f * 0.2f, c.x, c.y + 8.5f * 0.9f); close()
+                    }, frame, style = Stroke(1.8f, join = StrokeJoin.Round))
+                } else {
+                    drawCircle(Color(0x22BFE6FF), 8.6f, Offset(x, 44f))
+                    drawCircle(frame, 8.6f, Offset(x, 44f), style = Stroke(1.8f))
+                    drawArc(Color(0x99FFFFFF), 200f, 60f, false, Offset(x - 6f, 38f), Size(12f, 12f), style = Stroke(1.4f, cap = StrokeCap.Round))
+                }
+            }
+            drawLine(frame, Offset(47.5f, 43f), Offset(52.5f, 43f), 1.8f, StrokeCap.Round)
+            drawLine(frame, Offset(30.4f, 42f), Offset(23.5f, 40f), 1.6f, StrokeCap.Round)
+            drawLine(frame, Offset(69.6f, 42f), Offset(76.5f, 40f), 1.6f, StrokeCap.Round)
+        }
+        "hat:bowtie" -> {
+            val c = Offset(50f, 74f); val col = Color(0xFFE84A5F)
+            drawPath(Path().apply { moveTo(c.x, c.y); lineTo(c.x - 10f, c.y - 5.5f); quadraticTo(c.x - 12f, c.y, c.x - 10f, c.y + 5.5f); close() }, col)
+            drawPath(Path().apply { moveTo(c.x, c.y); lineTo(c.x + 10f, c.y - 5.5f); quadraticTo(c.x + 12f, c.y, c.x + 10f, c.y + 5.5f); close() }, col)
+            for (sx in listOf(-1f, 1f)) drawCircle(Color(0x66FFFFFF), 1.2f, c + Offset(sx * 6f, -1.5f))
+            drawRoundRect(Color(0xFFB8304A), Offset(c.x - 3f, c.y - 3.5f), Size(6f, 7f), CornerRadius(2f))
+        }
+        "hat:scarf" -> {
+            val col = Color(0xFFD9483B)
+            val band = Path().apply {
+                moveTo(33f, 64f); quadraticTo(50f, 76f, 67f, 64f); quadraticTo(70f, 68f, 68f, 72.5f)
+                quadraticTo(50f, 84f, 32f, 72.5f); quadraticTo(30f, 68f, 33f, 64f); close()
+            }
+            drawPath(band, Brush.verticalGradient(listOf(col.lt(0.15f), col, col.dk(0.85f)), 64f, 80f))
+            for (x in listOf(40f, 50f, 60f)) drawLine(Color(0x55FFF1E0), Offset(x, 68f + (if (x == 50f) 6f else 3f)), Offset(x, 76f + (if (x == 50f) 4f else 0f)), 1.4f)
+            drawPath(Path().apply { moveTo(34f, 68.5f); quadraticTo(50f, 80.5f, 66f, 68.5f) }, Color(0x55FFF1E0), style = Stroke(1.4f))
+            val tail = Path().apply { moveTo(37f, 74f); lineTo(45f, 76f); lineTo(43.5f, 91f); lineTo(35.5f, 89.5f); close() }
+            drawPath(tail, Brush.verticalGradient(listOf(col, col.dk(0.82f)), 74f, 92f))
+            drawLine(Color(0x55FFF1E0), Offset(36.5f, 82f), Offset(44f, 83.4f), 1.4f)
+            for (k in 0 until 4) drawLine(col.dk(0.75f), Offset(36f + k * 2.3f, 90f + k * 0.3f), Offset(35.6f + k * 2.3f, 93f + k * 0.3f), 1.1f, StrokeCap.Round)
+            drawPath(band, col.dk(0.66f), style = Stroke(1f))
+        }
+        "hat:beret" -> {
+            withTransform({ rotate(-12f, Offset(50f, 18f)) }) {
+                val c = Color(0xFFC0392B)
+                drawOval(Brush.radialGradient(listOf(c.lt(0.2f), c, c.dk(0.85f)), Offset(42f, 10f), 30f), Offset(20f, 4f), Size(58f, 26f))
+                drawOval(c.dk(0.7f), Offset(20f, 4f), Size(58f, 26f), style = Stroke(1.2f))
+                drawRoundRect(c.dk(0.8f), Offset(47f, -1f), Size(4f, 7f), CornerRadius(2f))
+                drawArc(Color(0x33FFFFFF), 200f, 80f, false, Offset(26f, 8f), Size(40f, 16f), style = Stroke(2f, cap = StrokeCap.Round))
+            }
+        }
+        "hat:santa" -> {
+            val red = Color(0xFFE53935)
+            drawPath(Path().apply { moveTo(23f, 28f); cubicTo(26f, 2f, 54f, -6f, 82f, 2f); quadraticTo(84f, 12f, 76f, 16f); quadraticTo(74f, 22f, 77f, 28f); close() },
+                Brush.verticalGradient(listOf(red.lt(0.15f), red.dk(0.85f)), -4f, 28f))
+            drawPath(Path().apply { moveTo(23f, 28f); cubicTo(26f, 2f, 54f, -6f, 82f, 2f) }, red.dk(0.7f), style = Stroke(1f))
+            drawRoundRect(Brush.verticalGradient(listOf(Color.White, Color(0xFFE3E7F0)), 23f, 34f), Offset(20f, 24f), Size(60f, 10f), CornerRadius(5f))
+            for (k in 0 until 6) drawCircle(Color.White, 2.6f, Offset(23f + k * 10.8f, 25f + (k % 2) * 1.5f))
+            drawCircle(Color.White, 6f, Offset(84f, 4f))
+            drawCircle(Color(0x22000000), 6f, Offset(84f, 4f), style = Stroke(0.8f))
+        }
+        "hat:antler" -> {
+            val brown = Color(0xFF8A5A30)
+            drawArc(brown.dk(0.9f), 200f, 140f, false, Offset(24f, 14f), Size(52f, 40f), style = Stroke(2.6f, cap = StrokeCap.Round))
+            for (sx in listOf(-1f, 1f)) {
+                val b = Offset(50f + sx * 15f, 18f)
+                val tip = Offset(50f + sx * 24f, -6f)
+                drawLine(brown, b, tip, 4f, StrokeCap.Round)
+                drawLine(brown, Offset(50f + sx * 19f, 7f), Offset(50f + sx * 29f, 3f), 3.4f, StrokeCap.Round)
+                drawLine(brown, Offset(50f + sx * 22f, 0f), Offset(50f + sx * 17f, -6f), 3f, StrokeCap.Round)
+            }
+            // 반짝이는 빨간 코
+            drawCircle(Color(0x55FF4D4D), 6.5f, Offset(50f, 51f))
+            drawCircle(Color(0xFFE8343A), 4.2f, Offset(50f, 51f))
+            drawCircle(Color(0xAAFFFFFF), 1.3f, Offset(48.6f, 49.6f))
+        }
+        "hat:tiara" -> {
+            val silver = Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFC9D2E6)), 4f, 22f)
+            val p = Path().apply {
+                moveTo(30f, 22f); quadraticTo(50f, 15f, 70f, 22f); lineTo(66f, 14f); lineTo(58f, 16f); lineTo(50f, 4f); lineTo(42f, 16f); lineTo(34f, 14f); close()
+            }
+            drawPath(p, silver)
+            drawPath(p, Color(0xFF9AA6C2), style = Stroke(1f, join = StrokeJoin.Round))
+            drawCircle(Color(0xFFFF6FA6), 2.8f, Offset(50f, 12f)); drawCircle(Color(0xAAFFFFFF), 0.9f, Offset(49.2f, 11.2f))
+            drawCircle(Color(0xFF6BC4FF), 1.9f, Offset(41f, 18f)); drawCircle(Color(0xFF6BC4FF), 1.9f, Offset(59f, 18f))
+            sparkle(Offset(56f, 4f), 2.6f)
+        }
         "hat:crown" -> {
             val g = Brush.verticalGradient(listOf(Color(0xFFFFE27A), Color(0xFFF0A92B)), -6f, 18f)
             val p = Path().apply { moveTo(36f, 18f); lineTo(33f, 0f); lineTo(42f, 8f); lineTo(50f, -6f); lineTo(58f, 8f); lineTo(67f, 0f); lineTo(64f, 18f); close() }
@@ -351,11 +465,17 @@ private fun DrawScope.keeperHat(k: Keeper, hat: String) {
     }
 }
 
+/** 머리 위로 솟는 정도 (칸에 다 들어가게) */
+fun accessoryTop(k: Keeper, hat: String): Float = maxOf(
+    when (hat) { "hat:chef" -> 20f; "hat:antler" -> 9f; "hat:crown" -> 7f; "hat:santa" -> 5f; "hat:beanie" -> 5f; else -> 0f },
+    if (k == Keeper.RABBIT) 22f else 4f,
+)
+
 /** 가게 주인 그림 (칸에 맞춰) */
 @Composable
 fun KeeperArt(k: Keeper, modifier: Modifier, face: Face = Face.HAPPY, hat: String = "") {
     Canvas(modifier) {
-        val h = minOf(size.height, size.width * 1.1f) * (if (hat == "hat:chef" || hat == "hat:crown" || k == Keeper.RABBIT) 0.86f else 0.96f)
+        val h = minOf(size.height, size.width * 1.1f) * 110f / (110f + accessoryTop(k, hat))
         drawKeeper(k, Offset(size.width / 2, size.height), h, face, hat)
     }
 }

@@ -47,7 +47,49 @@ fun awningColor(id: String): Color = when (id) {
     "awning:green" -> Color(0xFF34B27D)
     "awning:pink" -> Color(0xFFFF7FA6)
     "awning:yellow" -> Color(0xFFF5B92E)
+    "awning:purple" -> Color(0xFF9B6CF0)
+    "awning:mint" -> Color(0xFF2EC4B6)
+    "awning:dots" -> Color(0xFFFF7FA6)
+    "awning:star" -> Color(0xFF2B3A7E)
+    "awning:rainbow" -> Color(0xFFFF6B6B)
     else -> Color(0xFFEB5043)
+}
+
+private val RAINBOW = listOf(Color(0xFFFF6B6B), Color(0xFFFF9F43), Color(0xFFFFD34D), Color(0xFF5FD38D), Color(0xFF4FB3FF), Color(0xFF6C7CFF), Color(0xFFC08BFF))
+
+/** 차양 줄 하나의 색 (줄무늬·물방울·밤하늘·무지개) */
+fun awningStripe(id: String, k: Int): Color = when (id) {
+    "awning:rainbow" -> RAINBOW[k % RAINBOW.size]
+    "awning:dots" -> Color(0xFFFF7FA6)
+    "awning:star" -> if (k % 2 == 0) Color(0xFF2B3A7E) else Color(0xFF3E52A3)
+    else -> if (k % 2 == 0) awningColor(id) else Color(0xFFFFF6E8)
+}
+
+/** 차양 위 무늬 (물방울·별): 차양 모양으로 잘린 안쪽에서 부른다 */
+fun DrawScope.awningPattern(id: String, left: Float, top: Float, w: Float, h: Float) {
+    when (id) {
+        "awning:dots" -> {
+            val r = h * 0.13f
+            var row = 0
+            var y = top + h * 0.22f
+            while (y < top + h + r) {
+                var x = left + (if (row % 2 == 0) 0f else r * 2.2f)
+                while (x < left + w + r) { drawCircle(Color(0xFFFFF6E8), r, Offset(x, y)); x += r * 4.4f }
+                y += r * 2.6f; row++
+            }
+        }
+        "awning:star" -> {
+            val r = h * 0.14f
+            var k = 0
+            var x = left + r
+            while (x < left + w) {
+                val y = top + h * (if (k % 2 == 0) 0.32f else 0.7f)
+                drawPath(io.github.poohcjs.bungeoppang.ui.starPath(Offset(x, y), r), Color(0xFFFFD34D))
+                x += r * 2.8f; k++
+            }
+        }
+        else -> {}
+    }
 }
 
 private class Flake(val x: Float, val y: Float, val speed: Float, val r: Float, val phase: Float)
@@ -71,6 +113,8 @@ fun StallScene(
     hat: String = "",
     /** 폴짝 뛰는 높이 (0~1) */
     lift: Float = 0f,
+    /** 간판 모양 */
+    sign: String = "sign:wood",
 ) {
     val tm = rememberTextMeasurer()
     val warmSeason = season == Clue.SUMMER || season == Clue.SPRING
@@ -143,7 +187,7 @@ fun StallScene(
             val c = Offset(x * W, y * H); val r = W * (0.02f + k * 0.035f)
             drawCircle(Brush.radialGradient(listOf(Color(0xFFFFD58A).copy(alpha = a), Color.Transparent), c, r), r, c)
         }
-        stall(W, H, t, awning, lights, tm, keeper, keeperFace, hat, lift, snowGround)
+        stall(W, H, t, awning, lights, tm, keeper, keeperFace, hat, lift, snowGround, sign)
         friendArt(friend, W, H, t)
 
         // ── 눈송이 / 빗줄기 ──
@@ -167,6 +211,7 @@ fun StallScene(
 private fun DrawScope.stall(
     W: Float, H: Float, t: Float, awning: String, lights: String, tm: androidx.compose.ui.text.TextMeasurer,
     keeper: io.github.poohcjs.bungeoppang.game.Keeper?, keeperFace: Face, hat: String, lift: Float, snowCap: Boolean = true,
+    sign: String = "sign:wood",
 ) {
     val sw = W * 0.8f
     val sx = (W - sw) / 2
@@ -250,7 +295,6 @@ private fun DrawScope.stall(
     drawFish(Offset(trayL.x + sw * 0.13f, trayL.y - fw * 0.55f), fw, 0.98f, flip = true)
     drawFish(Offset(trayL.x + sw * 0.07f, trayL.y - fw * 0.95f), fw, 1.1f)
     // ── 차양 ──
-    val ac = awningColor(awning)
     val aw = sw * 1.1f
     val ax = (W - aw) / 2
     val stripes = 8
@@ -258,15 +302,16 @@ private fun DrawScope.stall(
     clipPath(top) {
         for (k in 0 until stripes) {
             val x0 = ax + aw * k / stripes
-            drawRect(if (k % 2 == 0) ac else Color(0xFFFFF6E8), Offset(x0 - aw * 0.05f, awnTop), Size(aw / stripes + aw * 0.1f, awnBot - awnTop))
+            drawRect(awningStripe(awning, k), Offset(x0 - aw * 0.05f, awnTop), Size(aw / stripes + aw * 0.1f, awnBot - awnTop))
         }
+        awningPattern(awning, ax, awnTop, aw, awnBot - awnTop)
         drawRect(Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0x22000000)), awnTop, awnBot), Offset(ax, awnTop), Size(aw, awnBot - awnTop))
     }
     // 물결 끝단
     val sc = aw / stripes
     for (k in 0 until stripes) {
         val c = Offset(ax + sc * (k + 0.5f), awnBot)
-        drawArc(if (k % 2 == 0) ac else Color(0xFFFFF6E8), 0f, 180f, true, c - Offset(sc / 2, sc * 0.42f), Size(sc, sc * 0.84f))
+        drawArc(awningStripe(awning, k), 0f, 180f, true, c - Offset(sc / 2, sc * 0.42f), Size(sc, sc * 0.84f))
     }
     drawLine(Color(0x22000000), Offset(ax, awnBot), Offset(ax + aw, awnBot), 1f * density)
     if (snowCap) {
@@ -276,38 +321,145 @@ private fun DrawScope.stall(
         drawRoundRect(Color(0x33A9B4D8), Offset(sx + sw * 0.01f, y + H * 0.003f), Size(sw * 0.98f, H * 0.003f), CornerRadius(H * 0.002f))
     }
     // 전구
-    if (lights != "lights:none" && lights.isNotEmpty()) {
-        val rainbow = listOf(Color(0xFFFF6B6B), Color(0xFFFFC94A), Color(0xFF6BD68A), Color(0xFF6BB8FF), Color(0xFFC08BFF))
-        for (k in 0..stripes * 2) {
-            val x = ax + aw * k / (stripes * 2f)
-            val y = awnBot + sc * 0.42f + sin(k * PI.toFloat() / 2) * H * 0.006f + H * 0.008f
-            val on = 0.55f + 0.45f * (0.5f + 0.5f * sin(t * 3f + k * 1.3f))
-            val col = if (lights == "lights:rainbow") rainbow[k % rainbow.size] else Color(0xFFFFE08A)
-            drawCircle(col.copy(alpha = 0.35f * on), W * 0.022f, Offset(x, y))
-            drawCircle(lerp(col, Color.White, 0.3f * on), W * 0.009f, Offset(x, y))
-        }
-    }
+    if (lights != "lights:none" && lights.isNotEmpty()) drawStallLights(lights, ax, aw, awnBot + sc * 0.42f + H * 0.008f, W, H, t, stripes * 2)
     // ── 간판 ──
     val signW = W * 0.62f; val signH = H * 0.08f
     val signL = Offset((W - signW) / 2, awnTop - signH - H * 0.006f)
-    drawRoundRect(Color(0x55000000), signL + Offset(0f, 4f), Size(signW, signH), CornerRadius(signH * 0.35f))
-    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF9C5B2E), Color(0xFF6E3C1C)), signL.y, signL.y + signH), signL, Size(signW, signH), CornerRadius(signH * 0.35f))
-    drawRoundRect(Color(0xFFFFD27A), signL + Offset(5f, 5f), Size(signW - 10f, signH - 10f), CornerRadius(signH * 0.3f), style = Stroke(2.2f * density))
-    val title = TextStyle(fontFamily = Jua, fontSize = (signH * 0.5f / density).sp, color = Color(0xFFFFF1C9))
-    val tl = tm.measure("붕어빵", title)
-    val tp = Offset(signL.x + (signW - tl.size.width) / 2, signL.y + (signH - tl.size.height) / 2)
-    drawText(tm.measure("붕어빵", title.copy(color = Color(0xFF3A1E0C))), topLeft = tp + Offset(0f, 3f))
-    drawText(tl, topLeft = tp)
-    if (snowCap) {
-        drawRoundRect(Color(0xFFF7F9FF), Offset(signL.x + signW * 0.04f, signL.y - H * 0.007f), Size(signW * 0.92f, H * 0.012f), CornerRadius(H * 0.006f))
-        for (k in 0 until 6) drawCircle(Color(0xFFF7F9FF), H * (0.007f + (k % 2) * 0.003f), Offset(signL.x + signW * (0.1f + k * 0.16f), signL.y - H * 0.005f))
-    }
-    val sfw = signH * 0.95f
-    drawFish(Offset(signL.x + signW * 0.05f, signL.y + signH / 2 - sfw * 0.3f), sfw, 1f, flip = true)
-    drawFish(Offset(signL.x + signW * 0.95f - sfw, signL.y + signH / 2 - sfw * 0.3f), sfw, 1f)
     // 간판 줄
     drawLine(C.WoodDeep, Offset(signL.x + signW * 0.2f, signL.y + signH), Offset(signL.x + signW * 0.2f, awnTop), 2f * density)
     drawLine(C.WoodDeep, Offset(signL.x + signW * 0.8f, signL.y + signH), Offset(signL.x + signW * 0.8f, awnTop), 2f * density)
+    drawSign(sign, signL, Size(signW, signH), t, tm)
+    if (snowCap && sign != "sign:cloud") {
+        drawRoundRect(Color(0xFFF7F9FF), Offset(signL.x + signW * 0.04f, signL.y - H * 0.007f), Size(signW * 0.92f, H * 0.012f), CornerRadius(H * 0.006f))
+        for (k in 0 until 6) drawCircle(Color(0xFFF7F9FF), H * (0.007f + (k % 2) * 0.003f), Offset(signL.x + signW * (0.1f + k * 0.16f), signL.y - H * 0.005f))
+    }
+}
+
+/** 차양 아래 전구 줄 (모양: 동그라미·별·하트·눈송이·무지개, 또는 종이 등불) */
+fun DrawScope.drawStallLights(lights: String, ax: Float, aw: Float, y0: Float, W: Float, H: Float, t: Float, n: Int) {
+    if (lights == "lights:lantern") {
+        for (k in 0 until 4) {
+            val x = ax + aw * (0.14f + k * 0.24f)
+            val sway = sin(t * 1.3f + k) * W * 0.004f
+            val c = Offset(x + sway, y0 + H * 0.035f)
+            val lw = W * 0.055f; val lh = W * 0.07f
+            drawLine(Color(0xFF4A2C17), Offset(x, y0 - H * 0.01f), c - Offset(0f, lh / 2), 1.2f * density)
+            drawCircle(Brush.radialGradient(listOf(Color(0x66FFB35A), Color.Transparent), c, lw * 1.6f), lw * 1.6f, c)
+            drawOval(Brush.horizontalGradient(listOf(Color(0xFFC92D2D), Color(0xFFFF5A45), Color(0xFFC92D2D)), c.x - lw / 2, c.x + lw / 2), Offset(c.x - lw / 2, c.y - lh / 2), Size(lw, lh))
+            for (r in listOf(-0.25f, 0f, 0.25f)) drawLine(Color(0x55801515), Offset(c.x + lw * r, c.y - lh * 0.45f), Offset(c.x + lw * r, c.y + lh * 0.45f), 1f * density)
+            drawRect(Color(0xFFFFC94A), Offset(c.x - lw * 0.3f, c.y - lh * 0.56f), Size(lw * 0.6f, lh * 0.1f))
+            drawRect(Color(0xFFFFC94A), Offset(c.x - lw * 0.3f, c.y + lh * 0.46f), Size(lw * 0.6f, lh * 0.1f))
+            drawLine(Color(0xFFFFC94A), Offset(c.x, c.y + lh * 0.56f), Offset(c.x, c.y + lh * 0.85f), 1.6f * density)
+        }
+        return
+    }
+    drawPath(Path().apply {
+        moveTo(ax, y0)
+        for (k in 1..n) quadraticTo(ax + aw * (k - 0.5f) / n, y0 + H * 0.01f, ax + aw * k / n, y0)
+    }, Color(0xFF4A3A2C), style = Stroke(1f * density))
+    for (k in 0..n) {
+        val x = ax + aw * k / n.toFloat()
+        val y = y0 + H * 0.006f
+        val on = 0.55f + 0.45f * (0.5f + 0.5f * sin(t * 3f + k * 1.3f))
+        val col = when (lights) {
+            "lights:rainbow" -> RAINBOW[k % RAINBOW.size]
+            "lights:heart" -> Color(0xFFFF6FA6)
+            "lights:snow" -> Color(0xFFBFE6FF)
+            "lights:star" -> Color(0xFFFFD34D)
+            else -> Color(0xFFFFE08A)
+        }
+        val c = Offset(x, y)
+        drawCircle(col.copy(alpha = 0.32f * on), W * 0.022f, c)
+        val r = W * 0.012f
+        when (lights) {
+            "lights:star" -> drawPath(io.github.poohcjs.bungeoppang.ui.starPath(c, r * 1.25f), lerp(col, Color.White, 0.25f * on))
+            "lights:heart" -> heart(c, r * 1.05f, lerp(col, Color.White, 0.25f * on))
+            "lights:snow" -> for (j in 0 until 3) {
+                val a = j * PI.toFloat() / 3
+                drawLine(lerp(col, Color.White, 0.4f * on), c - Offset(cos(a), sin(a)) * r * 1.3f, c + Offset(cos(a), sin(a)) * r * 1.3f, 1.6f * density, StrokeCap.Round)
+            }
+            else -> drawCircle(lerp(col, Color.White, 0.3f * on), W * 0.009f, c)
+        }
+    }
+}
+
+/** 간판 (나무·칠판·구름·네온·황금). 상점 아이콘에서도 쓴다 */
+fun DrawScope.drawSign(style: String, signL: Offset, ss: Size, t: Float, tm: androidx.compose.ui.text.TextMeasurer) {
+    val signW = ss.width; val signH = ss.height
+    val cr = CornerRadius(signH * 0.35f)
+    fun text(color: Color, shadow: Color?, scale: Float = 0.5f): Pair<androidx.compose.ui.text.TextLayoutResult, Offset> {
+        val st = TextStyle(fontFamily = Jua, fontSize = (signH * scale / density).sp, color = color)
+        val l = tm.measure("붕어빵", st)
+        val p = Offset(signL.x + (signW - l.size.width) / 2, signL.y + (signH - l.size.height) / 2)
+        if (shadow != null) drawText(tm.measure("붕어빵", st.copy(color = shadow)), topLeft = p + Offset(0f, signH * 0.05f))
+        drawText(l, topLeft = p)
+        return l to p
+    }
+    when (style) {
+        "sign:chalk" -> {
+            drawRoundRect(Color(0x55000000), signL + Offset(0f, 4f), ss, cr)
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFD6A26A), Color(0xFFB57A43)), signL.y, signL.y + signH), signL, ss, cr)
+            val inset = signH * 0.12f
+            drawRoundRect(Brush.radialGradient(listOf(Color(0xFF3C6B57), Color(0xFF2A4E40)), signL + Offset(signW / 2, signH / 2), signW * 0.6f),
+                signL + Offset(inset, inset), Size(signW - inset * 2, signH - inset * 2), CornerRadius(signH * 0.2f))
+            text(Color(0xFFF6F3E6), Color(0x55FFFFFF))
+            // 분필 낙서: 하트와 별
+            heart(signL + Offset(signW * 0.86f, signH * 0.5f), signH * 0.15f, Color(0xFFFFB3C8))
+            drawPath(io.github.poohcjs.bungeoppang.ui.starPath(signL + Offset(signW * 0.14f, signH * 0.5f), signH * 0.17f), Color(0xFFFFF2A8), style = Stroke(1.5f * density))
+            drawLine(Color(0x88FFFFFF), signL + Offset(signW * 0.3f, signH * 0.8f), signL + Offset(signW * 0.7f, signH * 0.8f), 1.2f * density, StrokeCap.Round)
+        }
+        "sign:cloud" -> {
+            val c = signL + Offset(signW / 2, signH * 0.55f)
+            val bumps = listOf(Triple(-0.36f, 0.05f, 0.42f), Triple(-0.16f, -0.18f, 0.55f), Triple(0.08f, -0.22f, 0.6f), Triple(0.3f, -0.08f, 0.5f), Triple(0.42f, 0.1f, 0.38f), Triple(-0.44f, 0.18f, 0.3f))
+            for ((dx, dy, r) in bumps) drawCircle(Color(0x33467AB8), signH * r, c + Offset(signW * dx, signH * dy + 4f))
+            drawRoundRect(Color(0x33467AB8), signL + Offset(signW * 0.06f, signH * 0.22f + 4f), Size(signW * 0.88f, signH * 0.72f), CornerRadius(signH * 0.36f))
+            for ((dx, dy, r) in bumps) drawCircle(Color.White, signH * r, c + Offset(signW * dx, signH * dy))
+            drawRoundRect(Color.White, signL + Offset(signW * 0.06f, signH * 0.22f), Size(signW * 0.88f, signH * 0.72f), CornerRadius(signH * 0.36f))
+            drawRoundRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x22467AB8)), signL.y, signL.y + signH), signL + Offset(signW * 0.06f, signH * 0.22f), Size(signW * 0.88f, signH * 0.72f), CornerRadius(signH * 0.36f))
+            val st = TextStyle(fontFamily = Jua, fontSize = (signH * 0.48f / density).sp, color = Color(0xFF4C7BD9))
+            val l = tm.measure("붕어빵", st)
+            drawText(l, topLeft = Offset(signL.x + (signW - l.size.width) / 2, signL.y + signH * 0.58f - l.size.height / 2))
+            heart(signL + Offset(signW * 0.18f, signH * 0.58f), signH * 0.14f, Color(0xFFFF8FB0))
+            heart(signL + Offset(signW * 0.82f, signH * 0.58f), signH * 0.14f, Color(0xFFFF8FB0))
+        }
+        "sign:neon" -> {
+            val flick = if (sin(t * 7.3f) > 0.97f) 0.55f else 1f
+            drawRoundRect(Color(0x55000000), signL + Offset(0f, 4f), ss, cr)
+            drawRoundRect(Color(0xFF17143A), signL, ss, cr)
+            val blue = Color(0xFF4FE3FF)
+            for ((w, a) in listOf(9f to 0.12f, 5f to 0.25f, 2.2f to 1f)) drawRoundRect(blue.copy(alpha = a * flick), signL + Offset(signH * 0.12f, signH * 0.12f), Size(signW - signH * 0.24f, signH * 0.76f), CornerRadius(signH * 0.28f), style = Stroke(w * density))
+            val pink = Color(0xFFFF5FC8)
+            val st = TextStyle(fontFamily = Jua, fontSize = (signH * 0.5f / density).sp, color = pink.copy(alpha = 0.22f * flick))
+            val l = tm.measure("붕어빵", st)
+            val p = Offset(signL.x + (signW - l.size.width) / 2, signL.y + (signH - l.size.height) / 2)
+            for (k in 0 until 8) { val a = k * PI.toFloat() / 4; drawText(l, topLeft = p + Offset(cos(a), sin(a)) * signH * 0.06f) }
+            drawText(tm.measure("붕어빵", st.copy(color = lerp(pink, Color.White, 0.35f).copy(alpha = flick))), topLeft = p)
+            for (x in listOf(0.12f, 0.88f)) drawPath(io.github.poohcjs.bungeoppang.ui.starPath(signL + Offset(signW * x, signH * 0.5f), signH * 0.16f), Color(0xFFFFE45E).copy(alpha = flick))
+        }
+        "sign:gold" -> {
+            drawRoundRect(Color(0x55000000), signL + Offset(0f, 4f), ss, cr)
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFFFF1A8), Color(0xFFF5C542), Color(0xFFD99A1E)), signL.y, signL.y + signH), signL, ss, cr)
+            drawRoundRect(Color(0xFFB97A12), signL, ss, cr, style = Stroke(2f * density))
+            drawRoundRect(Color(0xAAFFFFFF), signL + Offset(5f, 5f), Size(signW - 10f, signH - 10f), CornerRadius(signH * 0.3f), style = Stroke(1.4f * density))
+            text(Color(0xFF6A3A10), Color(0x66FFFFFF))
+            val sfw = minOf(signH * 0.95f, signW * 0.16f)
+            drawFish(Offset(signL.x + signW * 0.05f, signL.y + signH / 2 - sfw * 0.3f), sfw, 1.35f, flip = true)
+            drawFish(Offset(signL.x + signW * 0.95f - sfw, signL.y + signH / 2 - sfw * 0.3f), sfw, 1.35f)
+            for ((k, pos) in listOf(0.03f to -0.1f, 0.97f to 0.0f, 0.5f to -0.22f).withIndex()) {
+                val tw = 0.5f + 0.5f * sin(t * 4f + k * 2f)
+                drawSparkle(signL + Offset(signW * pos.first, signH * (0.1f + pos.second)), tw, Color(0xFFFFF6C8), signH * 0.35f)
+            }
+        }
+        else -> {
+            drawRoundRect(Color(0x55000000), signL + Offset(0f, 4f), ss, cr)
+            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF9C5B2E), Color(0xFF6E3C1C)), signL.y, signL.y + signH), signL, ss, cr)
+            drawRoundRect(Color(0xFFFFD27A), signL + Offset(5f, 5f), Size(signW - 10f, signH - 10f), CornerRadius(signH * 0.3f), style = Stroke(2.2f * density))
+            text(Color(0xFFFFF1C9), Color(0xFF3A1E0C))
+            val sfw = minOf(signH * 0.95f, signW * 0.16f)
+            drawFish(Offset(signL.x + signW * 0.05f, signL.y + signH / 2 - sfw * 0.3f), sfw, 1f, flip = true)
+            drawFish(Offset(signL.x + signW * 0.95f - sfw, signL.y + signH / 2 - sfw * 0.3f), sfw, 1f)
+        }
+    }
 }
 
 private fun DrawScope.friendArt(friend: String, W: Float, H: Float, t: Float) {
@@ -327,6 +479,55 @@ private fun DrawScope.friendArt(friend: String, W: Float, H: Float, t: Float) {
         "friend:cat" -> {
             withTransform({ translate(W * 0.73f, H * StallLayout.COUNTER_Y - H * 0.09f) }) {
                 drawAnimal(Animal.CAT, Offset(W * 0.06f, H * 0.08f), W * 0.12f, if ((t % 6f) < 0.4f) Mood.HAPPY else Mood.NORMAL)
+            }
+        }
+        "friend:puppy" -> {
+            withTransform({ translate(W * 0.73f, H * StallLayout.COUNTER_Y - H * 0.09f) }) {
+                drawAnimal(Animal.DOG, Offset(W * 0.06f, H * 0.08f), W * 0.12f, if ((t % 5f) < 0.5f) Mood.LOVE else Mood.HAPPY)
+            }
+        }
+        "friend:penguins" -> {
+            val hop = maxOf(0f, sin(t * 3f)) * H * 0.008f
+            drawOval(Color(0x22000000), Offset(W * 0.015f, H * 0.785f), Size(W * 0.18f, H * 0.012f))
+            drawAnimal(Animal.PENGUIN, Offset(W * 0.065f, H * 0.79f), W * 0.12f, Mood.HAPPY)
+            drawAnimal(Animal.PENGUIN, Offset(W * 0.15f, H * 0.795f - hop), W * 0.085f, if ((t % 4f) < 2f) Mood.HAPPY else Mood.NORMAL)
+        }
+        "friend:lamp" -> {
+            val x = W * 0.055f
+            drawRect(Color(0xFF2E3446), Offset(x - W * 0.008f, H * 0.36f), Size(W * 0.016f, H * 0.42f))
+            drawRoundRect(Color(0xFF2E3446), Offset(x - W * 0.022f, H * 0.765f), Size(W * 0.044f, H * 0.02f), CornerRadius(W * 0.006f))
+            val lamp = Offset(x, H * 0.34f)
+            drawCircle(Brush.radialGradient(listOf(Color(0x88FFE29A), Color.Transparent), lamp, W * 0.16f), W * 0.16f, lamp)
+            drawPath(Path().apply { moveTo(lamp.x - W * 0.03f, lamp.y - H * 0.02f); lineTo(lamp.x + W * 0.03f, lamp.y - H * 0.02f); lineTo(lamp.x + W * 0.022f, lamp.y + H * 0.03f); lineTo(lamp.x - W * 0.022f, lamp.y + H * 0.03f); close() }, Color(0xFFFFE9A8))
+            drawPath(Path().apply { moveTo(lamp.x - W * 0.04f, lamp.y - H * 0.02f); lineTo(lamp.x, lamp.y - H * 0.045f); lineTo(lamp.x + W * 0.04f, lamp.y - H * 0.02f); close() }, Color(0xFF2E3446))
+            drawRoundRect(Color(0xFFF7F9FF), Offset(lamp.x - W * 0.035f, lamp.y - H * 0.05f), Size(W * 0.07f, H * 0.01f), CornerRadius(H * 0.005f))
+        }
+        "friend:balloons" -> {
+            val knot = Offset(W * 0.14f, H * StallLayout.COUNTER_Y - H * 0.01f)
+            val cols = listOf(Color(0xFFFF6B8B), Color(0xFFFFC94A), Color(0xFF6BB8FF), Color(0xFF7ED68A))
+            cols.forEachIndexed { k, col ->
+                val bob = sin(t * 1.4f + k * 1.7f) * H * 0.006f
+                val c = Offset(W * (0.035f + k * 0.045f), H * (0.34f + (k % 2) * 0.05f) + bob)
+                drawPath(Path().apply { moveTo(knot.x, knot.y); quadraticTo((knot.x + c.x) / 2 + W * 0.02f, (knot.y + c.y) / 2, c.x, c.y + W * 0.035f) }, Color(0xAA8A7A6A), style = Stroke(1f * density))
+                drawOval(Brush.radialGradient(listOf(lerp(col, Color.White, 0.45f), col), c - Offset(W * 0.01f, W * 0.015f), W * 0.05f), Offset(c.x - W * 0.028f, c.y - W * 0.035f), Size(W * 0.056f, W * 0.07f))
+                drawOval(Color(0x88FFFFFF), Offset(c.x - W * 0.016f, c.y - W * 0.026f), Size(W * 0.012f, W * 0.02f))
+            }
+        }
+        "friend:flowers" -> {
+            for ((x, sc) in listOf(W * 0.06f to 1f, W * 0.15f to 0.8f)) {
+                val base = Offset(x, H * 0.785f); val pw = W * 0.06f * sc
+                drawPath(Path().apply { moveTo(base.x - pw / 2, base.y - pw * 0.9f); lineTo(base.x + pw / 2, base.y - pw * 0.9f); lineTo(base.x + pw * 0.38f, base.y); lineTo(base.x - pw * 0.38f, base.y); close() }, Color(0xFFC8683A))
+                drawRect(Color(0xFFB0552C), Offset(base.x - pw * 0.55f, base.y - pw * 1.0f), Size(pw * 1.1f, pw * 0.2f))
+                for (k in 0 until 5) {
+                    val a = -PI.toFloat() / 2 + (k - 2) * 0.45f
+                    drawLine(Color(0xFF2E9E62), Offset(base.x, base.y - pw * 0.9f), Offset(base.x + cos(a) * pw * 0.9f, base.y - pw * 0.9f + sin(a) * pw * 0.9f), pw * 0.14f, StrokeCap.Round)
+                }
+                val fc = Offset(base.x, base.y - pw * 1.75f)
+                for (k in 0 until 6) {
+                    val a = k * PI.toFloat() / 3 + 0.3f
+                    drawOval(Color(0xFFE53935), Offset(fc.x + cos(a) * pw * 0.32f - pw * 0.2f, fc.y + sin(a) * pw * 0.32f - pw * 0.13f), Size(pw * 0.4f, pw * 0.26f))
+                }
+                drawCircle(Color(0xFFFFD34D), pw * 0.12f, fc)
             }
         }
         "friend:tree" -> {

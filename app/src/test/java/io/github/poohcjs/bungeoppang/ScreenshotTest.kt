@@ -209,6 +209,33 @@ class ScreenshotTest {
     @Test fun s71_dayEnd() = shot("71_dayend", "dayend")
     @Test fun s80_shop() = shot("80_shop", "shop", { earn(3000) }) { tap("반짝이 전구"); tap("무지개 전구") }
     @Test fun s81_friends() = shot("81_friends", "friends", decorated)
+    @Test fun s84_shopAccessory() = shot("84_shop_accessory", "shop", { earn(9000) }) { tap("액세서리"); tap("산타 모자") }
+    @Test fun s85_shopSign() = shot("85_shop_sign", "shop", { earn(9000) }) { tap("간판"); tap("네온 간판") }
+    @Test fun s86_shopFriend() = shot("86_shop_friend", "shop", { earn(9000) }) { tap("가게 친구"); tap("아기 펭귄") }
+    @Test fun s87_shopAwning() = shot("87_shop_awning", "shop", { earn(9000) }) { tap("밤하늘 차양") }
+    @Test fun s88_shopLights() = shot("88_shop_lights", "shop", { earn(9000) }) { tap("반짝이 전구"); tap("종이 등불") }
+    @Test fun accessoryGallery() = compose("00_accessories") {
+        Column(Modifier.fillMaxSize().background(C.Cream).padding(4.dp)) {
+            val hats = Shop.items.filter { it.slot == io.github.poohcjs.bungeoppang.game.Slot.HAT }.map { it.id }
+            listOf(io.github.poohcjs.bungeoppang.game.Keeper.GIRL, io.github.poohcjs.bungeoppang.game.Keeper.BOY, io.github.poohcjs.bungeoppang.game.Keeper.CAT, io.github.poohcjs.bungeoppang.game.Keeper.RABBIT).forEach { k ->
+                hats.drop(1).chunked(8).forEach { row -> Row { row.forEach { h -> io.github.poohcjs.bungeoppang.ui.art.KeeperArt(k, Modifier.size(50.dp, 62.dp), Face.HAPPY, h) } } }
+            }
+        }
+    }
+    @Test fun stallGallery() = compose("00_stalls") {
+        Column(Modifier.fillMaxSize().background(C.Cream)) {
+            listOf(
+                listOf("awning:star", "sign:neon", "lights:star", "friend:lamp"),
+                listOf("awning:dots", "sign:cloud", "lights:heart", "friend:balloons"),
+                listOf("awning:rainbow", "sign:gold", "lights:lantern", "friend:penguins"),
+                listOf("awning:mint", "sign:chalk", "lights:snow", "friend:flowers"),
+            ).chunked(2).forEach { row ->
+                Row { row.forEach { (a, sg, l, f) ->
+                    io.github.poohcjs.bungeoppang.ui.art.StallScene(Modifier.size(205.dp, 300.dp), 3.2f, a, l, f, keeper = io.github.poohcjs.bungeoppang.game.Keeper.BEAR, hat = "hat:santa", sign = sg)
+                } }
+            }
+        }
+    }
     @Test fun s82_report() = shot("82_report", "report", {
         repeat(5) { i -> record(Skill.RECIPE, Outcome(if (i % 3 == 0) 2 else 3, 0.8f, "", confidence = 2)) }
         repeat(3) { record(Skill.BAKE, Outcome(2, 0.7f, "")) }
