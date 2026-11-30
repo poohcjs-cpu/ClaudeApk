@@ -123,7 +123,7 @@ fun SpotGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val ratio = task.rows / task.cols.toFloat() * 1.08f
-                    val avail = (maxHeight - 96.dp) / 2
+                    val avail = (maxHeight - 150.dp) / 2
                     val picW: Dp = minOf(maxWidth, avail / ratio)
                     val picH: Dp = picW * ratio
                     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -142,7 +142,7 @@ fun SpotGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                         Box(Modifier.size(picW, picH)) {
                             val marks = if (revealed) found.toSet() + task.diffs.keys else found.toSet()
                             Canvas(Modifier.fillMaxSize()) {
-                                drawShelf(task.cols, task.rows, if (memo > 0) task.before else task.after, marks, hintRow, wrongCell, covered = false)
+                                drawShelf(task.cols, task.rows, task.after, marks, hintRow, wrongCell, covered = memo > 0)
                             }
                             // 칸마다 누를 자리 (그림의 칸과 같은 자리)
                             if (memo <= 0) Column(

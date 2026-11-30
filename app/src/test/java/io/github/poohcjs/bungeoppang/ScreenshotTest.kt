@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -176,6 +177,26 @@ class ScreenshotTest {
     @Test fun s9f_mindMasked() = shot("9f_mind_masked", "play:MIND", lv(Skill.MIND, 14)) { tag("mindf:ok"); wrong("mindc:no") }
     @Test fun s9g_mindSay() = shot("9g_mind_say", "play:MIND", lv(Skill.MIND, 7)) { tag("mindf:ok"); runCatching { tag("mindc:ok") } }
     @Test fun s9h_mindDone() = shot("9h_mind_done", "play:MIND", lv(Skill.MIND, 11)) { tag("mindf:ok"); runCatching { tag("mindc:ok") }; tag("minds:ok"); rule.mainClock.advanceTimeBy(1500) }
+    // 새 가게 일 (같은 문제가 나오게 seed를 정한다)
+    private fun seeded(block: () -> Unit) { io.github.poohcjs.bungeoppang.ui.Auto.seed = 7L; try { block() } finally { io.github.poohcjs.bungeoppang.ui.Auto.seed = null } }
+    @Test fun sa1_spot() = seeded { shot("a1_spot", "play:SPOT", lv(Skill.SPOT, 12)) }
+    @Test fun sa2_spotFound() = seeded { shot("a2_spot_found", "play:SPOT", lv(Skill.SPOT, 6)) { rule.onAllNodesWithTag("spot:ok", useUnmergedTree = true)[0].performClick(); rule.mainClock.advanceTimeBy(300) } }
+    @Test fun sa3_spotMemory() = seeded { shot("a3_spot_memory", "play:SPOT", lv(Skill.SPOT, 24)) }
+    @Test fun sb1_display() = seeded { shot("b1_display", "play:DISPLAY", lv(Skill.DISPLAY, 9)) }
+    @Test fun sb2_displayHidden() = seeded { shot("b2_display_hidden", "play:DISPLAY", lv(Skill.DISPLAY, 24)) { rule.onAllNodesWithTag("sort:no0", useUnmergedTree = true).fetchSemanticsNodes().let { if (it.isNotEmpty()) tag("sort:no0") else tag("sort:no1") } } }
+    @Test fun sc1_regularLearn() = seeded { shot("c1_regular_learn", "play:REGULAR", lv(Skill.REGULAR, 14)) }
+    @Test fun sc2_regularRecall() = seeded { shot("c2_regular_recall", "play:REGULAR", lv(Skill.REGULAR, 7)) { repeat(3) { tag("reg:learned") }; tag("reg:start") } }
+    @Test fun sd1_menu() = seeded { shot("d1_menu", "play:MENU", lv(Skill.MENU, 5)) }
+    @Test fun sd2_menuHint() = seeded { shot("d2_menu_hint", "play:MENU", lv(Skill.MENU, 20)) { wrong("menu:no") } }
+    @Test fun se1_delivery() = seeded { shot("e1_delivery", "play:DELIVERY", lv(Skill.DELIVERY, 4)) }
+    @Test fun se2_deliveryRelative() = seeded { shot("e2_delivery_relative", "play:DELIVERY", lv(Skill.DELIVERY, 21)) { tag("deliv:hint") } }
+    @Test fun se3_deliveryPlan() = seeded { shot("e3_delivery_plan", "play:DELIVERY", lv(Skill.DELIVERY, 12)) { tag("dir:RIGHT"); tag("dir:DOWN") } }
+    @Test fun sf1_calendar() = shot("f1_calendar", "calendar", {
+        decorated(this)
+        listOf(Skill.SPOT, Skill.RECIPE, Skill.MIND, Skill.ORDER, Skill.CHANGE).forEach { record(it, Outcome(3, 1f, "")) }
+    })
+    @Test fun sf2_homeWeekly() = shot("f2_home_weekly", "home", decorated)
+    @Test fun sf3_monthBadges() = shot("f3_month_badges", "calendar", decorated) { rule.onNodeWithText("달 배지 모음", substring = true).performScrollTo(); rule.mainClock.advanceTimeBy(500) }
     /** 크게 보기: 머리·목·몸이 자연스럽게 이어지는지 */
     @Test fun bigCharacters() = compose("00_big") {
         Column(Modifier.fillMaxSize().background(C.Cream).padding(4.dp)) {

@@ -27,6 +27,7 @@ fun moodChangeLine(start: SelfFeeling?, end: SelfFeeling): String = when {
 data class StickerStats(
     val plays: Int, val star3: Int, val days: Int, val streak: Int, val skillsTried: Int, val maxLevel: Int,
     val bought: Int, val metKinds: Int, val calms: Int, val moods: Int, val comeback: Boolean, val earned: Int,
+    val weeklyDone: Int = 0, val monthBadges: Int = 0, val minLevel: Int = 1,
 )
 
 /** 칭찬 스티커 (도전 과제): 해낸 일을 눈에 보이게 모은다 */
@@ -55,6 +56,14 @@ enum class Sticker(val title: String, val how: String, val argb: Long, val icon:
     SAVER("알뜰 저금", "돈을 모두 5,000원 벌어요", 0xFFD08626, "coin", { it.earned >= 5000 }),
     CALM("마음 챙기기", "숨 고르기를 끝까지 해요", 0xFF14B8A6, "breath", { it.calms >= 1 }),
     HONEST("내 마음 알기", "마음 날씨를 5번 골라요", 0xFF6A72E8, "heart", { it.moods >= 5 }),
+    WEEK1("이번 주 도전", "이번 주 도전을 처음 해내요", 0xFF4F7CE8, "stamp", { it.weeklyDone >= 1 }),
+    WEEK10("도전왕", "이번 주 도전을 10번 해내요", 0xFF2F5FD0, "stars", { it.weeklyDone >= 10 }),
+    MONTH1("이달의 배지", "한 달에 10일 가게 문을 열어요", 0xFFD08626, "calendar", { it.monthBadges >= 1 }),
+    MONTH6("반년 개근", "달 배지를 6개 모아요", 0xFFB86A1E, "calendar", { it.monthBadges >= 6 }),
+    MONTH12("1년 달인", "달 배지를 12개 모아요", 0xFF9B6CF0, "crown", { it.monthBadges >= 12 }),
+    DAY50("붕어빵 장인", "오늘의 장사를 50번 해요", 0xFF8E2A22, "medal", { it.days >= 50 }),
+    DAY100("100일 장사", "오늘의 장사를 100번 해요", 0xFF5C1A14, "bigstar", { it.days >= 100 }),
+    ALL_LEAF("골고루 쑥쑥", "모든 가게 일이 6단계(잎새)가 돼요", 0xFF2E9E62, "tree", { it.minLevel >= 6 }),
 }
 
 /** 놀이 방법: 그림 카드 세 장 (처음 할 때 저절로, 언제든 ? 단추로) */

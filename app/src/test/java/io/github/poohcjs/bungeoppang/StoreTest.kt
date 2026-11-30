@@ -93,4 +93,40 @@ class StoreTest {
         assertEquals(2, store.moods.size)
         assertFalse(store.seenHowTo(io.github.poohcjs.bungeoppang.game.Skill.CLOCK)); store.markHowTo(io.github.poohcjs.bungeoppang.game.Skill.CLOCK); assertTrue(store.seenHowTo(io.github.poohcjs.bungeoppang.game.Skill.CLOCK))
     }
+
+    @Test fun weeklyChallengeAndMonthBadge() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val prefs = ctx.getSharedPreferences("year", 0)
+        val st = GameStore(prefs)
+        val (w0, p0, c0) = st.weekly()
+        assertEquals(0, p0); assertFalse(c0)
+        assertEquals(0, st.claimWeekly())                 // 아직 다 못 했으면 상이 없다
+        // 이번 주에 무엇이든 다 해낸 학생: 모든 일 한 번씩 (별 3개, 도움 없이) + 단계 오름 + 마음 날씨 + 장사 3일
+        Skill.entries.forEach { st.record(it, Outcome(3, 1f, "")) }
+        st.record(Skill.RECIPE, Outcome(3, 1f, ""))       // 별 3개 두 번 → 한 단계 위로
+        st.record(Skill.CLOCK, Outcome(3, 1f, ""))
+        repeat(3) { st.saveMood(io.github.poohcjs.bungeoppang.game.SelfFeeling.GOOD, false) }
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.KOREA)
+        val mon = io.github.poohcjs.bungeoppang.game.Weeks.weekStart()
+        prefs.edit().putStringSet("stamps", (0 until 3).map { fmt.format(java.util.Date(mon + it * 86_400_000L + 3_600_000L)) }.toSet()).apply()
+        val (w, p, claimed) = st.weekly()
+        assertEquals(w0, w)
+        assertEquals("$w", w.target, p); assertFalse(claimed)
+        val coins = st.coins
+        assertEquals(w.reward, st.claimWeekly())
+        assertEquals(coins + w.reward, st.coins)
+        assertEquals(0, st.claimWeekly())                 // 한 주에 한 번만
+        assertTrue(st.weekly().third); assertEquals(1, st.weeklyDone)
+        // 이번 주의 모든 도전 종류가 다 채워진다
+        val log = st.weekLog()
+        io.github.poohcjs.bungeoppang.game.Weeks.pool.forEach { x -> assertEquals("$x", x.target, io.github.poohcjs.bungeoppang.game.Weeks.progress(x, log)) }
+        // 달 배지: 이달에 10일 문을 열면
+        val cal = java.util.Calendar.getInstance()
+        val key = "%04d-%02d".format(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1)
+        assertFalse(key in st.monthBadges)
+        prefs.edit().putStringSet("stamps", (1..10).map { "$key-%02d".format(it) }.toSet()).apply()
+        st.stampToday()
+        assertTrue(key in st.monthBadges)
+        assertTrue(io.github.poohcjs.bungeoppang.game.Sticker.MONTH1.test(st.stickerStats()))
+    }
 }

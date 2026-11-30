@@ -59,6 +59,7 @@ sealed interface Route {
     data object Report : Route
     data object Settings : Route
     data object Stickers : Route
+    data object Calendar : Route
     /** 함께할 친구(가게 주인) 고르기 */
     data class Pick(val first: Boolean) : Route
 }
@@ -127,6 +128,7 @@ fun App(start: String = "home") {
                 onReport = { route = Route.Report },
                 onSettings = { route = Route.Settings },
                 onStickers = { route = Route.Stickers },
+                onCalendar = { route = Route.Calendar },
             )
             Route.Menu -> MenuScreen(onBack = { route = Route.Home }) { route = Route.Play(it) }
             is Route.Intro -> DayIntroScreen(
@@ -177,6 +179,7 @@ fun App(start: String = "home") {
             Route.Settings -> SettingsScreen(onPick = { route = Route.Pick(false) }) { route = Route.Home }
             is Route.Pick -> PickScreen(r.first, onBack = { route = Route.Settings }) { route = Route.Home }
             Route.Stickers -> io.github.poohcjs.bungeoppang.ui.screens.StickersScreen { route = Route.Home }
+            Route.Calendar -> io.github.poohcjs.bungeoppang.ui.screens.CalendarScreen { route = Route.Home }
         } }
         // 놀이 사이(결과 화면)에서만 쉬는 시간을 권한다
         if (needBreak && route is Route.Result) {
@@ -194,6 +197,7 @@ fun App(start: String = "home") {
 private fun startRoute(s: String): Route = when {
     s.startsWith("play:") -> Route.Play(Skill.valueOf(s.removePrefix("play:")))
     s == "menu" -> Route.Menu
+    s == "calendar" -> Route.Calendar
     s == "shop" -> Route.Shop
     s == "friends" -> Route.Friends
     s == "report" -> Route.Report

@@ -17,6 +17,10 @@ import io.github.poohcjs.bungeoppang.game.Sticker
 import io.github.poohcjs.bungeoppang.game.StickerStats
 import org.json.JSONArray
 import org.json.JSONObject
+import io.github.poohcjs.bungeoppang.game.MonthTheme
+import io.github.poohcjs.bungeoppang.game.WeekLog
+import io.github.poohcjs.bungeoppang.game.Weekly
+import io.github.poohcjs.bungeoppang.game.Weeks
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -103,11 +107,17 @@ class GameStore(private val prefs: SharedPreferences) {
         val arr = JSONArray(prefs.getString("plays", "[]"))
         arr.put(JSONObject().put("s", s.name).put("t", p.at).put("l", p.level).put("st", p.stars).put("a", p.accuracy.toDouble())
             .put("c", p.confidence).put("h", p.hints).put("sec", p.seconds))
-        // 오래된 것부터 지워 600판까지만
+        // 오래된 것부터 지워 1600판까지만 (하루 네 판씩 1년쯤)
         val keep = JSONArray()
-        for (i in maxOf(0, arr.length() - 600) until arr.length()) keep.put(arr.get(i))
+        for (i in maxOf(0, arr.length() - 1600) until arr.length()) keep.put(arr.get(i))
         prefs.edit().putString("plays", keep.toString()).apply()
         o.met.forEach { meet(it) }
+        if (change == LevelChange.UP) {
+            val ups = JSONArray(prefs.getString("levelups", "[]")).put(p.at)
+            val k = JSONArray(); for (i in maxOf(0, ups.length() - 400) until ups.length()) k.put(ups.get(i))
+            prefs.edit().putString("levelups", k.toString()).apply()
+        }
+        updateMonthBadges()
         return change
     }
 
@@ -129,7 +139,49 @@ class GameStore(private val prefs: SharedPreferences) {
     /** 놀이한 날짜 (출석 도장) */
     val stamps: Set<String> get() = prefs.getStringSet("stamps", emptySet())!!.toSet()
 
-    fun stampToday() { prefs.edit().putStringSet("stamps", stamps + today()).apply() }
+    fun stampToday() { prefs.edit().putStringSet("stamps", stamps + today()).apply(); updateMonthBadges() }
+
+    // ── 1년 달력: 가게 문 연 날·달 배지·이번 주 도전 ──
+    /** 가게 문을 연 날 (놀이를 한 날 + 오늘의 장사를 마친 날), "yyyy-MM-dd" */
+    fun openDays(): Set<String> {
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.KOREA)
+        return stamps + plays.map { fmt.format(Date(it.at)) }
+    }
+
+    /** 달 배지를 받은 달 "yyyy-MM" (한 달에 ${MonthTheme.GOAL}일 이상 가게 문을 열면) */
+    val monthBadges: Set<String> get() = prefs.getStringSet("monthBadges", emptySet())!!.toSet()
+
+    private fun updateMonthBadges() {
+        val got = openDays().groupBy { it.take(7) }.filter { it.value.size >= MonthTheme.GOAL }.keys
+        if (!monthBadges.containsAll(got)) prefs.edit().putStringSet("monthBadges", monthBadges + got).apply()
+    }
+
+    /** 이번 주에 한 일 */
+    fun weekLog(now: Long = System.currentTimeMillis()): WeekLog {
+        val start = Weeks.weekStart(now)
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.KOREA)
+        val days = stamps.count { d -> runCatching { fmt.parse(d)!!.time >= start }.getOrDefault(false) }
+        val ups = JSONArray(prefs.getString("levelups", "[]")).let { a -> (0 until a.length()).count { a.getLong(it) >= start } }
+        return WeekLog(plays.filter { it.at >= start }, days, moods.count { it.at >= start }, ups)
+    }
+
+    /** 이번 주 도전: (도전, 해낸 만큼, 상을 받았는지) */
+    fun weekly(now: Long = System.currentTimeMillis()): Triple<Weekly, Int, Boolean> {
+        val idx = Weeks.weekIndex(now)
+        val w = Weeks.forWeek(idx)
+        return Triple(w, Weeks.progress(w, weekLog(now)), prefs.getBoolean("wk_$idx", false))
+    }
+
+    /** 다 해냈으면 상(돈)을 받는다. 받은 돈 (못 받으면 0) */
+    fun claimWeekly(now: Long = System.currentTimeMillis()): Int {
+        val (w, p, claimed) = weekly(now)
+        if (claimed || p < w.target) return 0
+        prefs.edit().putBoolean("wk_${Weeks.weekIndex(now)}", true).putInt("weeklyDone", weeklyDone + 1).apply()
+        earn(w.reward)
+        return w.reward
+    }
+
+    val weeklyDone: Int get() = prefs.getInt("weeklyDone", 0)
 
     /** 오늘을 포함해 며칠 잇달아 왔는지 */
     fun streak(): Int {
@@ -227,6 +279,7 @@ class GameStore(private val prefs: SharedPreferences) {
             skillsTried = ps.map { it.skill }.distinct().size, maxLevel = Skill.entries.maxOf { level(it).level },
             bought = (owned - Shop.starter).size, metKinds = Animal.entries.count { met(it) > 0 }, calms = calms,
             moods = moods.size, comeback = prefs.getBoolean("comeback", false), earned = totalEarned,
+            weeklyDone = weeklyDone, monthBadges = monthBadges.size, minLevel = Skill.entries.minOf { level(it).level },
         )
     }
 

@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import io.github.poohcjs.bungeoppang.game.Animal
 import io.github.poohcjs.bungeoppang.game.Feeling
@@ -236,6 +237,143 @@ fun DrawScope.drawTierBadge(t: LevelTier) {
                 lineTo(p(0.45f, 0f).x, p(0.45f, 0f).y); lineTo(p(0.9f, -0.5f).x, p(0.9f, -0.5f).y); lineTo(p(0.9f, 0.6f).x, p(0.9f, 0.6f).y); close()
             }, ink)
             drawCircle(Color(0xFFFFD34D), R * 0.14f, p(0f, 0.25f))
+        }
+    }
+}
+
+/**
+ * 달 배지: 달마다 다른 그림 (복주머니·눈사람·새싹·벚꽃·카네이션·수박·아이스크림·해바라기·보름달·단풍잎·붕어빵·트리).
+ * 받지 못한 달은 회색 그림자.
+ */
+fun DrawScope.drawMonthBadge(m: io.github.poohcjs.bungeoppang.game.MonthTheme, locked: Boolean) {
+    val w = size.minDimension
+    val c = Offset(size.width / 2, size.height / 2)
+    val r = w * 0.47f
+    val col = if (locked) Color(0xFFD9D2C8) else Color(m.argb)
+    drawCircle(Color(0x33000000), r, c + Offset(w * 0.015f, w * 0.03f))
+    drawCircle(Color.White, r, c)
+    drawCircle(Brush.radialGradient(listOf(lerp(col, Color.White, 0.55f), lerp(col, Color.White, 0.2f)), c - Offset(r * 0.3f, r * 0.35f), r * 1.3f), r * 0.86f, c)
+    if (!locked) drawArc(Color(0x66FFFFFF), 200f, 70f, false, c - Offset(r * 0.66f, r * 0.66f), Size(r * 1.32f, r * 1.32f), style = Stroke(r * 0.08f, cap = StrokeCap.Round))
+    val R = r * 0.55f
+    fun p(x: Float, y: Float) = c + Offset(x * R, y * R)
+    fun k(a: Color) = if (locked) Color(0xFFB9AFA3) else a
+    val line = k(Color(0x553A1E0C))
+    when (m) {
+        io.github.poohcjs.bungeoppang.game.MonthTheme.JAN -> {   // 복주머니
+            val bag = Path().apply {
+                moveTo(p(-0.35f, -0.35f).x, p(-0.35f, -0.35f).y); cubicTo(p(-1f, 0f).x, p(-1f, 0f).y, p(-0.9f, 0.95f).x, p(-0.9f, 0.95f).y, p(0f, 0.95f).x, p(0f, 0.95f).y)
+                cubicTo(p(0.9f, 0.95f).x, p(0.9f, 0.95f).y, p(1f, 0f).x, p(1f, 0f).y, p(0.35f, -0.35f).x, p(0.35f, -0.35f).y); close()
+            }
+            drawPath(bag, k(Color(0xFFE8455F))); drawPath(bag, line, style = Stroke(R * 0.06f))
+            drawPath(Path().apply { moveTo(p(-0.45f, -0.35f).x, p(-0.45f, -0.35f).y); lineTo(p(-0.6f, -0.85f).x, p(-0.6f, -0.85f).y); lineTo(p(0.6f, -0.85f).x, p(0.6f, -0.85f).y); lineTo(p(0.45f, -0.35f).x, p(0.45f, -0.35f).y); close() }, k(Color(0xFFFFD34D)))
+            drawLine(k(Color(0xFF3D7FE0)), p(-0.48f, -0.32f), p(0.48f, -0.32f), R * 0.14f, StrokeCap.Round)
+            drawCircle(k(Color(0xFFFFD34D)), R * 0.26f, p(0f, 0.35f)); drawCircle(k(Color(0xFFE8455F)), R * 0.12f, p(0f, 0.35f))
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.FEB -> {   // 눈사람
+            drawCircle(k(Color.White), R * 0.55f, p(0f, 0.4f)); drawCircle(line, R * 0.55f, p(0f, 0.4f), style = Stroke(R * 0.05f))
+            drawCircle(k(Color.White), R * 0.4f, p(0f, -0.4f)); drawCircle(line, R * 0.4f, p(0f, -0.4f), style = Stroke(R * 0.05f))
+            drawCircle(k(Color(0xFF3A2A20)), R * 0.05f, p(-0.14f, -0.46f)); drawCircle(k(Color(0xFF3A2A20)), R * 0.05f, p(0.14f, -0.46f))
+            drawPath(Path().apply { moveTo(p(0f, -0.36f).x, p(0f, -0.36f).y); lineTo(p(0.32f, -0.3f).x, p(0.32f, -0.3f).y); lineTo(p(0f, -0.28f).x, p(0f, -0.28f).y); close() }, k(Color(0xFFFF8A1E)))
+            drawRoundRect(k(Color(0xFFE5533D)), p(-0.42f, -0.12f), Size(R * 0.84f, R * 0.16f), CornerRadius(R * 0.08f))
+            drawRect(k(Color(0xFF3A3A44)), p(-0.3f, -1f), Size(R * 0.6f, R * 0.3f)); drawRect(k(Color(0xFF3A3A44)), p(-0.44f, -0.74f), Size(R * 0.88f, R * 0.08f))
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.MAR -> {   // 새싹
+            drawOval(k(Color(0xFF8A5A30)), p(-0.8f, 0.55f), Size(R * 1.6f, R * 0.45f))
+            drawLine(k(Color(0xFF3E9B4C)), p(0f, 0.65f), p(0f, -0.1f), R * 0.14f, StrokeCap.Round)
+            drawOval(k(Color(0xFF6BC25A)), p(-0.95f, -0.62f), Size(R * 0.95f, R * 0.6f)); drawOval(k(Color(0xFF5FB86B)), p(0.0f, -0.9f), Size(R * 0.95f, R * 0.6f))
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.APR -> {   // 벚꽃
+            for (i in 0 until 5) {
+                val a = (i * 72f - 90f) * PI.toFloat() / 180f
+                drawCircle(k(Color(0xFFFFB3C8)), R * 0.4f, c + Offset(cos(a), sin(a)) * R * 0.48f)
+                drawCircle(k(Color(0xFFFF8FB0)), R * 0.4f, c + Offset(cos(a), sin(a)) * R * 0.48f, style = Stroke(R * 0.04f))
+            }
+            drawCircle(k(Color(0xFFFFE066)), R * 0.24f, c)
+            for (i in 0 until 5) { val a = (i * 72f - 54f) * PI.toFloat() / 180f; drawCircle(k(Color(0xFFE8455F)), R * 0.05f, c + Offset(cos(a), sin(a)) * R * 0.18f) }
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.MAY -> {   // 카네이션
+            drawLine(k(Color(0xFF3E9B4C)), p(0f, 0.95f), p(0f, 0f), R * 0.12f, StrokeCap.Round)
+            drawOval(k(Color(0xFF5FB86B)), p(0f, 0.3f), Size(R * 0.6f, R * 0.25f))
+            for (i in 0 until 7) {
+                val a = (i * 51f) * PI.toFloat() / 180f
+                drawCircle(k(Color(0xFFE5533D)), R * 0.3f, p(cos(a) * 0.35f, -0.35f + sin(a) * 0.22f))
+            }
+            drawCircle(k(Color(0xFFFF6F61)), R * 0.3f, p(0f, -0.45f))
+            drawLine(k(Color(0xFFFFE066)), p(-0.5f, 0.15f), p(0.5f, 0.15f), R * 0.12f, StrokeCap.Round)
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.JUN -> {   // 수박
+            drawArc(k(Color(0xFF2FA86A)), 0f, 180f, true, p(-1f, -0.7f), Size(R * 2f, R * 1.9f))
+            drawArc(k(Color(0xFFFFF6E6)), 0f, 180f, true, p(-0.88f, -0.58f), Size(R * 1.76f, R * 1.66f))
+            drawArc(k(Color(0xFFFF5A5A)), 0f, 180f, true, p(-0.8f, -0.5f), Size(R * 1.6f, R * 1.5f))
+            for ((x, y) in listOf(-0.4f to 0.0f, 0f to 0.25f, 0.4f to 0.0f, -0.15f to 0.5f, 0.2f to 0.55f)) drawOval(k(Color(0xFF3A2A20)), p(x - 0.05f, y), Size(R * 0.1f, R * 0.16f))
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.JUL -> {   // 아이스크림
+            drawPath(Path().apply { moveTo(p(-0.45f, -0.05f).x, p(-0.45f, -0.05f).y); lineTo(p(0.45f, -0.05f).x, p(0.45f, -0.05f).y); lineTo(p(0f, 1f).x, p(0f, 1f).y); close() }, k(Color(0xFFE9A54A)))
+            for (i in 0 until 3) drawLine(k(Color(0x66A0601E)), p(-0.32f + i * 0.2f, 0f), p(0.05f + i * 0.12f, 0.6f), R * 0.04f)
+            drawCircle(k(Color(0xFFFFB3C8)), R * 0.42f, p(0f, -0.28f)); drawCircle(k(Color(0xFF8BD3F7)), R * 0.36f, p(-0.22f, -0.6f)); drawCircle(k(Color(0xFFFFF0B3)), R * 0.32f, p(0.25f, -0.62f))
+            drawCircle(k(Color(0xFFE5533D)), R * 0.12f, p(0.05f, -0.95f))
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.AUG -> {   // 해바라기
+            for (i in 0 until 12) {
+                val a = i * 30f
+                rotate(a, c) { drawOval(k(Color(0xFFFFC23D)), Offset(c.x - R * 0.16f, c.y - R * 0.98f), Size(R * 0.32f, R * 0.6f)) }
+            }
+            drawCircle(k(Color(0xFF8A5A30)), R * 0.45f, c)
+            for (i in 0 until 8) { val a = i * PI.toFloat() / 4; drawCircle(k(Color(0xFF5A3A1E)), R * 0.06f, c + Offset(cos(a), sin(a)) * R * 0.25f) }
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.SEP -> {   // 보름달 + 송편
+            drawCircle(k(Color(0xFFFFE27A)), R * 0.7f, p(0.15f, -0.3f))
+            drawCircle(k(Color(0x22A0601E)), R * 0.12f, p(0.35f, -0.45f)); drawCircle(k(Color(0x22A0601E)), R * 0.08f, p(-0.05f, -0.15f))
+            for ((x, col2) in listOf(-0.5f to Color(0xFFFFFFFF), 0.05f to Color(0xFFB4E08A), 0.55f to Color(0xFFFFB3C8))) {
+                drawArc(k(col2), 180f, 180f, true, p(x - 0.35f, 0.35f), Size(R * 0.7f, R * 0.7f))
+                drawArc(line, 180f, 180f, true, p(x - 0.35f, 0.35f), Size(R * 0.7f, R * 0.7f), style = Stroke(R * 0.04f))
+            }
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.OCT -> {   // 단풍잎
+            val leaf = Path()
+            for (i in 0..10) {
+                val a = (-90f + i * 36f) * PI.toFloat() / 180f
+                val rr = if (i % 2 == 0) 0.95f else 0.42f
+                val pt = c + Offset(cos(a), sin(a)) * R * rr - Offset(0f, R * 0.08f)
+                if (i == 0) leaf.moveTo(pt.x, pt.y) else leaf.lineTo(pt.x, pt.y)
+            }
+            leaf.close()
+            drawPath(leaf, k(Color(0xFFE9663C))); drawPath(leaf, line, style = Stroke(R * 0.05f))
+            drawLine(k(Color(0xFF8A3A1A)), p(0f, 0.1f), p(0f, 0.95f), R * 0.08f, StrokeCap.Round)
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.NOV -> {   // 붕어빵
+            if (locked) drawOval(k(Color.Gray), p(-0.95f, -0.55f), Size(R * 1.9f, R * 1.1f)) else drawFish(p(-1f, -0.6f), R * 2f, 1f)
+        }
+        io.github.poohcjs.bungeoppang.game.MonthTheme.DEC -> {   // 크리스마스 트리
+            drawRect(k(Color(0xFF8A5A30)), p(-0.12f, 0.6f), Size(R * 0.24f, R * 0.35f))
+            for ((y, wd) in listOf(0.65f to 0.85f, 0.2f to 0.68f, -0.25f to 0.5f)) {
+                drawPath(Path().apply { moveTo(p(-wd, y).x, p(-wd, y).y); lineTo(p(wd, y).x, p(wd, y).y); lineTo(p(0f, y - 0.6f).x, p(0f, y - 0.6f).y); close() }, k(Color(0xFF2E9E62)))
+            }
+            drawPath(starPath(p(0f, -0.88f), R * 0.22f), k(Color(0xFFFFD34D)))
+            for ((x, y, col2) in listOf(Triple(-0.3f, 0.45f, Color(0xFFE5533D)), Triple(0.35f, 0.35f, Color(0xFFFFD34D)), Triple(0.05f, 0.0f, Color(0xFF3D9BFF)), Triple(-0.15f, -0.3f, Color(0xFFFF6FA6))))
+                drawCircle(k(col2), R * 0.08f, p(x, y))
+        }
+    }
+}
+
+/** 계절 날림: 겨울 눈, 봄 꽃잎, 여름 반딧불, 가을 낙엽 (집 화면 위로 살짝) */
+fun DrawScope.drawSeasonFall(month: Int, t: Float) {
+    val n = 18
+    for (i in 0 until n) {
+        val seed = (i * 7919) % 1000 / 1000f
+        val x0 = ((i * 137) % 100) / 100f * size.width
+        val speed = 0.04f + seed * 0.05f
+        val y = ((t * speed + seed) % 1f) * size.height * 0.62f
+        val sway = sin(t * 0.8f + i) * size.width * 0.02f
+        val p = Offset(x0 + sway, y)
+        val s = size.minDimension * (0.008f + seed * 0.008f)
+        when (month) {
+            12, 1, 2 -> { drawCircle(Color(0xCCFFFFFF), s * 1.3f, p); drawCircle(Color(0x55FFFFFF), s * 2.2f, p) }
+            3, 4, 5 -> rotate(t * 40f + i * 30f, p) { drawOval(Color(0xCCFFB3C8), Offset(p.x - s * 1.6f, p.y - s), Size(s * 3.2f, s * 2f)) }
+            6, 7, 8 -> { val a = 0.4f + 0.4f * sin(t * 2f + i); drawCircle(Color(0xFFFFF0A0).copy(alpha = a * 0.5f), s * 2.6f, p); drawCircle(Color(0xFFFFF7C8).copy(alpha = a), s, p) }
+            else -> rotate(t * 60f + i * 40f, p) {
+                drawOval(listOf(Color(0xDDE9663C), Color(0xDDF2B630), Color(0xDDB0743E))[i % 3], Offset(p.x - s * 1.8f, p.y - s), Size(s * 3.6f, s * 2f))
+            }
         }
     }
 }

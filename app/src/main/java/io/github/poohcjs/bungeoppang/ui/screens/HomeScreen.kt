@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.inset
+import io.github.poohcjs.bungeoppang.ui.art.drawSeasonFall
 import io.github.poohcjs.bungeoppang.ui.art.drawSticker
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
@@ -91,7 +92,7 @@ private fun greetingsFor(nick: String) = listOf(
 )
 
 @Composable
-fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFriends: () -> Unit, onReport: () -> Unit, onSettings: () -> Unit, onStickers: () -> Unit = {}) {
+fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFriends: () -> Unit, onReport: () -> Unit, onSettings: () -> Unit, onStickers: () -> Unit = {}, onCalendar: () -> Unit = {}) {
     val store = LocalStore.current!!
     val keeper = store.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL
     val greetings = remember(keeper) { greetingsFor(keeper.nick) }
@@ -111,6 +112,9 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
             keeper = keeper, keeperFace = listOf(Face.HAPPY, Face.CHEER, Face.WOW)[face], hat = store.equipped(Slot.HAT), lift = jump.value,
             sign = store.equipped(Slot.SIGN),
         )
+        // 계절 날림 (겨울 눈·봄 꽃잎·여름 반딧불·가을 낙엽)
+        val month = remember { java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) + 1 }
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { drawSeasonFall(month, t) }
 
         // 가게 주인 (계산대 뒤). 누르면 폴짝 뛰며 말한다
         val mw = W * 0.4f
@@ -134,6 +138,8 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
                 Spacer(Modifier.width(8.dp))
                 val streak = store.streak()
                 if (streak > 0) Pill("${streak}일 연속", Color(0xCCE8455F))
+                Spacer(Modifier.width(6.dp))
+                WeeklyPill(onCalendar)
                 Spacer(Modifier.weight(1f))
                 io.github.poohcjs.bungeoppang.ui.MusicToggle()
                 Spacer(Modifier.width(8.dp))

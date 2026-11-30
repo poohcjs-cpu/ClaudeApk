@@ -250,27 +250,27 @@ private fun SkillCard(s: Skill, level: Int, modifier: Modifier, onClick: () -> U
             Spacer(Modifier.height(4.dp))
             Text(s.desc, style = jua(15.sp, C.InkSoft), minLines = 2)
             Spacer(Modifier.height(6.dp))
-            LevelDots(level, c)
+            LevelDots(level, c, label = false)
         }
     }
 }
 
-/** 단계: 마디 배지(새싹·잎새·꽃·열매·별·왕관) + "13단계" + 마디 안 다섯 칸 */
+/** 단계: 마디 배지(새싹·잎새·꽃·열매·별·왕관) + "13단계" + 마디 안 다섯 칸 (+ 마디 이름) */
 @Composable
-fun LevelDots(level: Int, color: Color) {
+fun LevelDots(level: Int, color: Color, label: Boolean = true) {
     val tier = LevelTier.of(level)
     val step = LevelTier.step(level)
     val tc = Color(tier.argb)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(22.dp)) { drawTierBadge(tier) }
-        Text(" ${level}단계 ", style = jua(16.sp, color.let { C.run { it.darker(0.8f) } }))
-        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(if (label) 22.dp else 20.dp)) { drawTierBadge(tier) }
+        Text(" ${level}단계 ", style = jua(if (label) 16.sp else 15.sp, color.let { C.run { it.darker(0.8f) } }), maxLines = 1)
+        Row(horizontalArrangement = Arrangement.spacedBy(if (label) 3.dp else 2.dp), verticalAlignment = Alignment.CenterVertically) {
             repeat(LevelTier.PER) { i ->
-                Box(Modifier.size(width = 13.dp, height = 10.dp).clip(RoundedCornerShape(5.dp))
+                Box(Modifier.size(width = if (label) 13.dp else 8.dp, height = if (label) 10.dp else 8.dp).clip(RoundedCornerShape(5.dp))
                     .background(if (i < step) tc else Color(0x1A000000)))
             }
         }
-        Text(" ${tier.label}", style = jua(13.sp, C.run { tc.darker(0.8f) }))
+        if (label) Text(" ${tier.label}", style = jua(13.sp, C.run { tc.darker(0.8f) }), maxLines = 1)
     }
 }
 

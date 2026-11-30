@@ -10,6 +10,8 @@ import io.github.poohcjs.bungeoppang.game.Ingredient
 import io.github.poohcjs.bungeoppang.game.LevelChange
 import io.github.poohcjs.bungeoppang.game.LevelState
 import io.github.poohcjs.bungeoppang.game.MAX_LEVEL
+import io.github.poohcjs.bungeoppang.game.MonthTheme
+import io.github.poohcjs.bungeoppang.game.Weeks
 import io.github.poohcjs.bungeoppang.game.Delivery
 import io.github.poohcjs.bungeoppang.game.Dir
 import io.github.poohcjs.bungeoppang.game.MenuAsk
@@ -471,6 +473,22 @@ class LogicTest {
         }
         assertEquals(Dir.LEFT, Dir.UP.left()); assertEquals(Dir.RIGHT, Dir.UP.right()); assertEquals(Dir.UP, Dir.LEFT.right())
         assertEquals("왼쪽으로 돌아요", Delivery.turnText(Dir.DOWN, Dir.RIGHT))
+    }
+
+    @Test fun weeksStartOnMondayAndRotate() {
+        val c = java.util.Calendar.getInstance().apply { clear(); set(2026, 10, 30, 15, 0) }   // 2026-11-30 월요일 오후
+        val mon = Weeks.weekStart(c.timeInMillis)
+        val m = java.util.Calendar.getInstance().apply { timeInMillis = mon }
+        assertEquals(java.util.Calendar.MONDAY, m.get(java.util.Calendar.DAY_OF_WEEK)); assertEquals(30, m.get(java.util.Calendar.DAY_OF_MONTH))
+        // 일요일 밤은 그 주 월요일로, 다음 월요일은 다음 주
+        val sun = java.util.Calendar.getInstance().apply { clear(); set(2026, 11, 6, 23, 0) }.timeInMillis
+        assertEquals(mon, Weeks.weekStart(sun))
+        val nextMon = java.util.Calendar.getInstance().apply { clear(); set(2026, 11, 7, 0, 30) }.timeInMillis
+        assertEquals(Weeks.weekIndex(c.timeInMillis) + 1, Weeks.weekIndex(nextMon))
+        // 도전은 주마다 바뀌고, 11주에 한 바퀴
+        assertFalse(Weeks.forWeek(100) == Weeks.forWeek(101))
+        assertEquals(Weeks.forWeek(100), Weeks.forWeek(100 + Weeks.pool.size.toLong()))
+        assertEquals(MonthTheme.NOV, MonthTheme.of(11)); assertEquals(12, MonthTheme.DEC.month)
     }
 
     @Test fun koreanParticlesAndMoney() {
