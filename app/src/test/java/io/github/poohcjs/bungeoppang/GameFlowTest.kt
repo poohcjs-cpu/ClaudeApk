@@ -33,8 +33,10 @@ class GameFlowTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private lateinit var store: GameStore
 
-    private fun start(route: String, setup: GameStore.() -> Unit = {}) {
+    private fun start(route: String, howTo: Boolean = false, setup: GameStore.() -> Unit = {}) {
         Motion.still = false
+        io.github.poohcjs.bungeoppang.ui.Auto.howTo = howTo
+        io.github.poohcjs.bungeoppang.ui.Auto.stickers = false
         store = GameStore(rule.activity).apply(setup)
         rule.setContent {
             MaterialTheme { CompositionLocalProvider(LocalStore provides store) { App(route) } }
@@ -221,6 +223,47 @@ class GameFlowTest {
         }
         resultShown()
         assertEquals(2, store.plays.last().stars)
+    }
+
+    @Test fun clockReadAllRight() {
+        start("play:CLOCK")   // 1단계: 정각 읽기 네 문제
+        repeat(4) { tag("clock:ok"); tag("clock:next") }
+        resultShown()
+        assertEquals(3, store.plays.single().stars)
+    }
+
+    @Test fun clockSetOrReadWithMistakes() {
+        start("play:CLOCK") { repeat(4) { record(Skill.CLOCK, io.github.poohcjs.bungeoppang.game.Outcome(3, 1f, "")) } }   // 3단계: 시계 맞추기 + 읽기
+        repeat(4) {
+            if (rule.onAllNodesWithTag("clock:done", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()) {
+                tag("clock:done"); tag("clock:done")   // 처음 시각 그대로 두면 틀리고, 두 번째에 정답을 보여 준다
+            } else tag("clock:ok")
+            tag("clock:next")
+        }
+        resultShown()
+        assertEquals(Skill.CLOCK, store.plays.last().skill)
+    }
+
+    @Test fun moodCheckInAndBreathing() {
+        start("intro:0")
+        tag("mood:SAD")
+        assertEquals(io.github.poohcjs.bungeoppang.game.SelfFeeling.SAD, store.moods.single().feeling)
+        tag("intro:breathe")
+        rule.onNodeWithText("숨 고르기").assertExists()
+        rule.mainClock.advanceTimeBy(35_000)
+        rule.waitForIdle()
+        tag("breath:done")
+        assertEquals(1, store.calms)
+        tap("1번째 놀이 시작!")
+        rule.onNodeWithText(io.github.poohcjs.bungeoppang.game.Skill.RECIPE.title).assertExists()
+    }
+
+    @Test fun howToShowsOnFirstPlay() {
+        start("play:CLOCK", howTo = true)
+        rule.onNodeWithText("놀이 방법").assertExists()
+        tag("howto:ok")
+        assertTrue(store.seenHowTo(Skill.CLOCK))
+        rule.onNodeWithText("놀이 방법").assertDoesNotExist()
     }
 
     @Test fun dayEndCountsTheDay() {

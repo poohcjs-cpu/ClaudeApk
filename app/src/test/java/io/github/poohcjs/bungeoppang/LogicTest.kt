@@ -23,6 +23,11 @@ import io.github.poohcjs.bungeoppang.game.Feel
 import io.github.poohcjs.bungeoppang.game.Channel
 import io.github.poohcjs.bungeoppang.game.Feeling
 import io.github.poohcjs.bungeoppang.game.Mind
+import io.github.poohcjs.bungeoppang.game.Clock
+import io.github.poohcjs.bungeoppang.game.ClockAsk
+import io.github.poohcjs.bungeoppang.game.ClockTime
+import io.github.poohcjs.bungeoppang.game.numJosa
+import io.github.poohcjs.bungeoppang.game.yeyo
 import io.github.poohcjs.bungeoppang.game.PKind
 import io.github.poohcjs.bungeoppang.game.Pattern
 import io.github.poohcjs.bungeoppang.game.Tendency
@@ -291,6 +296,45 @@ class LogicTest {
             if (level == 1) assertTrue(tasks.all { t -> t.scene.tier == 1 && t.scene.feeling in setOf(Feeling.HAPPY, Feeling.SAD) })
         }
         assertEquals(3, Mind.stars(0)); assertEquals(2, Mind.stars(2)); assertEquals(1, Mind.stars(3))
+    }
+
+    @Test fun clockQuestionsHaveOneRightAnswer() {
+        assertEquals(ClockTime(12, 30), ClockTime(11, 30).plus(60))
+        assertEquals(ClockTime(1, 30), ClockTime(12, 30).plus(60))
+        assertEquals(ClockTime(2, 45), ClockTime(3, 0).plus(-15))
+        assertEquals("3시예요", yeyo("3시")); assertEquals("3시 30분이에요", yeyo("3시 30분")); assertEquals("2시간이에요", yeyo("2시간"))
+        assertEquals("3을", numJosa(3, "을", "를")); assertEquals("2를", numJosa(2, "을", "를")); assertEquals("10을", numJosa(10, "을", "를")); assertEquals("12를", numJosa(12, "을", "를"))
+        for (level in 1..MAX_LEVEL) repeat(60) {
+            val qs = Clock.make(level, Random(level * 313 + it))
+            assertEquals(Clock.ROUNDS, qs.size)
+            qs.forEach { q ->
+                val w = "단계 $level $q"
+                assertTrue(w, q.shown.h in 1..12 && q.shown.m in 0..59 && q.target.h in 1..12)
+                when (q.ask) {
+                    ClockAsk.READ -> {
+                        assertEquals(w, q.shown, q.target)
+                        assertTrue(w, q.target in q.timeOptions); assertEquals(w, q.timeOptions.size, q.timeOptions.distinct().size)
+                        assertEquals(w, if (level == 1) 2 else if (level == 12) 4 else 3, q.timeOptions.size)
+                    }
+                    ClockAsk.SET -> {
+                        assertTrue(w, q.shown != q.target)
+                        if (q.step > 0) { assertEquals(w, 0, q.target.m % q.step); assertEquals(w, 0, q.shown.m % q.step) } else { assertEquals(w, 0, q.target.m); assertEquals(w, 0, q.shown.m) }
+                    }
+                    ClockAsk.LATER -> {
+                        assertEquals(w, q.shown.plus(q.minutes), q.target)
+                        assertTrue("낮 시간 안에서 (12시를 넘지 않는다) $w", q.shown.total + q.minutes <= 12 * 60)
+                        assertTrue(w, q.target in q.timeOptions); assertEquals(w, q.timeOptions.size, q.timeOptions.distinct().size)
+                    }
+                    ClockAsk.SPAN -> {
+                        assertEquals(w, q.shown.plus(q.minutes), q.target)
+                        assertTrue(w, q.minutes in q.spanOptions && q.spanOptions.all { m -> m > 0 }); assertEquals(w, q.spanOptions.size, q.spanOptions.distinct().size)
+                    }
+                }
+                assertTrue(w, q.story.isNotBlank() && q.explain.isNotBlank())
+            }
+            if (level <= 2) assertTrue(qs.all { q -> q.ask == ClockAsk.READ && q.target.m == 0 })
+        }
+        assertEquals(3, Clock.stars(4, 0)); assertEquals(2, Clock.stars(2, 1)); assertEquals(1, Clock.stars(1, 1))
     }
 
     @Test fun koreanParticlesAndMoney() {

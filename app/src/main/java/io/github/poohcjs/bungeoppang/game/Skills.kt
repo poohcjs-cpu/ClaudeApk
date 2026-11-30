@@ -21,6 +21,7 @@ enum class Skill(val title: String, val stage: Stage, val desc: String, val area
     ORDER("주문 받기", Stage.GREET, "손님이 말한 주문을 잘 듣고 담아요", "듣고 기억하기", 0xFF3D9BFF),
     PACK("포장하기", Stage.SELL, "알맞은 붕어빵만 재빨리 봉투에 담아요", "주의 집중·참기·규칙 바꾸기", 0xFFB66BF0),
     CHANGE("계산하기", Stage.SELL, "값을 셈하고 거스름돈을 내줘요", "셈하기·돈 계산", 0xFF2FBF8F),
+    CLOCK("가게 시계", Stage.PLAN, "시계를 읽고, 문 여는 시간을 맞춰요", "시계 보기·시간 셈", 0xFF9C6B3F),
     FORECAST("장사 일지", Stage.PLAN, "일지를 보고 손님 수를 예상해 미리 구워요", "추론·예측·되돌아보기", 0xFFF2B045),
 }
 
@@ -62,9 +63,9 @@ object DayPlan {
     private val plans = listOf(
         listOf(Skill.RECIPE, Skill.BAKE, Skill.ORDER, Skill.CHANGE),
         listOf(Skill.TIMER, Skill.MIND, Skill.PACK, Skill.FORECAST),
-        listOf(Skill.RECIPE, Skill.TIMER, Skill.PATTERN, Skill.CHANGE),
+        listOf(Skill.RECIPE, Skill.PATTERN, Skill.CHANGE, Skill.CLOCK),
         listOf(Skill.BAKE, Skill.MIND, Skill.ORDER, Skill.FORECAST),
-        listOf(Skill.TIMER, Skill.PATTERN, Skill.PACK, Skill.CHANGE),
+        listOf(Skill.TIMER, Skill.PATTERN, Skill.PACK, Skill.CLOCK),
     )
 
     fun forDay(day: Int): List<Skill> = plans[Math.floorMod(day, plans.size)]
@@ -79,6 +80,7 @@ object DayPlan {
         Skill.ORDER -> "손님이 주문해요. 잘 듣고 기억해서 담아요."
         Skill.PACK -> "붕어빵이 쏟아져요! 알맞은 것만 봉투에 담아요."
         Skill.CHANGE -> "손님이 돈을 냈어요. 계산하고 거스름돈을 내줘요."
+        Skill.CLOCK -> "가게 시계를 봐요. 시계를 읽고 문 여는 시간을 맞춰요."
         Skill.FORECAST -> "장사 일지를 펴 봐요. 손님이 몇 명 올지 예상하고 그만큼 구워 둬요."
     }
 }

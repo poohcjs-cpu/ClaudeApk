@@ -42,6 +42,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
+import io.github.poohcjs.bungeoppang.ui.starPath
+import io.github.poohcjs.bungeoppang.ui.art.drawSticker
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
@@ -108,6 +113,7 @@ fun SkillIcon(s: Skill, modifier: Modifier) {
         Skill.PACK -> BreadArt(modifier, 1f, Filling.CUSTARD)
         Skill.FORECAST -> Canvas(modifier) { drawClue(io.github.poohcjs.bungeoppang.game.Clue.MILD) }
         Skill.TIMER -> Canvas(modifier) { drawStopwatch(C.of(Skill.TIMER.argb)) }
+        Skill.CLOCK -> io.github.poohcjs.bungeoppang.ui.games.ShopClock(10 * 60f + 10f, false, modifier)
         Skill.MIND -> Canvas(modifier) {
             val w = size.minDimension
             withTransform({ translate(-w * 0.1f, w * 0.08f); scale(0.82f, 0.82f, Offset(size.width / 2, size.height / 2)) }) { drawFeelingFace(io.github.poohcjs.bungeoppang.game.Feeling.HAPPY) }
@@ -228,7 +234,7 @@ fun LevelDots(level: Int, color: Color) {
 
 // ═══ 오늘의 장사: 놀이 사이 ════════════════════════════════════
 @Composable
-fun DayIntroScreen(day: DayRun, onQuit: () -> Unit, onGo: () -> Unit) {
+fun DayIntroScreen(day: DayRun, onQuit: () -> Unit, onMood: (io.github.poohcjs.bungeoppang.game.SelfFeeling) -> Unit = {}, onBreathe: () -> Unit = {}, onGo: () -> Unit) {
     val store = LocalStore.current!!
     val s = day.current
     val c = C.of(s.argb)
@@ -261,7 +267,15 @@ fun DayIntroScreen(day: DayRun, onQuit: () -> Unit, onGo: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(18.dp))
-            MascotSays(DayPlan.intro(s))
+            // 하루를 시작하며: 오늘 내 마음 날씨 (정서 알아차림)
+            if (day.index == 0 && day.mood == null) {
+                MascotSays("장사를 시작하기 전에! 오늘 내 마음 날씨는 어때요?", fontSize = 20.sp)
+                Spacer(Modifier.height(10.dp))
+                MoodPicker("오늘 내 마음은?", null, onMood)
+                Spacer(Modifier.height(24.dp))
+                return@Column
+            }
+            MascotSays(if (day.index == 0 && day.mood != null) day.mood.reply else DayPlan.intro(s), fontSize = 20.sp)
             Spacer(Modifier.height(14.dp))
             Panel(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -278,6 +292,10 @@ fun DayIntroScreen(day: DayRun, onQuit: () -> Unit, onGo: () -> Unit) {
                 LevelDots(store.level(s).level, c)
             }
             Spacer(Modifier.height(18.dp))
+            if (day.index == 0 && day.mood?.negative == true) {
+                ChunkyButton("숨 고르기 먼저 할래요", C.Mint, Modifier.fillMaxWidth().testTag("intro:breathe"), fontSize = 22.sp, onClick = onBreathe)
+                Spacer(Modifier.height(8.dp))
+            }
             ChunkyButton("${day.index + 1}번째 놀이 시작!", c, Modifier.fillMaxWidth(), height = 70.dp, fontSize = 27.sp, onClick = onGo)
             Spacer(Modifier.height(8.dp))
             Text("오늘은 그만하기", style = jua(18.sp, C.InkSoft), modifier = Modifier.align(Alignment.CenterHorizontally).clickable { onQuit() }.padding(10.dp))
@@ -287,7 +305,7 @@ fun DayIntroScreen(day: DayRun, onQuit: () -> Unit, onGo: () -> Unit) {
 
 // ═══ 결과 ════════════════════════════════════════════════
 @Composable
-fun ResultScreen(r: Route.Result, onNext: () -> Unit, onStop: () -> Unit) {
+fun ResultScreen(r: Route.Result, onNext: () -> Unit, onStop: () -> Unit, onBreathe: () -> Unit = {}) {
     val store = LocalStore.current!!
     val play = sfx()
     val talk = say()
@@ -333,7 +351,7 @@ fun ResultScreen(r: Route.Result, onNext: () -> Unit, onStop: () -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
             when (r.change) {
-                LevelChange.UP -> Pill("레벨 업! ${r.level + 1}단계로 올라가요", C.Purple, fontSize = 22.sp)
+                LevelChange.UP -> LevelUpBadge(r.level + 1, c)
                 LevelChange.DOWN -> Pill("다음엔 ${r.level - 1}단계로 차근차근 연습해요", C.Sky, fontSize = 19.sp)
                 LevelChange.SAME -> Pill("지금 ${r.level}단계", c, fontSize = 19.sp)
             }
@@ -347,6 +365,18 @@ fun ResultScreen(r: Route.Result, onNext: () -> Unit, onStop: () -> Unit) {
                     ChunkyButton("한 번 더!", c, Modifier.weight(1f), onClick = onNext)
                 }
             }
+            // 잘 안 됐을 때: 마음을 가라앉히는 방법을 권한다
+            if (o.stars == 1) {
+                Spacer(Modifier.height(6.dp))
+                Row(
+                    Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFE6FBF6)).clickable { onBreathe() }.padding(horizontal = 16.dp, vertical = 8.dp).testTag("result:breathe"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Canvas(Modifier.size(26.dp)) { drawSticker(io.github.poohcjs.bungeoppang.game.Sticker.CALM, false) }
+                    Spacer(Modifier.width(6.dp))
+                    Text("속상하면 잠깐 숨 고르기", style = jua(18.sp, C.MintDeep))
+                }
+            }
             Spacer(Modifier.height(20.dp))
         }
         Canvas(Modifier.fillMaxSize()) { drawConfetti(confetti.value, r.round + 3) }
@@ -355,13 +385,14 @@ fun ResultScreen(r: Route.Result, onNext: () -> Unit, onStop: () -> Unit) {
 
 // ═══ 하루 끝 ═══════════════════════════════════════════════
 @Composable
-fun DayEndScreen(day: DayRun, onDone: () -> Unit) {
+fun DayEndScreen(day: DayRun, onMood: (io.github.poohcjs.bungeoppang.game.SelfFeeling) -> Unit = {}, onDone: () -> Unit) {
     val store = LocalStore.current!!
     val play = sfx()
     val talk = say()
     val dayNo = remember { store.daysDone + 1 }
     var funPick by remember { mutableStateOf<Skill?>(null) }
     var hardPick by remember { mutableStateOf<Skill?>(null) }
+    var endMood by remember { mutableStateOf<io.github.poohcjs.bungeoppang.game.SelfFeeling?>(null) }
     val stamp = remember { Animatable(if (Motion.still) 1f else 0f) }
     LaunchedEffect(Unit) {
         // 장사를 마친 날로 센다 (출석 도장)
@@ -396,6 +427,15 @@ fun DayEndScreen(day: DayRun, onDone: () -> Unit) {
                     Text("오늘 번 돈 ", style = jua(22.sp)); Text(won(day.coins), style = jua(30.sp, C.GoldDeep))
                 }
                 if (cheapest != null && store.coins >= cheapest) Text("가게 꾸미기에서 새 물건을 살 수 있어요!", style = jua(18.sp, C.PurpleDeep), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            }
+            Spacer(Modifier.height(12.dp))
+            // 하루를 마치며: 지금 내 마음 (시작할 때와 견주기)
+            Panel(Modifier.fillMaxWidth(), color = Color(0xFFFFF6E6), padding = 10.dp) {
+                MoodPicker("지금 내 마음은 어때요?", endMood) { m -> endMood = m; onMood(m) }
+                endMood?.let { m ->
+                    Spacer(Modifier.height(6.dp))
+                    Text(io.github.poohcjs.bungeoppang.game.moodChangeLine(day.mood, m), style = jua(19.sp, C.SkyDeep), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                }
             }
             Spacer(Modifier.height(12.dp))
             // 하루 되돌아보기 (메타인지)
@@ -451,7 +491,7 @@ fun StampArt(modifier: Modifier) {
 
 // ═══ 쉬는 시간 ═════════════════════════════════════════════
 @Composable
-fun BreakOverlay(onDone: () -> Unit) {
+fun BreakOverlay(onBreathe: () -> Unit = {}, onDone: () -> Unit) {
     val talk = say()
     var left by remember { mutableIntStateOf(10) }
     LaunchedEffect(Unit) {
@@ -472,6 +512,44 @@ fun BreakOverlay(onDone: () -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             ChunkyButton(if (left > 0) "${left}초만 쉬어요" else "다 쉬었어요!", C.Mint, Modifier.fillMaxWidth(), enabled = left == 0, onClick = onDone)
+            Spacer(Modifier.height(6.dp))
+            ChunkyButton("숨 고르기 할래요", C.Sky, Modifier.fillMaxWidth(), fontSize = 20.sp, onClick = onBreathe)
         }
+    }
+}
+
+/** 단계가 올랐을 때: 빙글 도는 빛살 + 별 배지 */
+@Composable
+private fun LevelUpBadge(level: Int, color: Color) {
+    val pop = remember { Animatable(if (Motion.still) 1f else 0f) }
+    val spin = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        if (Motion.still) return@LaunchedEffect
+        kotlinx.coroutines.delay(1300)
+        pop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessLow))
+        spin.animateTo(360f, tween(9000, easing = LinearEasing))
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(150.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }, contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                val c = Offset(size.width / 2, size.height / 2)
+                rotate(spin.value, c) {
+                    for (k in 0 until 12) {
+                        val a = k * 30f * kotlin.math.PI.toFloat() / 180f
+                        val p = Path().apply {
+                            moveTo(c.x, c.y)
+                            lineTo(c.x + kotlin.math.cos(a - 0.12f) * size.width * 0.5f, c.y + kotlin.math.sin(a - 0.12f) * size.width * 0.5f)
+                            lineTo(c.x + kotlin.math.cos(a + 0.12f) * size.width * 0.5f, c.y + kotlin.math.sin(a + 0.12f) * size.width * 0.5f)
+                            close()
+                        }
+                        drawPath(p, Color(0x44FFD34D))
+                    }
+                }
+                drawPath(starPath(c, size.width * 0.36f), Brush.radialGradient(listOf(Color(0xFFFFF3A8), Color(0xFFF5B92E)), c - Offset(10f, 10f), size.width * 0.4f))
+                drawPath(starPath(c, size.width * 0.36f), Color(0xFFD08626), style = Stroke(3.dp.toPx()))
+            }
+            Text("$level", style = jua(40.sp, Color(0xFF8A4B10)))
+        }
+        Text("단계 업! ${level}단계가 됐어요", style = jua(24.sp, C.run { color.darker(0.8f) }))
     }
 }

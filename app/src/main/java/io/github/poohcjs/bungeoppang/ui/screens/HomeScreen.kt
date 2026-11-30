@@ -40,6 +40,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.inset
+import io.github.poohcjs.bungeoppang.ui.art.drawSticker
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -89,7 +91,7 @@ private fun greetingsFor(nick: String) = listOf(
 )
 
 @Composable
-fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFriends: () -> Unit, onReport: () -> Unit, onSettings: () -> Unit) {
+fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFriends: () -> Unit, onReport: () -> Unit, onSettings: () -> Unit, onStickers: () -> Unit = {}) {
     val store = LocalStore.current!!
     val keeper = store.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL
     val greetings = remember(keeper) { greetingsFor(keeper.nick) }
@@ -160,6 +162,9 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
                 HomeTile("놀이 고르기", C.Sky, Modifier.weight(1f), onMenu) { drawFish(Offset(size.width * 0.08f, size.height * 0.2f), size.width * 0.84f, 1f) }
                 HomeTile("가게 꾸미기", C.Purple, Modifier.weight(1f), onShop) { drawAwningIcon() }
                 HomeTile("손님 도감", C.Mint, Modifier.weight(1f), onFriends) { drawAnimal(Animal.RABBIT, Offset(size.width / 2, size.height), size.height * 1.05f, Mood.HAPPY) }
+                HomeTile("칭찬 스티커", C.Gold, Modifier.weight(1f), onStickers, badge = store.stickers.size.takeIf { it > 0 }?.toString()) {
+                    inset((size.width - size.height) / 2, 0f) { drawSticker(io.github.poohcjs.bungeoppang.game.Sticker.FIRST_STAR, false) }
+                }
             }
             Text(
                 "선생님·보호자: 학습 기록 보기", style = jua(15.sp, Color(0xFF6B5A8A)),
@@ -171,16 +176,23 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
 }
 
 @Composable
-private fun HomeTile(label: String, color: Color, modifier: Modifier, onClick: () -> Unit, icon: DrawScope.() -> Unit) {
+private fun HomeTile(label: String, color: Color, modifier: Modifier, onClick: () -> Unit, badge: String? = null, icon: DrawScope.() -> Unit) {
     val play = sfx()
-    Column(
-        modifier.shadow(6.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color(0xF7FFFBF3))
-            .border(3.dp, color, RoundedCornerShape(24.dp)).clickable { play(Sfx.TAP); onClick() }.padding(vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Canvas(Modifier.size(64.dp, 46.dp)) { icon() }
-        Spacer(Modifier.height(4.dp))
-        Text(label, style = jua(17.sp, color.let { C.run { it.darker(0.75f) } }))
+    Box(modifier) {
+        Column(
+            Modifier.fillMaxWidth().shadow(6.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(Color(0xF7FFFBF3))
+                .border(3.dp, color, RoundedCornerShape(22.dp)).clickable { play(Sfx.TAP); onClick() }.padding(vertical = 9.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Canvas(Modifier.size(58.dp, 42.dp)) { icon() }
+            Spacer(Modifier.height(3.dp))
+            Text(label, style = jua(15.sp, color.let { C.run { it.darker(0.72f) } }), maxLines = 1)
+        }
+        badge?.let {
+            Box(Modifier.align(Alignment.TopEnd).padding(4.dp).clip(RoundedCornerShape(50)).background(C.Red).padding(horizontal = 7.dp, vertical = 1.dp)) {
+                Text(it, style = jua(13.sp, Color.White))
+            }
+        }
     }
 }
 

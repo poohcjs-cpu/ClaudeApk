@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.togetherWith
 import io.github.poohcjs.bungeoppang.game.DayPlan
 import io.github.poohcjs.bungeoppang.game.LevelChange
 import io.github.poohcjs.bungeoppang.game.Outcome
@@ -37,7 +38,11 @@ import io.github.poohcjs.bungeoppang.ui.games.ForecastGame
 import io.github.poohcjs.bungeoppang.ui.games.RecipeGame
 
 /** 오늘의 장사 진행 */
-data class DayRun(val plan: List<Skill>, val index: Int = 0, val results: List<Pair<Skill, Outcome>> = emptyList(), val coins: Int = 0) {
+data class DayRun(
+    val plan: List<Skill>, val index: Int = 0, val results: List<Pair<Skill, Outcome>> = emptyList(), val coins: Int = 0,
+    /** 장사를 시작할 때 고른 마음 날씨 */
+    val mood: io.github.poohcjs.bungeoppang.game.SelfFeeling? = null,
+) {
     val current get() = plan[index]
     val last get() = index >= plan.size - 1
 }
@@ -53,6 +58,7 @@ sealed interface Route {
     data object Friends : Route
     data object Report : Route
     data object Settings : Route
+    data object Stickers : Route
     /** 함께할 친구(가게 주인) 고르기 */
     data class Pick(val first: Boolean) : Route
 }
@@ -95,8 +101,24 @@ fun App(start: String = "home") {
         route = Route.Result(play.skill, o, lv, change, coins, day, play.round)
     }
 
+    // 숨 고르기 · 새 칭찬 스티커
+    var breathing by remember { mutableStateOf(false) }
+    val stickerQueue = remember { androidx.compose.runtime.mutableStateListOf<io.github.poohcjs.bungeoppang.game.Sticker>() }
+    fun checkStickers() { if (Auto.stickers) stickerQueue += store.newStickers().filter { it !in stickerQueue } }
+    androidx.compose.runtime.LaunchedEffect(route) { checkStickers() }
+
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-        when (val r = route) {
+        // 화면이 바뀔 때 살며시 겹쳐 바뀐다
+        androidx.compose.animation.AnimatedContent(
+            targetState = route,
+            transitionSpec = {
+                if (Motion.still) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+                else (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260)) + androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(260), initialScale = 0.97f)) togetherWith
+                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180))
+            },
+            contentKey = { if (it is Route.Intro) "intro${it.day.index}" else it },
+            label = "route",
+        ) { r -> when (r) {
             Route.Home -> HomeScreen(
                 onDay = { route = Route.Intro(DayRun(DayPlan.forDay(store.daysDone))) },
                 onMenu = { route = Route.Menu },
@@ -104,9 +126,14 @@ fun App(start: String = "home") {
                 onFriends = { route = Route.Friends },
                 onReport = { route = Route.Report },
                 onSettings = { route = Route.Settings },
+                onStickers = { route = Route.Stickers },
             )
             Route.Menu -> MenuScreen(onBack = { route = Route.Home }) { route = Route.Play(it) }
-            is Route.Intro -> DayIntroScreen(r.day, onQuit = { route = Route.Home }) { route = Route.Play(r.day.current, r.day) }
+            is Route.Intro -> DayIntroScreen(
+                r.day, onQuit = { route = Route.Home },
+                onMood = { m -> store.saveMood(m, end = false); route = Route.Intro(r.day.copy(mood = m)) },
+                onBreathe = { breathing = true },
+            ) { route = Route.Play(r.day.current, r.day) }
             is Route.Play -> key(r) {
                 val lv = store.level(r.skill).level
                 val slow = store.settings.slow
@@ -122,6 +149,7 @@ fun App(start: String = "home") {
                     Skill.TIMER -> io.github.poohcjs.bungeoppang.ui.games.TimerGame(lv, slow, store.fillings, done, quit)
                     Skill.PATTERN -> io.github.poohcjs.bungeoppang.ui.games.PatternGame(lv, done, quit)
                     Skill.MIND -> io.github.poohcjs.bungeoppang.ui.games.MindGame(lv, done, quit)
+                    Skill.CLOCK -> io.github.poohcjs.bungeoppang.ui.games.ClockGame(lv, done, quit)
                 }
             }
             is Route.Result -> ResultScreen(
@@ -135,18 +163,25 @@ fun App(start: String = "home") {
                     }
                 },
                 onStop = { route = if (r.day != null) Route.Home else Route.Menu },
+                onBreathe = { breathing = true },
             )
-            is Route.DayEnd -> DayEndScreen(r.day) { route = Route.Home }
+            is Route.DayEnd -> DayEndScreen(r.day, onMood = { m -> store.saveMood(m, end = true); checkStickers() }) { route = Route.Home }
             Route.Shop -> ShopScreen { route = Route.Home }
             Route.Friends -> FriendsScreen { route = Route.Home }
             Route.Report -> ReportScreen { route = Route.Home }
             Route.Settings -> SettingsScreen(onPick = { route = Route.Pick(false) }) { route = Route.Home }
             is Route.Pick -> PickScreen(r.first, onBack = { route = Route.Settings }) { route = Route.Home }
-        }
+            Route.Stickers -> io.github.poohcjs.bungeoppang.ui.screens.StickersScreen { route = Route.Home }
+        } }
         // 놀이 사이(결과 화면)에서만 쉬는 시간을 권한다
         if (needBreak && route is Route.Result) {
-            BreakOverlay { breakShown = true; sessionStart = System.currentTimeMillis() }
+            BreakOverlay(onBreathe = { breakShown = true; sessionStart = System.currentTimeMillis(); breathing = true }) { breakShown = true; sessionStart = System.currentTimeMillis() }
         }
+        if (breathing) io.github.poohcjs.bungeoppang.ui.screens.BreathOverlay { finished ->
+            breathing = false
+            if (finished) { store.addCalm(); checkStickers() }
+        }
+        stickerQueue.firstOrNull()?.let { st -> io.github.poohcjs.bungeoppang.ui.screens.StickerPopup(st) { stickerQueue.remove(st) } }
     }
 }
 
@@ -160,6 +195,8 @@ private fun startRoute(s: String): Route = when {
     s == "settings" -> Route.Settings
     s == "pick" -> Route.Pick(true)
     s.startsWith("intro:") -> Route.Intro(DayRun(DayPlan.forDay(s.removePrefix("intro:").toInt())))
+    s.startsWith("introm:") -> Route.Intro(DayRun(DayPlan.forDay(s.removePrefix("introm:").toInt()), mood = io.github.poohcjs.bungeoppang.game.SelfFeeling.WORRIED))
+    s == "stickers" -> Route.Stickers
     s.startsWith("result:") -> Route.Result(Skill.valueOf(s.removePrefix("result:")), Outcome(3, 1f, "레시피를 모두 기억했어요!", confidence = 2), 2, LevelChange.UP, 300, null, 0)
     s == "dayend" -> Route.DayEnd(DayRun(DayPlan.forDay(0), 3, DayPlan.forDay(0).mapIndexed { i, k -> k to Outcome(3 - i % 2, 0.9f, "") }, 1100))
     else -> Route.Home

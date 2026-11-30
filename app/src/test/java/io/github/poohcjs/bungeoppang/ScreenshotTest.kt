@@ -65,7 +65,11 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w412dp-h892dp-xxhdpi")
 class ScreenshotTest {
-    init { io.github.poohcjs.bungeoppang.ui.Motion.still = true }
+    init {
+        io.github.poohcjs.bungeoppang.ui.Motion.still = true
+        io.github.poohcjs.bungeoppang.ui.Auto.howTo = false
+        io.github.poohcjs.bungeoppang.ui.Auto.stickers = false
+    }
 
     private fun capture(name: String, root: View, w: Int = 1236, h: Int = 2676) {
         root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
@@ -120,6 +124,18 @@ class ScreenshotTest {
     @Test fun s02_homeDecorated() = shot("02_home_decorated", "home", decorated)
     @Test fun s03_menu() = shot("03_menu", "menu")
     @Test fun s04_intro() = shot("04_intro", "intro:0")
+    @Test fun s05_introWorried() = shot("05_intro_worried", "introm:1")
+    @Test fun s06_breath() = shot("06_breath", "introm:1") { tag("intro:breathe") }
+    @Test fun s07_stickers() = shot("07_stickers", "stickers", {
+        repeat(3) { record(Skill.CLOCK, Outcome(3, 1f, "", met = listOf(Animal.CAT, Animal.DOG))) }
+        earn(1500); buy(Shop.byId("hat:santa")!!); addCalm(); newStickers()
+    })
+    @Test fun s08_stickerPopup() = shot("08_sticker_popup", "home", {
+        io.github.poohcjs.bungeoppang.ui.Auto.stickers = true
+        keeper = io.github.poohcjs.bungeoppang.game.Keeper.CAT
+        record(Skill.ORDER, Outcome(3, 1f, ""))
+    })
+    @Test fun s09_howTo() = shot("09_howto", "play:CLOCK", { io.github.poohcjs.bungeoppang.ui.Auto.howTo = true })
     @Test fun s10_recipeLook() = shot("10_recipe_look", "play:RECIPE")
     @Test fun s11_recipeSure() = shot("11_recipe_sure", "play:RECIPE") { tap("다 외웠어요!") }
     @Test fun s12_recipeMix() = shot("12_recipe_mix", "play:RECIPE") { tap("다 외웠어요!"); tap("자신 있어요"); tag("ing:FLOUR"); tag("ing:FLOUR") }
@@ -149,6 +165,11 @@ class ScreenshotTest {
     @Test fun s9a_patternSolved() = shot("9a_pattern_solved", "play:PATTERN", lv(Skill.PATTERN, 9)) { tag("popt:ok"); tag("pattern:next"); tag("popt:ok") }
     @Test fun s9b_introB() = shot("9b_intro_b", "intro:1")
 
+    @Test fun s9k_clockRead() = shot("9k_clock_read", "play:CLOCK")
+    @Test fun s9l_clockQuarter() = shot("9l_clock_quarter", "play:CLOCK", lv(Skill.CLOCK, 7))
+    @Test fun s9m_clockSet() = shot("9m_clock_set", "play:CLOCK", lv(Skill.CLOCK, 8))
+    @Test fun s9n_clockSpan() = shot("9n_clock_span", "play:CLOCK", lv(Skill.CLOCK, 11))
+    @Test fun s9o_clockSolved() = shot("9o_clock_solved", "play:CLOCK", lv(Skill.CLOCK, 10)) { runCatching { tag("clock:ok") } }
     @Test fun s9c_mindFace() = shot("9c_mind_face", "play:MIND", lv(Skill.MIND, 2))
     @Test fun s9d_mindHint() = shot("9d_mind_hint", "play:MIND", lv(Skill.MIND, 4)) { wrong("mindf:no") }
     @Test fun s9e_mindCall() = shot("9e_mind_call", "play:MIND", lv(Skill.MIND, 6)) { tag("mindf:ok") }

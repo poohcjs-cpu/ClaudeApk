@@ -54,6 +54,7 @@ import io.github.poohcjs.bungeoppang.ui.art.awningPattern
 import io.github.poohcjs.bungeoppang.ui.art.awningStripe
 import io.github.poohcjs.bungeoppang.ui.art.drawKeeper
 import io.github.poohcjs.bungeoppang.ui.art.drawSign
+import io.github.poohcjs.bungeoppang.ui.art.drawSelfFace
 import io.github.poohcjs.bungeoppang.ui.art.drawStallLights
 import kotlin.math.PI
 import kotlin.math.cos
@@ -365,6 +366,7 @@ private fun areaHelp(s: Skill) = when (s) {
     Skill.FORECAST -> "기록(일지)에서 규칙 찾기, 단서를 더하고 빼서 예측하기, 결과와 견주어 되돌아보기"
     Skill.TIMER -> "속으로 시간 세기(시간 감각), 서두르지 않고 기다리기, 꺼내기 전에 '내 느낌' 짐작하고 맞춰 보기"
     Skill.PATTERN -> "되풀이·늘어남 규칙 찾기(귀납 추론), 다음에 올 것 예측하기, 두 가지를 나눠 보기"
+    Skill.CLOCK -> "바늘 시계 읽기(정각→반→15분→5분), 시계 맞추기, 몇 시간 뒤·몇 시간 동안 셈하기"
     Skill.MIND -> "표정·하는 말·물건·통화에서 마음 단서 찾기(사회 인지), 겉과 속이 다른 마음 알아채기, 상황에 맞는 말 고르기"
 }
 
@@ -403,6 +405,8 @@ fun ReportScreen(onBack: () -> Unit) {
                     if (funTop != null) Text("가장 재미있다고 한 놀이: ${funTop.title}", style = jua(17.sp, C.InkSoft))
                     if (hardTop != null) Text("가장 어렵다고 한 놀이: ${hardTop.title}", style = jua(17.sp, C.InkSoft))
                 }
+                Spacer(Modifier.height(10.dp))
+                MoodReport(store)
                 Spacer(Modifier.height(10.dp))
                 Skill.entries.forEach { s ->
                     SkillReport(s, store.level(s).level, plays.filter { it.skill == s })
@@ -455,6 +459,10 @@ private fun SkillReport(s: Skill, level: Int, plays: List<Play>) {
         }
         Text("기르는 힘: ${s.area}", style = jua(16.sp, c.let { C.run { it.darker(0.8f) } }), modifier = Modifier.padding(top = 4.dp))
         Text(areaHelp(s), style = jua(15.sp, C.InkSoft))
+        Row(Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFF1FAF5)).padding(8.dp)) {
+            Text("집에서 해 보기  ", style = jua(14.sp, C.MintDeep))
+            Text(io.github.poohcjs.bungeoppang.game.homePractice(s), style = jua(14.sp, C.Ink), modifier = Modifier.weight(1f))
+        }
         if (plays.isEmpty()) {
             Text("아직 놀이 기록이 없어요", style = jua(17.sp, C.InkSoft), modifier = Modifier.padding(top = 6.dp))
             return@Panel
@@ -553,5 +561,33 @@ private fun SettingRow(title: String, desc: String, on: Boolean, onChange: (Bool
             Text(desc, style = jua(15.sp, C.InkSoft))
         }
         Switch(on, { play(Sfx.TAP); onChange(it) }, colors = SwitchDefaults.colors(checkedTrackColor = C.Mint))
+    }
+}
+
+/** 마음 날씨 기록: 최근 기분 얼굴, 장사 뒤에 마음이 나아진 날 */
+@Composable
+private fun MoodReport(store: io.github.poohcjs.bungeoppang.data.GameStore) {
+    val logs = remember { store.moods }
+    Panel(Modifier.fillMaxWidth(), color = Color(0xFFFFF6E6), padding = 14.dp) {
+        Text("마음 날씨 (정서 알아차림)", style = jua(20.sp, C.GoldDeep))
+        if (logs.isEmpty()) {
+            Text("오늘의 장사를 시작하고 마칠 때 고른 기분이 여기에 나와요.", style = jua(16.sp, C.InkSoft))
+            return@Panel
+        }
+        Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            logs.takeLast(10).forEach { l ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Canvas(Modifier.size(30.dp)) { drawSelfFace(l.feeling) }
+                    Text(if (l.end) "끝" else "시작", style = jua(10.sp, C.InkSoft))
+                }
+            }
+        }
+        // 시작할 때 힘든 마음 → 마칠 때 괜찮은 마음
+        val starts = logs.filter { !it.end }
+        var better = 0
+        logs.zipWithNext().forEach { (a, b) -> if (!a.end && b.end && a.feeling.negative && !b.feeling.negative) better++ }
+        val hardStarts = starts.count { it.feeling.negative }
+        Text("시작할 때 힘든 마음: ${starts.size}번 중 ${hardStarts}번 · 장사를 마치며 마음이 나아진 날: ${better}번", style = jua(15.sp, C.Ink))
+        Text("숨 고르기를 끝까지 한 횟수: ${store.calms}번", style = jua(15.sp, C.Ink))
     }
 }

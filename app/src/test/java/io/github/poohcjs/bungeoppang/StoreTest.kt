@@ -67,4 +67,20 @@ class StoreTest {
         assertEquals(0, store.coins); assertEquals(0, store.daysDone)
         assertEquals(Settings(sfx = false, music = false, voice = true, slow = true, breakMinutes = 10), store.settings)
     }
+
+    @Test fun stickersAreGivenOnce() {
+        val store = io.github.poohcjs.bungeoppang.data.GameStore(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>())
+        store.resetProgress()
+        assertTrue(store.newStickers().isEmpty())
+        store.record(io.github.poohcjs.bungeoppang.game.Skill.CLOCK, io.github.poohcjs.bungeoppang.game.Outcome(1, 0.3f, ""))
+        assertEquals(setOf(io.github.poohcjs.bungeoppang.game.Sticker.FIRST_PLAY), store.newStickers().toSet())
+        store.record(io.github.poohcjs.bungeoppang.game.Skill.CLOCK, io.github.poohcjs.bungeoppang.game.Outcome(3, 1f, ""))
+        // 별 1개 뒤 별 3개 = 다시 도전
+        assertEquals(setOf(io.github.poohcjs.bungeoppang.game.Sticker.FIRST_STAR, io.github.poohcjs.bungeoppang.game.Sticker.COMEBACK), store.newStickers().toSet())
+        assertTrue("두 번 주지 않는다", store.newStickers().isEmpty())
+        store.saveMood(io.github.poohcjs.bungeoppang.game.SelfFeeling.WORRIED, end = false)
+        store.saveMood(io.github.poohcjs.bungeoppang.game.SelfFeeling.GOOD, end = true)
+        assertEquals(2, store.moods.size)
+        assertFalse(store.seenHowTo(io.github.poohcjs.bungeoppang.game.Skill.CLOCK)); store.markHowTo(io.github.poohcjs.bungeoppang.game.Skill.CLOCK); assertTrue(store.seenHowTo(io.github.poohcjs.bungeoppang.game.Skill.CLOCK))
+    }
 }

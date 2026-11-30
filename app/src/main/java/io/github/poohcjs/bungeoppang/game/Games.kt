@@ -1084,3 +1084,162 @@ object Mind {
     /** 한 판 별: 처음에 바로 맞힌 정도 */
     fun stars(errors: Int): Int = when { errors == 0 -> 3; errors <= 2 -> 2; else -> 1 }
 }
+
+// ═══ 10. 가게 시계: 시계 읽기·맞추기·몇 시간 뒤·몇 시간 동안 (생활 속 시간 개념) ═══
+/** 12시간 시계의 한 시각 (h 1~12, m 0~59) */
+data class ClockTime(val h: Int, val m: Int) {
+    val total: Int get() = (h % 12) * 60 + m
+    fun plus(min: Int): ClockTime {
+        val t = Math.floorMod(total + min, 12 * 60)
+        val hh = t / 60
+        return ClockTime(if (hh == 0) 12 else hh, t % 60)
+    }
+    val text: String get() = if (m == 0) "${h}시" else "${h}시 ${m}분"
+    /** '3시로', '3시 30분으로' */
+    val textRo: String get() = if (m == 0) "${h}시로" else "${h}시 ${m}분으로"
+    val textE: String get() = "${text}에"
+}
+
+/** 숫자를 우리말로 읽을 때 받침이 있는지 (1 일, 3 삼, 6 육, 7 칠, 8 팔, 10 십 …) */
+fun numBatchim(n: Int): Boolean = when (n % 10) { 0 -> n != 0; 1, 3, 6, 7, 8 -> true; else -> false }
+fun numJosa(n: Int, withB: String, without: String) = "$n" + if (numBatchim(n)) withB else without
+/** '3시예요', '3시 30분이에요' */
+fun yeyo(text: String) = text + if (text.endsWith("분") || text.endsWith("간")) "이에요" else "예요"
+
+fun durationText(min: Int): String = when {
+    min % 60 == 0 -> "${min / 60}시간"
+    min < 60 -> "${min}분"
+    else -> "${min / 60}시간 ${min % 60}분"
+}
+
+enum class ClockAsk { READ, SET, LATER, SPAN }
+
+data class ClockQ(
+    val ask: ClockAsk,
+    /** 보이는 시계 (읽기: 읽을 시각 · 맞추기: 처음 시각 · 몇 시간 뒤/동안: 시작 시각) */
+    val shown: ClockTime,
+    /** 맞추기: 맞출 시각 · 몇 시간 뒤: 답 · 동안: 끝 시각 */
+    val target: ClockTime,
+    /** 몇 시간 뒤: 더하는 분 · 동안: 답(분) */
+    val minutes: Int,
+    /** 고르기 보기 (READ·LATER: 시각, SPAN: 분) */
+    val timeOptions: List<ClockTime> = emptyList(),
+    val spanOptions: List<Int> = emptyList(),
+    /** 맞추기에서 분을 몇 분씩 움직이는지 (0 = 시만) */
+    val step: Int = 0,
+    /** 긴 바늘 둘레에 분 숫자(5·10·15…)를 보여 주는지 */
+    val minuteNumbers: Boolean = false,
+    val story: String,
+    val explain: String,
+)
+
+object Clock {
+    const val ROUNDS = 4
+
+    /** (묻는 방식, 분 단위, 보기 수, 분 숫자 도움) */
+    private data class L(val asks: List<ClockAsk>, val unit: Int, val options: Int, val numbers: Boolean, val addUnit: Int = 60)
+
+    private val R = ClockAsk.READ; private val S = ClockAsk.SET; private val A = ClockAsk.LATER; private val D = ClockAsk.SPAN
+
+    private val table = listOf(
+        L(listOf(R), 60, 2, false),
+        L(listOf(R), 60, 3, false),
+        L(listOf(S, R), 60, 3, false),
+        L(listOf(R), 30, 3, false),
+        L(listOf(S, R), 30, 3, false),
+        L(listOf(R), 15, 3, true),
+        L(listOf(R), 5, 3, true),
+        L(listOf(S, R), 5, 3, true),
+        L(listOf(A), 60, 3, false, 60),
+        L(listOf(A, R), 30, 3, true, 30),
+        L(listOf(D, A), 60, 3, false, 60),
+        L(listOf(D, A, S), 5, 4, true, 5),
+    )
+
+    private val openStories = listOf("가게 문은 %s 열어요.", "단골손님이 %s 오기로 했어요.", "붕어빵 반죽은 %s 시작해요.", "재료 배달이 %s 와요.")
+
+    fun make(level: Int, rnd: Random): List<ClockQ> {
+        val l = table.at(level)
+        // 새 방식(첫째)이 두 번 이상 나오게
+        val asks = (listOf(l.asks[0], l.asks[0]) + List(ROUNDS - 2) { l.asks.random(rnd) }).shuffled(rnd)
+        val out = ArrayList<ClockQ>()
+        for (a in asks) {
+            var q = one(a, l, rnd)
+            repeat(6) { if (out.any { it.shown == q.shown && it.ask == q.ask }) q = one(a, l, rnd) }
+            out += q
+        }
+        return out
+    }
+
+    private fun randTime(unit: Int, rnd: Random, hours: IntRange = 1..12): ClockTime =
+        ClockTime(hours.random(rnd), if (unit >= 60) 0 else rnd.nextInt(60 / unit) * unit)
+
+    private fun one(a: ClockAsk, l: L, rnd: Random): ClockQ = when (a) {
+        ClockAsk.READ -> {
+            val t = randTime(l.unit, rnd)
+            val wrong = LinkedHashSet<ClockTime>()
+            // 흔한 실수: 긴 바늘 숫자를 분으로 읽기(3시 3분), 다음 시로 읽기, 바늘을 바꿔 읽기
+            if (t.m > 0) wrong += ClockTime(t.h, t.m / 5).takeIf { it.m != t.m && t.m % 5 == 0 } ?: ClockTime(t.h % 12 + 1, t.m)
+            wrong += ClockTime(t.h % 12 + 1, t.m)
+            if (t.m == 0) wrong += ClockTime(12, 0).takeIf { t.h != 12 } ?: ClockTime(6, 0)
+            if (t.m >= 30) wrong += ClockTime(t.h, 60 - t.m).takeIf { it.m != t.m && it.m != 0 } ?: ClockTime(if (t.h == 1) 12 else t.h - 1, t.m)
+            wrong += ClockTime(if (t.h == 1) 12 else t.h - 1, t.m)
+            wrong += ClockTime(t.h, (t.m + 30) % 60)
+            val opts = (listOf(t) + wrong.filter { it != t }.distinct().take(l.options - 1)).shuffled(rnd)
+            ClockQ(a, t, t, 0, timeOptions = opts, minuteNumbers = l.numbers,
+                story = "가게 시계를 봐요. 지금 몇 시일까요?",
+                explain = readExplain(t))
+        }
+        ClockAsk.SET -> {
+            val t = randTime(l.unit, rnd)
+            var start = randTime(l.unit, rnd)
+            if (start == t) start = t.plus(if (l.unit >= 60) 180 else l.unit * 3)
+            ClockQ(a, start, t, 0, step = if (l.unit >= 60) 0 else l.unit, minuteNumbers = l.numbers,
+                story = openStories.random(rnd).format(t.textE) + " 시계를 ${t.textRo} 맞춰요.",
+                explain = readExplain(t))
+        }
+        ClockAsk.LATER -> {
+            val add = when (l.addUnit) {
+                60 -> rnd.nextInt(1, 5) * 60
+                30 -> listOf(30, 60, 90, 120).random(rnd)
+                else -> listOf(15, 20, 25, 40, 45).random(rnd)
+            }
+            // 12시를 넘지 않게 (낮 시간 안에서)
+            var start = randTime(if (l.addUnit == 5) 5 else l.addUnit.coerceAtMost(60), rnd, 1..8)
+            if (l.addUnit == 30) start = ClockTime(start.h, if (rnd.nextBoolean()) 0 else 30)
+            val end = start.plus(add)
+            val opts = (listOf(end) + listOf(end.plus(60), end.plus(-60), start.plus(-add), end.plus(if (add % 60 == 0) 30 else -30))
+                .filter { it != end }.distinct().take(l.options - 1)).shuffled(rnd)
+            val (begin, event) = listOf(
+                "가게 문을 %s 열었어요." to "새 손님이 와요",
+                "반죽을 %s 만들었어요." to "반죽이 다 부풀어요",
+                "붕어빵을 %s 굽기 시작했어요." to "붕어빵 배달을 가요",
+            ).random(rnd)
+            ClockQ(a, start, end, add, timeOptions = opts, minuteNumbers = l.numbers,
+                story = "${begin.format(start.textE)} ${durationText(add)} 뒤에 ${event}. 몇 시일까요?",
+                explain = "${start.text}에서 ${durationText(add)}이 지나면 ${yeyo(end.text)}.")
+        }
+        ClockAsk.SPAN -> {
+            val unit = if (l.addUnit == 5) 30 else 60
+            val len = if (unit == 60) rnd.nextInt(2, 6) * 60 else listOf(90, 150, 210, 120, 180).random(rnd)
+            val start = ClockTime(rnd.nextInt(1, 6), if (unit == 30 && rnd.nextBoolean()) 30 else 0)
+            val end = start.plus(len)
+            val opts = (listOf(len) + listOf(len + 60, len - 60, end.h * 60, len + 30).filter { it != len && it > 0 }.distinct().take(l.options - 1)).shuffled(rnd)
+            ClockQ(a, start, end, len, spanOptions = opts, minuteNumbers = l.numbers,
+                story = "가게를 ${start.textE} 열고 ${end.textE} 닫았어요. 몇 시간 동안 장사했을까요?",
+                explain = "${start.text}부터 ${end.text}까지 짧은 바늘이 지나간 칸을 세어 보면 ${durationText(len)}이에요.")
+        }
+    }
+
+    fun readExplain(t: ClockTime): String = when {
+        t.m == 0 -> "짧은 바늘이 ${t.h}, 긴 바늘이 12를 가리키면 ${yeyo(t.text)}."
+        t.m == 30 -> "짧은 바늘이 ${numJosa(t.h, "과", "와")} ${t.h % 12 + 1} 사이, 긴 바늘이 6을 가리키면 ${t.h}시 30분(${t.h}시 반)이에요."
+        else -> "짧은 바늘이 ${numJosa(t.h, "을", "를")} 조금 지났고, 긴 바늘이 ${numJosa(t.m / 5, "을", "를")} 가리키면 ${t.m}분이에요. 그래서 ${yeyo(t.text)}."
+    }
+
+    /** 처음에 맞히면 1, 도움말 보고 다시 맞히면 반 */
+    fun stars(firstTry: Int, retried: Int): Int {
+        val score = firstTry + retried * 0.5f
+        return when { firstTry >= ROUNDS -> 3; score >= 2.5f -> 2; else -> 1 }
+    }
+}

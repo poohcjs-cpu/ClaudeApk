@@ -78,6 +78,9 @@ import kotlin.math.sin
 /** 화면 그림 시험에서는 끝없는 움직임(눈·김·통통 튀기)을 멈춘다 */
 object Motion { @JvmStatic var still = false }
 
+/** 저절로 뜨는 창 (시험에서는 끌 수 있게): 놀이 방법 카드, 칭찬 스티커 */
+object Auto { @JvmStatic var howTo = true; @JvmStatic var stickers = true }
+
 val LocalAudio = staticCompositionLocalOf<Audio?> { null }
 val LocalStore = staticCompositionLocalOf<GameStore?> { null }
 
@@ -190,6 +193,17 @@ fun MusicToggle(size: Dp = 46.dp) {
         store?.let { it.settings = it.settings.copy(music = on) }
         audio?.musicOn = on
     }) { iconMusic(on) }
+}
+
+/** 물음표 (놀이 방법) */
+fun DrawScope.iconHelp(color: Color = C.SkyDeep) {
+    val w = size.width; val h = size.height
+    drawCircle(color, w * 0.36f, Offset(w / 2, h / 2), style = Stroke(w * 0.06f))
+    drawPath(Path().apply {
+        moveTo(w * 0.38f, h * 0.4f); cubicTo(w * 0.38f, h * 0.26f, w * 0.62f, h * 0.26f, w * 0.62f, h * 0.4f)
+        cubicTo(w * 0.62f, h * 0.5f, w * 0.5f, h * 0.5f, w * 0.5f, h * 0.6f)
+    }, color, style = Stroke(w * 0.07f, cap = StrokeCap.Round))
+    drawCircle(color, w * 0.045f, Offset(w * 0.5f, h * 0.72f))
 }
 
 fun DrawScope.iconGear(color: Color = C.Ink) {
@@ -401,21 +415,30 @@ fun GameFrame(
     onQuit: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val store = LocalStore.current
+    val skill = remember(title) { io.github.poohcjs.bungeoppang.game.Skill.entries.firstOrNull { it.title == title } }
+    // 처음 하는 놀이는 놀이 방법 카드를 먼저 보여 준다
+    var help by remember { mutableStateOf(Auto.howTo && skill != null && store != null && !store.seenHowTo(skill)) }
     Box(Modifier.fillMaxSize()) {
         KitchenBackdrop(Modifier.fillMaxSize())
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(onClick = onQuit) { iconClose() }
-                Spacer(Modifier.width(12.dp))
-                Text(title, style = jua(26.sp), modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(10.dp))
+                Text(title, style = jua(26.sp), modifier = Modifier.weight(1f), maxLines = 1)
+                if (skill != null) {
+                    RoundButton(size = 42.dp, onClick = { help = true }) { iconHelp() }
+                    Spacer(Modifier.width(6.dp))
+                }
                 MusicToggle(42.dp)
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(6.dp))
                 Pill("${level}단계", color)
             }
             Spacer(Modifier.height(10.dp))
             content()
         }
+        if (help && skill != null) io.github.poohcjs.bungeoppang.ui.screens.HowToOverlay(skill) { help = false; store?.markHowTo(skill) }
     }
 }
 

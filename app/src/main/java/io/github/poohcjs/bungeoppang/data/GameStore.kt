@@ -12,6 +12,9 @@ import io.github.poohcjs.bungeoppang.game.Shop
 import io.github.poohcjs.bungeoppang.game.ShopItem
 import io.github.poohcjs.bungeoppang.game.Skill
 import io.github.poohcjs.bungeoppang.game.Slot
+import io.github.poohcjs.bungeoppang.game.SelfFeeling
+import io.github.poohcjs.bungeoppang.game.Sticker
+import io.github.poohcjs.bungeoppang.game.StickerStats
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -82,6 +85,8 @@ class GameStore(private val prefs: SharedPreferences) {
 
     /** 한 판을 기록하고 단계를 조절한다 */
     fun record(s: Skill, o: Outcome): LevelChange {
+        // 다시 도전: 지난번 별 1개였던 놀이에서 별 3개
+        if (o.stars == 3 && plays.lastOrNull { it.skill == s }?.stars == 1) prefs.edit().putBoolean("comeback", true).apply()
         val before = level(s)
         val (after, change) = before.after(o.stars)
         saveLevel(s, after)
@@ -174,6 +179,56 @@ class GameStore(private val prefs: SharedPreferences) {
         )
         set(v) = prefs.edit().putBoolean("sfx", v.sfx).putBoolean("music", v.music).putBoolean("voice", v.voice)
             .putBoolean("slow", v.slow).putInt("break", v.breakMinutes).apply()
+
+    // ── 마음 날씨 · 숨 고르기 ──
+    data class MoodLog(val at: Long, val end: Boolean, val feeling: SelfFeeling)
+
+    fun saveMood(f: SelfFeeling, end: Boolean) {
+        val arr = JSONArray(prefs.getString("moods", "[]"))
+        arr.put(JSONObject().put("t", System.currentTimeMillis()).put("e", end).put("f", f.name))
+        val keep = JSONArray()
+        for (i in maxOf(0, arr.length() - 400) until arr.length()) keep.put(arr.get(i))
+        prefs.edit().putString("moods", keep.toString()).apply()
+    }
+
+    val moods: List<MoodLog>
+        get() {
+            val arr = JSONArray(prefs.getString("moods", "[]"))
+            return (0 until arr.length()).mapNotNull { i ->
+                val o = arr.getJSONObject(i)
+                val f = runCatching { SelfFeeling.valueOf(o.getString("f")) }.getOrNull() ?: return@mapNotNull null
+                MoodLog(o.getLong("t"), o.optBoolean("e"), f)
+            }
+        }
+
+    val calms: Int get() = prefs.getInt("calms", 0)
+    fun addCalm() = prefs.edit().putInt("calms", calms + 1).apply()
+
+    // ── 놀이 방법 (처음 한 번 저절로) ──
+    fun seenHowTo(s: Skill) = prefs.getBoolean("howto_${s.name}", false)
+    fun markHowTo(s: Skill) = prefs.edit().putBoolean("howto_${s.name}", true).apply()
+
+    // ── 칭찬 스티커 ──
+    val stickers: Set<Sticker> get() = prefs.getStringSet("stickers", emptySet())!!.mapNotNull { runCatching { Sticker.valueOf(it) }.getOrNull() }.toSet()
+
+    fun stickerStats(): StickerStats {
+        val ps = plays
+        return StickerStats(
+            plays = ps.size, star3 = ps.count { it.stars == 3 }, days = daysDone, streak = streak(),
+            skillsTried = ps.map { it.skill }.distinct().size, maxLevel = Skill.entries.maxOf { level(it).level },
+            bought = (owned - Shop.starter).size, metKinds = Animal.entries.count { met(it) > 0 }, calms = calms,
+            moods = moods.size, comeback = prefs.getBoolean("comeback", false), earned = totalEarned,
+        )
+    }
+
+    /** 새로 받은 칭찬 스티커 (받은 것으로 기록한다) */
+    fun newStickers(): List<Sticker> {
+        val have = stickers
+        val st = stickerStats()
+        val fresh = Sticker.entries.filter { it !in have && it.test(st) }
+        if (fresh.isNotEmpty()) prefs.edit().putStringSet("stickers", (have + fresh).map { it.name }.toSet()).apply()
+        return fresh
+    }
 
     /** 기록만 지우기 (설정은 그대로) */
     fun resetProgress() {
