@@ -109,7 +109,7 @@ fun ForecastGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
     val color = C.of(Skill.FORECAST.argb)
     val today = task.days[day]
     val actual = task.actual[day]
-    val scaffold = level <= 6
+    val scaffold = level <= 10
 
     LaunchedEffect(phase, day) {
         when (phase) {
@@ -167,7 +167,7 @@ fun ForecastGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                                 Spacer(Modifier.height(6.dp))
                             }
                         }
-                        if (level >= 4) {
+                        if (level >= 8) {
                             Text(
                                 if (hintDay == null) "단서 찾기 도움 받기" else "도움: 오늘과 가장 비슷한 날을 표시했어요. 무엇이 다른지 견줘 봐요!",
                                 style = jua(17.sp, C.SkyDeep),

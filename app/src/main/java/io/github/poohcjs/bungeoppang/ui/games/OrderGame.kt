@@ -99,7 +99,7 @@ fun OrderGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
     val task = tasks[idx]
     val walk = remember(idx) { Animatable(1f) }
     val scope = rememberCoroutineScope()
-    val freeReplays = if (level <= 2) 99 else CUSTOMERS
+    val freeReplays = if (level <= 3) 99 else CUSTOMERS
 
     LaunchedEffect(idx) {
         bubble = true; given.clear(); phase = OPhase.LISTEN

@@ -50,13 +50,23 @@ class StoreTest {
         assertFalse("두 번 사지 않는다", store.buy(blue))
     }
 
-    @Test fun oldLevelsMoveToTwelveSteps() {
-        val prefs = ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("old", 0)
+    @Test fun oldLevelsMoveToThirtySteps() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        // 6단계 시절 기록 (v1): 3 → 12단계의 4 → 30단계의 6, 6 → 8 → 13
+        val prefs = ctx.getSharedPreferences("old", 0)
         prefs.edit().putInt("lv_RECIPE", 3).putInt("lv_BAKE", 6).apply()
         val s = GameStore(prefs)
-        assertEquals(4, s.level(Skill.RECIPE).level)
-        assertEquals(8, s.level(Skill.BAKE).level)
-        assertEquals(8, GameStore(prefs).level(Skill.BAKE).level)   // 두 번 옮기지 않는다
+        assertEquals(6, s.level(Skill.RECIPE).level)
+        assertEquals(13, s.level(Skill.BAKE).level)
+        assertEquals(13, GameStore(prefs).level(Skill.BAKE).level)   // 두 번 옮기지 않는다
+        // 12단계 시절 기록 (v2): 1 → 1, 12 → 20
+        val p2 = ctx.getSharedPreferences("old2", 0)
+        p2.edit().putInt("lvv", 2).putInt("lv_RECIPE", 1).putInt("lv_CLOCK", 12).putInt("lv_PACK", 7).apply()
+        val s2 = GameStore(p2)
+        assertEquals(1, s2.level(Skill.RECIPE).level)
+        assertEquals(20, s2.level(Skill.CLOCK).level)
+        assertEquals(11, s2.level(Skill.PACK).level)
+        assertEquals((1..12).map { GameStore.to30(it) }, listOf(1, 3, 4, 6, 8, 10, 11, 13, 15, 17, 18, 20))
     }
 
     @Test fun resetKeepsSettings() {

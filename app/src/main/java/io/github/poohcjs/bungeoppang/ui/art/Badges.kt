@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.lerp
 import io.github.poohcjs.bungeoppang.game.Animal
 import io.github.poohcjs.bungeoppang.game.Feeling
 import io.github.poohcjs.bungeoppang.game.SelfFeeling
+import io.github.poohcjs.bungeoppang.game.LevelTier
 import io.github.poohcjs.bungeoppang.game.Sticker
 import io.github.poohcjs.bungeoppang.ui.starPath
 import kotlin.math.PI
@@ -172,5 +173,69 @@ fun DrawScope.drawSticker(s: Sticker, locked: Boolean) {
             for (k in 0 until 3) drawArc(ink, 200f, 220f, false, p(-0.85f + k * 0.15f, -0.65f + k * 0.45f), Size(R * (1.5f - k * 0.3f), R * 0.5f), style = Stroke(R * 0.16f, cap = StrokeCap.Round))
         }
         "heart" -> heart(p(0f, 0.05f), R * 0.75f, ink)
+        "flower" -> flowerIcon(c, R, ink, if (locked) ink else Color(0xFFFFD34D))
+        "fruit" -> fruitIcon(c, R, ink, if (locked) ink else lerp(col, Color.Black, 0.15f))
+        "bigstar" -> {
+            drawPath(starPath(p(0f, 0.05f), R * 0.95f), ink)
+            if (!locked) drawPath(starPath(p(0f, 0.05f), R * 0.5f), lerp(col, Color.White, 0.25f))
+        }
+    }
+}
+
+/** 다섯 잎 꽃 (꽃 단계) */
+private fun DrawScope.flowerIcon(c: Offset, R: Float, petal: Color, heart: Color) {
+    for (k in 0 until 5) {
+        val a = (k * 72f - 90f) * PI.toFloat() / 180f
+        drawCircle(petal, R * 0.42f, c + Offset(cos(a), sin(a)) * R * 0.5f)
+    }
+    drawCircle(heart, R * 0.34f, c)
+}
+
+/** 동그란 열매 두 알과 잎 (열매 단계) */
+private fun DrawScope.fruitIcon(c: Offset, R: Float, fruit: Color, stem: Color) {
+    fun p(x: Float, y: Float) = c + Offset(x * R, y * R)
+    drawPath(Path().apply { moveTo(p(-0.42f, 0.2f).x, p(-0.42f, 0.2f).y); quadraticTo(p(-0.1f, -0.5f).x, p(-0.1f, -0.5f).y, p(0.15f, -0.85f).x, p(0.15f, -0.85f).y)
+        quadraticTo(p(0.25f, -0.4f).x, p(0.25f, -0.4f).y, p(0.45f, 0.25f).x, p(0.45f, 0.25f).y) }, stem, style = Stroke(R * 0.1f, cap = StrokeCap.Round))
+    drawOval(stem, p(0.15f, -0.95f), Size(R * 0.7f, R * 0.34f))
+    drawCircle(fruit, R * 0.45f, p(-0.45f, 0.42f)); drawCircle(fruit, R * 0.45f, p(0.48f, 0.45f))
+    drawCircle(Color(0x88FFFFFF), R * 0.12f, p(-0.6f, 0.28f)); drawCircle(Color(0x88FFFFFF), R * 0.12f, p(0.33f, 0.31f))
+}
+
+/**
+ * 단계 마디 배지: 둥근 메달 + 마디 그림 (새싹·잎새·꽃·열매·별·왕관).
+ * 단계 막대 옆, 기록 화면, 단계가 오를 때 쓴다.
+ */
+fun DrawScope.drawTierBadge(t: LevelTier) {
+    val w = size.minDimension
+    val c = Offset(size.width / 2, size.height / 2)
+    val r = w * 0.48f
+    val col = Color(t.argb)
+    drawCircle(Color(0x30000000), r, c + Offset(0f, w * 0.04f))
+    drawCircle(Color.White, r, c)
+    drawCircle(Brush.radialGradient(listOf(lerp(col, Color.White, 0.4f), col), c - Offset(r * 0.3f, r * 0.35f), r * 1.3f), r * 0.82f, c)
+    val R = r * 0.5f
+    fun p(x: Float, y: Float) = c + Offset(x * R, y * R)
+    val ink = Color.White
+    when (t) {
+        LevelTier.SPROUT -> {
+            drawLine(ink, p(0f, 0.95f), p(0f, -0.05f), R * 0.2f, StrokeCap.Round)
+            drawOval(ink, p(-0.95f, -0.6f), Size(R * 0.95f, R * 0.6f)); drawOval(ink, p(0.0f, -0.85f), Size(R * 0.95f, R * 0.6f))
+        }
+        LevelTier.LEAF -> {
+            val leaf = Path().apply { moveTo(p(-0.75f, 0.75f).x, p(-0.75f, 0.75f).y); cubicTo(p(-0.9f, -0.4f).x, p(-0.9f, -0.4f).y, p(0.2f, -0.95f).x, p(0.2f, -0.95f).y, p(0.85f, -0.85f).x, p(0.85f, -0.85f).y)
+                cubicTo(p(0.95f, -0.1f).x, p(0.95f, -0.1f).y, p(0.4f, 0.85f).x, p(0.4f, 0.85f).y, p(-0.75f, 0.75f).x, p(-0.75f, 0.75f).y); close() }
+            drawPath(leaf, ink)
+            drawLine(col, p(-0.6f, 0.6f), p(0.55f, -0.55f), R * 0.1f, StrokeCap.Round)
+        }
+        LevelTier.FLOWER -> flowerIcon(c, R, ink, Color(0xFFFFD34D))
+        LevelTier.FRUIT -> fruitIcon(c, R, ink, Color(0xFF2E9E62))
+        LevelTier.STAR -> drawPath(starPath(p(0f, 0.06f), R * 0.98f), ink)
+        LevelTier.CROWN -> {
+            drawPath(Path().apply {
+                moveTo(p(-0.9f, 0.6f).x, p(-0.9f, 0.6f).y); lineTo(p(-0.9f, -0.5f).x, p(-0.9f, -0.5f).y); lineTo(p(-0.45f, 0f).x, p(-0.45f, 0f).y); lineTo(p(0f, -0.8f).x, p(0f, -0.8f).y)
+                lineTo(p(0.45f, 0f).x, p(0.45f, 0f).y); lineTo(p(0.9f, -0.5f).x, p(0.9f, -0.5f).y); lineTo(p(0.9f, 0.6f).x, p(0.9f, 0.6f).y); close()
+            }, ink)
+            drawCircle(Color(0xFFFFD34D), R * 0.14f, p(0f, 0.25f))
+        }
     }
 }

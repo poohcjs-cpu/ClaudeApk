@@ -52,14 +52,23 @@ class GameStore(private val prefs: SharedPreferences) {
     init { migrate() }
 
     /** 단계가 6개 → 12개로 세분화됨: 전에 오른 단계를 새 단계로 옮긴다 (1단계는 그대로) */
+    /**
+     * 단계 수가 바뀌면 지금까지 오른 만큼 새 단계로 옮긴다 (처음부터 다시 하지 않게).
+     * v1 → v2: 6단계 → 12단계 · v2 → v3: 12단계 → 30단계 (조금 쉬운 쪽으로, 계단식이라 금방 제자리를 찾는다)
+     */
     private fun migrate() {
-        if (prefs.getInt("lvv", 1) >= 2) return
-        val map = mapOf(1 to 1, 2 to 3, 3 to 4, 4 to 6, 5 to 7, 6 to 8)
+        val v = prefs.getInt("lvv", 1)
+        if (v >= 3) return
+        val to12 = mapOf(1 to 1, 2 to 3, 3 to 4, 4 to 6, 5 to 7, 6 to 8)
         val e = prefs.edit()
         Skill.entries.forEach { s ->
-            if (prefs.contains("lv_${s.name}")) e.putInt("lv_${s.name}", map[prefs.getInt("lv_${s.name}", 1)] ?: 1).putInt("up_${s.name}", 0).putInt("dn_${s.name}", 0)
+            if (prefs.contains("lv_${s.name}")) {
+                var lv = prefs.getInt("lv_${s.name}", 1)
+                if (v < 2) lv = to12[lv] ?: 1
+                e.putInt("lv_${s.name}", to30(lv)).putInt("up_${s.name}", 0).putInt("dn_${s.name}", 0)
+            }
         }
-        e.putInt("lvv", 2).apply()
+        e.putInt("lvv", 3).apply()
     }
 
     /** 가게 주인 캐릭터 (처음에 고른다) */
@@ -234,12 +243,15 @@ class GameStore(private val prefs: SharedPreferences) {
     fun resetProgress() {
         val keep = settings
         val k = keeper
-        prefs.edit().clear().putInt("lvv", 2).apply()
+        prefs.edit().clear().putInt("lvv", 3).apply()
         settings = keep
         keeper = k
     }
 
     companion object {
+        /** 12단계의 단계 → 30단계의 단계 */
+        fun to30(old: Int): Int = (1 + (old.coerceIn(1, 12) - 1) * 19f / 11f + 0.5f).toInt()
+
         fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.KOREA).format(Date())
     }
 }

@@ -398,7 +398,7 @@ private fun TargetCard(r: TimerRound, level: Int, color: Color) {
                 )
             }
         }
-        if (level >= 3) {
+        if (level >= 5) {
             Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFFE6FBF6)).padding(10.dp)) {
                 Text("비법: '붕어빵 하나, 붕어빵 둘…' 하고 세면 1초씩 맞출 수 있어요.", style = jua(17.sp, C.MintDeep))

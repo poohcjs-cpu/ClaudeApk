@@ -101,7 +101,7 @@ fun ClockGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
     val scope = rememberCoroutineScope()
     val play = sfx()
     val color = C.of(Skill.CLOCK.argb)
-    val legend = level <= 5
+    val legend = level <= 9
 
     LaunchedEffect(round) {
         setH = q.shown.h; setM = q.shown.m

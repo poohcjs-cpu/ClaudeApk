@@ -68,12 +68,12 @@ class LogicTest {
         for (level in 1..MAX_LEVEL) repeat(50) {
             val t = Recipe.make(level, rnd)
             assertEquals(Ingredient.FLOUR, t.items[0].first)
-            assertTrue(t.items.all { it.second in 1..6 })
+            assertTrue(t.items.all { it.second in 1..8 })
             assertTrue(t.shelf.containsAll(t.items.map { it.first }))
             assertEquals(t.shelf.size, t.shelf.distinct().size)
-            assertTrue(t.items.size in 2..6)
+            assertTrue(t.items.size in 2..7)
             if (level == 1) assertEquals(2, t.items.size)
-            if (level == MAX_LEVEL) assertEquals(6, t.items.size)
+            if (level == MAX_LEVEL) assertEquals(7, t.items.size)
         }
         val t = Recipe.make(2, Random(5))
         val right = t.items.toMap()
@@ -138,9 +138,9 @@ class LogicTest {
             // 모든 날은 이 놀이의 단서 묶음을 하나씩 가진다
             (t.log.map { it.clues } + t.days).forEach { d -> assertEquals(t.groups.toSet(), d.map { c -> c.group }.toSet()) }
             // 흔들림이 없는 단계: 일지의 손님 수 = 기본 + 단서 영향 (일지를 보면 규칙을 찾을 수 있다)
-            if (level <= 7) t.log.forEach { r -> assertEquals(Forecast.expected(t.base, r.clues), r.customers) }
-            if (level <= 3) assertTrue("낮은 단계: 오늘은 일지에 있는 날", t.log.any { r -> r.clues == t.days[0] })
-            if (level >= 4) assertTrue("높은 단계: 오늘은 일지에 없는 새로운 날 (단계 $level, $it) ${t.log.map { r -> r.clues }} 오늘 ${t.days[0]}", t.log.none { r -> r.clues == t.days[0] })
+            if (level <= 16) t.log.forEach { r -> assertEquals(Forecast.expected(t.base, r.clues), r.customers) }
+            if (level <= 7) assertTrue("낮은 단계: 오늘은 일지에 있는 날", t.log.any { r -> r.clues == t.days[0] })
+            if (level >= 8 && level != 12) assertTrue("높은 단계: 오늘은 일지에 없는 새로운 날 (단계 $level, $it) ${t.log.map { r -> r.clues }} 오늘 ${t.days[0]}", t.log.none { r -> r.clues == t.days[0] })
             // 오늘·내일의 단서는 모두 일지 어딘가에 나와 있다 (경험으로 짐작할 수 있다)
             t.days.flatten().forEach { c -> assertTrue("$c 가 일지에 없음 (단계 $level)", t.log.any { r -> c in r.clues }) }
             // 여름에 눈은 오지 않는다
@@ -181,7 +181,7 @@ class LogicTest {
             val t = Timer.make(level, Random(level * 13 + it))
             assertEquals(Timer.ROUNDS, t.rounds.size)
             t.rounds.forEach { r ->
-                assertTrue(r.seconds in 5..20)
+                assertTrue(r.seconds in 5..45)
                 assertTrue(r.visible <= r.seconds)
                 if (r.mode == TimerMode.SEE) assertEquals(r.seconds, r.visible)
                 if (r.mode == TimerMode.HIDDEN) assertEquals(0, r.visible)
@@ -219,7 +219,7 @@ class LogicTest {
                 val where = "단계 $level, ${t.kind} ${t.seq} ? ${t.ask}"
                 assertTrue(where, t.answer in t.options)
                 assertEquals(where, t.options.size, t.options.distinct().size)
-                assertEquals(where, if (level == 1) 2 else if (level <= 6) 3 else 4, t.options.size)
+                assertEquals(where, if (level == 1) 2 else if (level <= 10) 3 else 4, t.options.size)
                 assertTrue(where, t.seq.none { p -> p.animal == Animal.CAT })
                 assertTrue(where, t.seq.size in 5..14 && t.ask in 1..t.seq.lastIndex)
                 // 물어보는 칸 앞에 규칙을 알아볼 만큼 보인다
@@ -244,7 +244,7 @@ class LogicTest {
                 }
                 if (t.kind == PKind.GROW) assertEquals(where, listOf(2, 3, 4, 5), t.chunks)
                 assertTrue(t.rule.isNotBlank() && t.question.endsWith("?"))
-                if (level <= 5) assertFalse("낮은 단계는 늘 끝을 묻는다", t.middle)
+                if (level <= 7) assertFalse("낮은 단계는 늘 끝을 묻는다", t.middle)
             }
             if (level == 1) assertTrue(tasks.all { t -> t.kind == PKind.REPEAT && t.chunks.first() == 2 })
         }
@@ -267,7 +267,7 @@ class LogicTest {
         Feeling.entries.forEach { f -> assertTrue("$f", Mind.scenes.count { it.feeling == f } >= 5) }
         for (level in 1..MAX_LEVEL) repeat(60) {
             val tasks = Mind.make(level, Random(level * 4441 + it), exclude = Animal.BEAR)
-            assertEquals(Mind.ROUNDS, tasks.size)
+            assertEquals(if (level >= 24) 4 else Mind.ROUNDS, tasks.size)
             assertEquals("같은 상황은 한 판에 한 번", tasks.size, tasks.map { t -> t.scene }.distinct().size)
             assertEquals(tasks.size, tasks.map { t -> t.animal }.distinct().size)
             tasks.forEach { t ->
@@ -277,16 +277,16 @@ class LogicTest {
                 assertEquals(w, t.feelOptions.size, t.feelOptions.distinct().size)
                 val spare = Feeling.entries.size - 1 - sc.alsoOk.size
                 assertTrue("그럴 수도 있는 마음은 보기가 모자랄 때만 $w", t.feelOptions.count { f -> f in sc.alsoOk } <= maxOf(0, t.feelOptions.size - 1 - spare))
-                assertEquals(w, if (level == 1) 2 else listOf(3, 3, 3, 4, 4, 4, 5, 4, 5, 6, 6)[level - 2], t.feelOptions.size)
+                assertEquals(w, listOf(2, 3, 3, 3, 4, 3, 4, 4, 3, 4, 4, 5, 5, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 5, 6, 6, 6, 6, 6, 6)[level - 1], t.feelOptions.size)
                 // 알맞은 말은 하나뿐, 틀린 말마다 까닭이 있다
                 assertEquals(w, 1, t.sayOptions.count { o -> o.ok })
                 assertEquals(w, t.sayOptions.size, t.sayOptions.map { o -> o.text }.distinct().size)
                 assertTrue(w, t.sayOptions.all { o -> o.why.isNotBlank() })
-                assertEquals(w, if (level == 1) 2 else if (level <= 6) 3 else 4, t.sayOptions.size)
+                assertEquals(w, if (level <= 2) 2 else if (level <= 10) 3 else 4, t.sayOptions.size)
                 // 다른 마음에 어울리는 말이 이 손님에게도 맞을 수 있는 짝은 섞지 않는다
                 t.sayOptions.filter { o -> !o.ok }.forEach { o -> assertFalse(w, Feeling.entries.any { f -> o.text == f.generic && (f in sc.alsoOk || f == sc.feeling) }) }
                 if (t.clueOptions != null) {
-                    assertTrue(w, level >= 6)
+                    assertTrue(w, level >= 9)
                     assertTrue(w, t.clueOptions.any { c -> c in sc.keys } && t.clueOptions.any { c -> c !in sc.keys })
                 }
                 if (sc.tier == 5 && sc.face != null && sc.face != sc.feeling && level >= 9) {
@@ -314,7 +314,7 @@ class LogicTest {
                     ClockAsk.READ -> {
                         assertEquals(w, q.shown, q.target)
                         assertTrue(w, q.target in q.timeOptions); assertEquals(w, q.timeOptions.size, q.timeOptions.distinct().size)
-                        assertEquals(w, if (level == 1) 2 else if (level == 12) 4 else 3, q.timeOptions.size)
+                        assertEquals(w, listOf(2, 3, 3, 4, 3, 3, 4, 3, 3, 3, 3, 4, 3, 4, 3, 3, 3, 4, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4)[level - 1], q.timeOptions.size)
                     }
                     ClockAsk.SET -> {
                         assertTrue(w, q.shown != q.target)

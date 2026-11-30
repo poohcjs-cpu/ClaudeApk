@@ -135,7 +135,7 @@ fun MindGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    repeat(Mind.ROUNDS) { i ->
+                    repeat(tasks.size) { i ->
                         Box(Modifier.padding(horizontal = 5.dp).size(if (i == round) 18.dp else 13.dp).clip(CircleShape)
                             .background(if (i < round) color else if (i == round) color.copy(alpha = 0.6f) else Color(0x22000000)))
                     }

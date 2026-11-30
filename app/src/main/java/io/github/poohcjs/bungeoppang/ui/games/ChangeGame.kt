@@ -194,7 +194,7 @@ fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                                         given.clear(); given.addAll(greedy(task.change, task.coins))
                                     } else {
                                         val d = task.change - sum
-                                        message = if (level <= 4) (if (d > 0) "${won(d)} 더 줘야 해요!" else "${won(-d)} 많아요! 조금 빼요.") else "다시 세어 봐요!"
+                                        message = if (level <= 7) (if (d > 0) "${won(d)} 더 줘야 해요!" else "${won(-d)} 많아요! 조금 빼요.") else "다시 세어 봐요!"
                                     }
                                     talk(message!!)
                                 }

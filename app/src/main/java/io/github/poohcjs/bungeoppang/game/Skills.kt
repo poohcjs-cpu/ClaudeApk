@@ -25,7 +25,25 @@ enum class Skill(val title: String, val stage: Stage, val desc: String, val area
     FORECAST("장사 일지", Stage.PLAN, "일지를 보고 손님 수를 예상해 미리 구워요", "추론·예측·되돌아보기", 0xFFF2B045),
 }
 
-const val MAX_LEVEL = 12
+const val MAX_LEVEL = 30
+
+/**
+ * 30단계를 다섯 단계씩 여섯 마디로: 새싹 → 잎새 → 꽃 → 열매 → 별 → 왕관.
+ * 1년 동안 천천히 자라는 길이 눈에 보이게 (다음 마디까지 몇 칸 남았는지).
+ */
+enum class LevelTier(val label: String, val argb: Long) {
+    SPROUT("새싹", 0xFF5FB86B), LEAF("잎새", 0xFF2E9E62), FLOWER("꽃", 0xFFFF6FA6),
+    FRUIT("열매", 0xFFE9663C), STAR("별", 0xFFF2B045), CROWN("왕관", 0xFF9B6CF0);
+
+    val first get() = ordinal * PER + 1
+
+    companion object {
+        const val PER = 5
+        fun of(level: Int): LevelTier = entries[((level - 1) / PER).coerceIn(0, entries.lastIndex)]
+        /** 마디 안에서 몇째 칸 (1~5) */
+        fun step(level: Int): Int = (level - 1).coerceAtLeast(0) % PER + 1
+    }
+}
 
 enum class LevelChange { UP, DOWN, SAME }
 

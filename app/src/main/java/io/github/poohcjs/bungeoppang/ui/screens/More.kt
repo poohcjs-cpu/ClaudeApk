@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.rememberTextMeasurer
+import io.github.poohcjs.bungeoppang.ui.art.drawTierBadge
 import io.github.poohcjs.bungeoppang.ui.art.KeeperArt
 import io.github.poohcjs.bungeoppang.ui.art.awningPattern
 import io.github.poohcjs.bungeoppang.ui.art.awningStripe
@@ -72,6 +73,7 @@ import io.github.poohcjs.bungeoppang.audio.Sfx
 import io.github.poohcjs.bungeoppang.data.Play
 import io.github.poohcjs.bungeoppang.game.Animal
 import io.github.poohcjs.bungeoppang.game.Filling
+import io.github.poohcjs.bungeoppang.game.LevelTier
 import io.github.poohcjs.bungeoppang.game.MAX_LEVEL
 import io.github.poohcjs.bungeoppang.game.Shop
 import io.github.poohcjs.bungeoppang.game.ShopItem
@@ -488,7 +490,10 @@ private fun SkillReport(s: Skill, level: Int, plays: List<Play>) {
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text("${level}단계", style = jua(28.sp, c.let { C.run { it.darker(0.85f) } }))
-                Text("최고 $MAX_LEVEL", style = jua(13.sp, C.InkSoft))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Canvas(Modifier.size(18.dp)) { drawTierBadge(LevelTier.of(level)) }
+                    Text(" ${LevelTier.of(level).label} · 최고 $MAX_LEVEL", style = jua(13.sp, C.InkSoft))
+                }
             }
         }
         Text("기르는 힘: ${s.area}", style = jua(16.sp, c.let { C.run { it.darker(0.8f) } }), modifier = Modifier.padding(top = 4.dp))
@@ -510,7 +515,7 @@ private fun SkillReport(s: Skill, level: Int, plays: List<Play>) {
         Canvas(Modifier.fillMaxWidth().height(70.dp).padding(top = 8.dp)) {
             val pts = plays.takeLast(30)
             val w = size.width; val h = size.height
-            for (k in 1..MAX_LEVEL) drawLine(Color(0x14000000), Offset(0f, h - h * k / MAX_LEVEL), Offset(w, h - h * k / MAX_LEVEL), 1f)
+            for (k in LevelTier.PER..MAX_LEVEL step LevelTier.PER) drawLine(Color(LevelTier.of(k).argb).copy(alpha = 0.25f), Offset(0f, h - h * k / MAX_LEVEL), Offset(w, h - h * k / MAX_LEVEL), 1.5f)
             if (pts.size == 1) drawCircle(c, 5.dp.toPx(), Offset(w / 2, h - h * pts[0].level / MAX_LEVEL))
             for (i in 1 until pts.size) {
                 val x0 = w * (i - 1) / (pts.size - 1); val x1 = w * i / (pts.size - 1)

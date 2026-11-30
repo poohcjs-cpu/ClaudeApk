@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import io.github.poohcjs.bungeoppang.ui.starPath
+import io.github.poohcjs.bungeoppang.ui.art.drawTierBadge
 import io.github.poohcjs.bungeoppang.ui.art.drawSticker
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -61,7 +62,7 @@ import io.github.poohcjs.bungeoppang.game.DayPlan
 import io.github.poohcjs.bungeoppang.game.Filling
 import io.github.poohcjs.bungeoppang.game.Ingredient
 import io.github.poohcjs.bungeoppang.game.LevelChange
-import io.github.poohcjs.bungeoppang.game.MAX_LEVEL
+import io.github.poohcjs.bungeoppang.game.LevelTier
 import io.github.poohcjs.bungeoppang.game.Shop
 import io.github.poohcjs.bungeoppang.game.Skill
 import io.github.poohcjs.bungeoppang.game.Tool
@@ -218,17 +219,22 @@ private fun SkillCard(s: Skill, level: Int, modifier: Modifier, onClick: () -> U
     }
 }
 
-/** 단계: "5단계" + 12칸 막대 */
+/** 단계: 마디 배지(새싹·잎새·꽃·열매·별·왕관) + "13단계" + 마디 안 다섯 칸 */
 @Composable
 fun LevelDots(level: Int, color: Color) {
+    val tier = LevelTier.of(level)
+    val step = LevelTier.step(level)
+    val tc = Color(tier.argb)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("${level}단계 ", style = jua(16.sp, color.let { C.run { it.darker(0.8f) } }))
-        Row(Modifier.width(96.dp).height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color(0x1A000000))) {
-            repeat(MAX_LEVEL) { i ->
-                Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 0.6.dp).background(if (i < level) color else Color.Transparent))
+        Canvas(Modifier.size(22.dp)) { drawTierBadge(tier) }
+        Text(" ${level}단계 ", style = jua(16.sp, color.let { C.run { it.darker(0.8f) } }))
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+            repeat(LevelTier.PER) { i ->
+                Box(Modifier.size(width = 13.dp, height = 10.dp).clip(RoundedCornerShape(5.dp))
+                    .background(if (i < step) tc else Color(0x1A000000)))
             }
         }
-        Text(" /$MAX_LEVEL", style = jua(12.sp, C.InkSoft))
+        Text(" ${tier.label}", style = jua(13.sp, C.run { tc.darker(0.8f) }))
     }
 }
 

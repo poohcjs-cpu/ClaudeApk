@@ -152,30 +152,30 @@ class ScreenshotTest {
     @Test fun s60_forecastPlan() = shot("60_forecast_plan", "play:FORECAST", { repeat(10) { record(Skill.FORECAST, Outcome(3, 1f, "")) } })
     @Test fun s61_forecastOpen() = shot("61_forecast_open", "play:FORECAST", { repeat(10) { record(Skill.FORECAST, Outcome(3, 1f, "")) } }) { rule.onNodeWithText("굽고 가게 열기", substring = true).performScrollTo().performClick(); rule.mainClock.advanceTimeBy(800) }
     private fun lv(skill: Skill, level: Int): GameStore.() -> Unit = { repeat((level - 1) * 2) { record(skill, Outcome(3, 1f, "")) } }
-    @Test fun s90_timerReady() = shot("90_timer_ready", "play:TIMER", lv(Skill.TIMER, 3))
+    @Test fun s90_timerReady() = shot("90_timer_ready", "play:TIMER", lv(Skill.TIMER, 5))
     @Test fun s91_timerSee() = shot("91_timer_see", "play:TIMER") { tag("timer:start") }
-    @Test fun s92_timerHiddenVisitor() = shot("92_timer_hidden", "play:TIMER", lv(Skill.TIMER, 12)) { tag("timer:start") }
-    @Test fun s93_timerFeel() = shot("93_timer_feel", "play:TIMER", lv(Skill.TIMER, 3)) { tag("timer:start"); rule.mainClock.advanceTimeBy(1000); tag("timer:tap") }
-    @Test fun s94_timerReveal() = shot("94_timer_reveal", "play:TIMER", lv(Skill.TIMER, 3)) { tag("timer:start"); rule.mainClock.advanceTimeBy(1000); tag("timer:tap"); tag("feel:EARLY") }
+    @Test fun s92_timerHiddenVisitor() = shot("92_timer_hidden", "play:TIMER", lv(Skill.TIMER, 20)) { tag("timer:start") }
+    @Test fun s93_timerFeel() = shot("93_timer_feel", "play:TIMER", lv(Skill.TIMER, 5)) { tag("timer:start"); rule.mainClock.advanceTimeBy(1000); tag("timer:tap") }
+    @Test fun s94_timerReveal() = shot("94_timer_reveal", "play:TIMER", lv(Skill.TIMER, 5)) { tag("timer:start"); rule.mainClock.advanceTimeBy(1000); tag("timer:tap"); tag("feel:EARLY") }
     @Test fun s95_timerEnd() = shot("95_timer_end", "play:TIMER") { repeat(3) { tag("timer:start"); rule.mainClock.advanceTimeBy(1000); tag("timer:tap"); tag("timer:next") } }
     @Test fun s96_pattern() = shot("96_pattern", "play:PATTERN")
-    @Test fun s97_patternHint() = shot("97_pattern_hint", "play:PATTERN", lv(Skill.PATTERN, 4)) { tag("popt:ok"); tag("pattern:next"); wrongOption() }
-    @Test fun s98_patternCount() = shot("98_pattern_count", "play:PATTERN", lv(Skill.PATTERN, 7)) { tag("popt:ok"); tag("pattern:next"); wrongOption() }
-    @Test fun s99_patternTwo() = shot("99_pattern_two", "play:PATTERN", lv(Skill.PATTERN, 12)) { tag("popt:ok"); tag("pattern:next"); wrongOption() }
-    @Test fun s9a_patternSolved() = shot("9a_pattern_solved", "play:PATTERN", lv(Skill.PATTERN, 9)) { tag("popt:ok"); tag("pattern:next"); tag("popt:ok") }
+    @Test fun s97_patternHint() = shot("97_pattern_hint", "play:PATTERN", lv(Skill.PATTERN, 6)) { tag("popt:ok"); tag("pattern:next"); wrongOption() }
+    @Test fun s98_patternCount() = shot("98_pattern_count", "play:PATTERN", lv(Skill.PATTERN, 10)) { tag("popt:ok"); tag("pattern:next"); wrongOption() }
+    @Test fun s99_patternTwo() = shot("99_pattern_two", "play:PATTERN", lv(Skill.PATTERN, 22)) { tag("popt:ok"); tag("pattern:next"); wrongOption() }
+    @Test fun s9a_patternSolved() = shot("9a_pattern_solved", "play:PATTERN", lv(Skill.PATTERN, 14)) { tag("popt:ok"); tag("pattern:next"); tag("popt:ok") }
     @Test fun s9b_introB() = shot("9b_intro_b", "intro:1")
 
     @Test fun s9k_clockRead() = shot("9k_clock_read", "play:CLOCK")
-    @Test fun s9l_clockQuarter() = shot("9l_clock_quarter", "play:CLOCK", lv(Skill.CLOCK, 7))
-    @Test fun s9m_clockSet() = shot("9m_clock_set", "play:CLOCK", lv(Skill.CLOCK, 8))
-    @Test fun s9n_clockSpan() = shot("9n_clock_span", "play:CLOCK", lv(Skill.CLOCK, 11))
-    @Test fun s9o_clockSolved() = shot("9o_clock_solved", "play:CLOCK", lv(Skill.CLOCK, 10)) { runCatching { tag("clock:ok") } }
-    @Test fun s9c_mindFace() = shot("9c_mind_face", "play:MIND", lv(Skill.MIND, 2))
-    @Test fun s9d_mindHint() = shot("9d_mind_hint", "play:MIND", lv(Skill.MIND, 4)) { wrong("mindf:no") }
-    @Test fun s9e_mindCall() = shot("9e_mind_call", "play:MIND", lv(Skill.MIND, 6)) { tag("mindf:ok") }
-    @Test fun s9f_mindMasked() = shot("9f_mind_masked", "play:MIND", lv(Skill.MIND, 9)) { tag("mindf:ok"); wrong("mindc:no") }
-    @Test fun s9g_mindSay() = shot("9g_mind_say", "play:MIND", lv(Skill.MIND, 5)) { tag("mindf:ok"); runCatching { tag("mindc:ok") } }
-    @Test fun s9h_mindDone() = shot("9h_mind_done", "play:MIND", lv(Skill.MIND, 7)) { tag("mindf:ok"); runCatching { tag("mindc:ok") }; tag("minds:ok"); rule.mainClock.advanceTimeBy(1500) }
+    @Test fun s9l_clockQuarter() = shot("9l_clock_quarter", "play:CLOCK", lv(Skill.CLOCK, 10))
+    @Test fun s9m_clockSet() = shot("9m_clock_set", "play:CLOCK", lv(Skill.CLOCK, 11))
+    @Test fun s9n_clockSpan() = shot("9n_clock_span", "play:CLOCK", lv(Skill.CLOCK, 20))
+    @Test fun s9o_clockSolved() = shot("9o_clock_solved", "play:CLOCK", lv(Skill.CLOCK, 17)) { runCatching { tag("clock:ok") } }
+    @Test fun s9c_mindFace() = shot("9c_mind_face", "play:MIND", lv(Skill.MIND, 3))
+    @Test fun s9d_mindHint() = shot("9d_mind_hint", "play:MIND", lv(Skill.MIND, 6)) { wrong("mindf:no") }
+    @Test fun s9e_mindCall() = shot("9e_mind_call", "play:MIND", lv(Skill.MIND, 9)) { tag("mindf:ok") }
+    @Test fun s9f_mindMasked() = shot("9f_mind_masked", "play:MIND", lv(Skill.MIND, 14)) { tag("mindf:ok"); wrong("mindc:no") }
+    @Test fun s9g_mindSay() = shot("9g_mind_say", "play:MIND", lv(Skill.MIND, 7)) { tag("mindf:ok"); runCatching { tag("mindc:ok") } }
+    @Test fun s9h_mindDone() = shot("9h_mind_done", "play:MIND", lv(Skill.MIND, 11)) { tag("mindf:ok"); runCatching { tag("mindc:ok") }; tag("minds:ok"); rule.mainClock.advanceTimeBy(1500) }
     /** 크게 보기: 머리·목·몸이 자연스럽게 이어지는지 */
     @Test fun bigCharacters() = compose("00_big") {
         Column(Modifier.fillMaxSize().background(C.Cream).padding(4.dp)) {
