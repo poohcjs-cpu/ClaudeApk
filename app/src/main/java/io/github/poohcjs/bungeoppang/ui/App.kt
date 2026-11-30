@@ -150,6 +150,11 @@ fun App(start: String = "home") {
                     Skill.PATTERN -> io.github.poohcjs.bungeoppang.ui.games.PatternGame(lv, done, quit)
                     Skill.MIND -> io.github.poohcjs.bungeoppang.ui.games.MindGame(lv, done, quit)
                     Skill.CLOCK -> io.github.poohcjs.bungeoppang.ui.games.ClockGame(lv, done, quit)
+                    Skill.SPOT -> io.github.poohcjs.bungeoppang.ui.games.SpotGame(lv, done, quit)
+                    Skill.REGULAR -> io.github.poohcjs.bungeoppang.ui.games.RegularGame(lv, done, quit)
+                    Skill.MENU -> io.github.poohcjs.bungeoppang.ui.games.MenuGame(lv, done, quit)
+                    Skill.DISPLAY -> io.github.poohcjs.bungeoppang.ui.games.DisplayGame(lv, done, quit)
+                    Skill.DELIVERY -> io.github.poohcjs.bungeoppang.ui.games.DeliveryGame(lv, done, quit)
                 }
             }
             is Route.Result -> ResultScreen(

@@ -10,6 +10,20 @@ import io.github.poohcjs.bungeoppang.game.Ingredient
 import io.github.poohcjs.bungeoppang.game.LevelChange
 import io.github.poohcjs.bungeoppang.game.LevelState
 import io.github.poohcjs.bungeoppang.game.MAX_LEVEL
+import io.github.poohcjs.bungeoppang.game.Delivery
+import io.github.poohcjs.bungeoppang.game.Dir
+import io.github.poohcjs.bungeoppang.game.MenuAsk
+import io.github.poohcjs.bungeoppang.game.Menus
+import io.github.poohcjs.bungeoppang.game.Place
+import io.github.poohcjs.bungeoppang.game.RegAsk
+import io.github.poohcjs.bungeoppang.game.Regular
+import io.github.poohcjs.bungeoppang.game.Regulars
+import io.github.poohcjs.bungeoppang.game.Sort
+import io.github.poohcjs.bungeoppang.game.SortMode
+import io.github.poohcjs.bungeoppang.game.SortRule
+import io.github.poohcjs.bungeoppang.game.SortRun
+import io.github.poohcjs.bungeoppang.game.Spot
+import io.github.poohcjs.bungeoppang.game.SpotChange
 import io.github.poohcjs.bungeoppang.game.Order
 import io.github.poohcjs.bungeoppang.game.OrderTask
 import io.github.poohcjs.bungeoppang.game.Pack
@@ -36,6 +50,7 @@ import io.github.poohcjs.bungeoppang.game.TimerMode
 import io.github.poohcjs.bungeoppang.game.eulReul
 import io.github.poohcjs.bungeoppang.game.won
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -337,6 +352,127 @@ class LogicTest {
         assertEquals(3, Clock.stars(4, 0)); assertEquals(2, Clock.stars(2, 1)); assertEquals(1, Clock.stars(1, 1))
     }
 
+    @Test fun spotDifferencesAreRealAndOnlyThere() {
+        for (level in 1..MAX_LEVEL) repeat(40) {
+            Spot.make(level, Random(level * 17 + it)).forEach { t ->
+                val n = t.cols * t.rows
+                assertEquals(n, t.before.size); assertEquals(n, t.after.size)
+                assertTrue("단계 $level", t.diffs.isNotEmpty())
+                for (i in 0 until n) if (i in t.diffs) assertNotEquals(t.before[i], t.after[i]) else assertEquals(t.before[i], t.after[i])
+                t.diffs.forEach { (i, k) ->
+                    val b = t.before[i]; val a = t.after[i]
+                    when (k) {
+                        SpotChange.GONE -> assertTrue(b != null && a == null)
+                        SpotChange.ADDED -> assertTrue(b == null && a != null)
+                        SpotChange.SWAP -> assertTrue(b!!.thing != a!!.thing)
+                        SpotChange.COLOR -> assertTrue(b!!.thing == a!!.thing && b.color != a.color && b.thing.tint)
+                        SpotChange.FLIP -> assertTrue(b!!.thing.asym && b.flip != a!!.flip)
+                        SpotChange.SIZE -> assertTrue(b!!.small != a!!.small)
+                    }
+                }
+            }
+        }
+        assertEquals(1, Spot.make(1, Random(1))[0].diffs.size)
+        assertEquals(null, Spot.make(20, Random(1))[0].memorySecs)
+        assertTrue(Spot.make(MAX_LEVEL, Random(1))[0].memorySecs != null)
+        assertEquals(3, Spot.stars(0, 0)); assertEquals(2, Spot.stars(1, 1)); assertEquals(1, Spot.stars(3, 0))
+    }
+
+    @Test fun sortingFollowsTheRuleAndSwitches() {
+        for (level in 1..MAX_LEVEL) repeat(30) {
+            val rnd = Random(level * 101 + it)
+            val t = Sort.make(level, rnd)
+            // 견본 칸은 바뀌는 성질마다 값이 모두 다르다 → 어떤 규칙이든 맞는 칸은 하나
+            t.varying.forEach { r -> assertEquals("단계 $level $r", t.keys.size, t.keys.map { k -> k.value(r) }.distinct().size) }
+            t.cards.forEach { c -> t.varying.forEach { r -> assertTrue(t.keys.any { k -> k.value(r) == c.value(r) }) } }
+            // 늘 맞게 놓는 학생: 모두 맞고, 규칙은 정해진 만큼 바뀐다
+            val run = SortRun(t, rnd)
+            while (!run.done) { val (ok, _) = run.answer(run.basketFor(run.card)); assertTrue(ok) }
+            assertEquals(1f, run.accuracy, 0.001f)
+            when (t.mode) {
+                SortMode.TOLD -> assertEquals(0, run.switches)
+                SortMode.SWITCH -> assertEquals((t.cards.size - 1) / t.every, run.switches)
+                else -> assertTrue("스스로 찾는 단계도 규칙이 바뀐다", run.switches >= 1)
+            }
+            assertEquals(3, Sort.stars(t, 1f))
+        }
+        // 1단계는 모양만 다르고 진열칸 둘
+        Sort.make(1, Random(2)).let { t -> assertEquals(2, t.keys.size); assertEquals(listOf(SortRule.SHAPE), t.varying) }
+    }
+
+    @Test fun regularsAreRememberedFairly() {
+        for (level in 1..MAX_LEVEL) repeat(40) {
+            val t = Regulars.make(level, Random(level * 59 + it), exclude = Animal.CAT)
+            assertEquals(t.regulars.size, t.regulars.map { r -> r.animal }.distinct().size)
+            assertEquals(t.regulars.size, t.regulars.map { r -> r.name }.distinct().size)
+            assertTrue(t.visits.none { v -> v.animal == Animal.CAT })
+            assertEquals(t.visits.size, t.visits.map { v -> v.animal }.distinct().size)
+            t.visits.forEach { v ->
+                assertTrue(v.questions.isNotEmpty())
+                v.questions.forEach { q ->
+                    assertTrue(q.answer in q.options.indices); assertEquals(q.options.size, q.options.distinct().size); assertTrue(q.options.size >= 2)
+                }
+                if (v.regular == null) {
+                    assertEquals(1, v.questions.size); assertEquals(Regulars.STRANGER, v.questions[0].options[v.questions[0].answer])
+                } else v.questions.forEach { q ->
+                    val right = q.options[q.answer]
+                    when (q.ask) {
+                        RegAsk.NAME -> assertEquals(v.regular.name, right)
+                        RegAsk.FLAVOR -> assertEquals("${v.regular.likes.label} 붕어빵", right)
+                        RegAsk.COUNT -> assertEquals("${v.regular.count}개", right)
+                    }
+                }
+            }
+        }
+        assertEquals("안녕하세요! 나는 모모예요. 팥 붕어빵을 좋아해요. 늘 세 개씩 사요.",
+            Regular(Animal.DOG, "모모", Filling.RED_BEAN, 3).intro(listOf(RegAsk.NAME, RegAsk.FLAVOR, RegAsk.COUNT)))
+        assertEquals("안녕하세요! 나는 콩콩이에요.", Regular(Animal.DOG, "콩콩", Filling.RED_BEAN, 3).intro(listOf(RegAsk.NAME)))
+    }
+
+    @Test fun menuQuestionsHaveOneRightAnswer() {
+        for (level in 1..MAX_LEVEL) repeat(60) {
+            val t = Menus.make(level, Random(level * 7 + it))
+            assertTrue("단계 $level 물음 ${t.questions.size}", t.questions.size >= 3)
+            assertEquals(t.board.rows.size, t.board.rows.map { r -> r.price }.distinct().size)
+            t.questions.forEach { q ->
+                val w = "단계 $level ${q.text} ${q.options}"
+                assertTrue(w, q.answer in q.options.indices); assertEquals(w, q.options.size, q.options.distinct().size); assertTrue(w, q.options.size >= 2)
+                assertTrue(w, q.text.endsWith("?") && q.explain.isNotBlank())
+                q.rows.forEach { i -> assertTrue(w, i in t.board.rows.indices) }
+                when (q.ask) {
+                    MenuAsk.CHEAPEST -> assertEquals(w, "${t.board.rows.filter { r -> !r.soldOut }.minBy { r -> r.now }.filling.label} 붕어빵", q.options[q.answer])
+                    MenuAsk.SOLD_OUT -> assertTrue(w, t.board.rows.first { r -> r.soldOut }.filling.label in q.options[q.answer])
+                    MenuAsk.OPEN, MenuAsk.CLOSE, MenuAsk.CLOSED_DAY, MenuAsk.HOURS_SPAN -> assertTrue(w, q.notice)
+                    else -> {}
+                }
+            }
+        }
+        assertEquals("오전 10시", Menus.timeText(10)); assertEquals("낮 12시", Menus.timeText(12)); assertEquals("저녁 7시", Menus.timeText(19))
+    }
+
+    @Test fun deliveryTownsCanBeReached() {
+        for (level in 1..MAX_LEVEL) repeat(30) {
+            val tasks = Delivery.make(level, Random(level * 13 + it))
+            assertEquals(Delivery.rounds(level), tasks.size)
+            tasks.forEach { d ->
+                val town = d.town
+                val shop = town.shop()
+                assertEquals(town.buildings.size, town.buildings.map { b -> b.node }.distinct().size)
+                town.buildings.forEach { b -> assertTrue("단계 $level ${b.place}", town.distance(shop, b.node) >= 0) }
+                assertEquals(d.targets.size, d.targets.distinct().size)
+                assertTrue(d.targets.none { p -> p == Place.SHOP })
+                assertTrue(d.best > 0)
+                // 가장 짧은 길을 따라가면 차례대로 모두 들른다
+                var at = shop; var steps = 0
+                d.targets.forEach { p -> val path = town.path(at, town.at(p)); assertEquals(town.distance(at, town.at(p)), path.size); steps += path.size; at = town.at(p) }
+                assertEquals(d.best, steps)
+                assertEquals(3, Delivery.stars(d, 0, d.best))
+            }
+        }
+        assertEquals(Dir.LEFT, Dir.UP.left()); assertEquals(Dir.RIGHT, Dir.UP.right()); assertEquals(Dir.UP, Dir.LEFT.right())
+        assertEquals("왼쪽으로 돌아요", Delivery.turnText(Dir.DOWN, Dir.RIGHT))
+    }
+
     @Test fun koreanParticlesAndMoney() {
         assertEquals("팥을", eulReul("팥"))
         assertEquals("고구마를", eulReul("고구마"))
@@ -345,10 +481,16 @@ class LogicTest {
     }
 
     @Test fun dayPlansCoverEverySkill() {
-        val all = (0 until 5).flatMap { DayPlan.forDay(it) }.toSet()
-        assertEquals(Skill.entries.toSet(), all)
-        assertFalse(DayPlan.forDay(5).isEmpty())
-        // 하루는 가게 일의 순서대로: 준비 → 손님 맞이 → 팔기 → 장사 계획
-        (0 until 5).forEach { d -> assertTrue(DayPlan.forDay(d).zipWithNext().all { (a, b) -> a.stage.ordinal <= b.stage.ordinal }) }
+        val all = (0 until DayPlan.days).flatMap { DayPlan.forDay(it) }
+        assertEquals(Skill.entries.toSet(), all.toSet())
+        assertFalse(DayPlan.forDay(DayPlan.days).isEmpty())
+        // 고루: 어느 일도 열흘에 두 번보다 적게, 네 번보다 많이 나오지 않는다
+        Skill.entries.forEach { s -> assertTrue("$s", all.count { it == s } in 2..4) }
+        // 하루는 가게 일의 순서대로: 준비 → 손님 맞이 → 팔기 → 장사 계획, 같은 일은 하루에 한 번
+        (0 until DayPlan.days).forEach { d ->
+            val p = DayPlan.forDay(d)
+            assertTrue(p.zipWithNext().all { (a, b) -> a.stage.ordinal <= b.stage.ordinal })
+            assertEquals(4, p.distinct().size)
+        }
     }
 }

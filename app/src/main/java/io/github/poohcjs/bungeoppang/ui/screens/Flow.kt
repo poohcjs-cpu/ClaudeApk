@@ -47,7 +47,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import io.github.poohcjs.bungeoppang.ui.starPath
 import io.github.poohcjs.bungeoppang.ui.art.drawTierBadge
+import io.github.poohcjs.bungeoppang.ui.art.drawThing
+import io.github.poohcjs.bungeoppang.ui.art.drawPlateCard
+import io.github.poohcjs.bungeoppang.ui.art.drawBuilding
+import io.github.poohcjs.bungeoppang.ui.art.drawScooter
 import io.github.poohcjs.bungeoppang.ui.art.drawSticker
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
@@ -119,6 +124,37 @@ fun SkillIcon(s: Skill, modifier: Modifier) {
             val w = size.minDimension
             withTransform({ translate(-w * 0.1f, w * 0.08f); scale(0.82f, 0.82f, Offset(size.width / 2, size.height / 2)) }) { drawFeelingFace(io.github.poohcjs.bungeoppang.game.Feeling.HAPPY) }
             heart(Offset(size.width * 0.8f, size.height * 0.24f), w * 0.13f)
+        }
+        Skill.SPOT -> Canvas(modifier) {
+            val w = size.minDimension
+            drawThing(io.github.poohcjs.bungeoppang.game.ShelfItem(io.github.poohcjs.bungeoppang.game.Thing.KETTLE, 1), androidx.compose.ui.geometry.Rect(0f, w * 0.05f, w * 0.78f, w * 0.83f))
+            drawCircle(Color.White, w * 0.24f, Offset(w * 0.68f, w * 0.66f))
+            drawCircle(Color(0xFF1E9BD7), w * 0.2f, Offset(w * 0.68f, w * 0.66f), style = Stroke(w * 0.07f))
+            drawLine(Color(0xFF1E9BD7), Offset(w * 0.82f, w * 0.8f), Offset(w * 0.96f, w * 0.95f), w * 0.09f, StrokeCap.Round)
+        }
+        Skill.REGULAR -> Box(modifier) {
+            AnimalArt(Animal.RABBIT, Modifier.fillMaxSize(), Mood.HAPPY)
+            Text("이름?", style = jua(15.sp, Color.White), modifier = Modifier.align(Alignment.TopEnd).clip(RoundedCornerShape(8.dp)).background(C.of(Skill.REGULAR.argb)).padding(horizontal = 4.dp))
+        }
+        Skill.MENU -> Canvas(modifier) {
+            val w = size.minDimension
+            drawRoundRect(Color(0xFF8A5A30), Offset(w * 0.06f, w * 0.1f), androidx.compose.ui.geometry.Size(w * 0.88f, w * 0.8f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f))
+            drawRoundRect(Color(0xFF2F5D46), Offset(w * 0.12f, w * 0.16f), androidx.compose.ui.geometry.Size(w * 0.76f, w * 0.68f), androidx.compose.ui.geometry.CornerRadius(w * 0.07f))
+            for (k in 0 until 3) {
+                val y = w * (0.32f + k * 0.18f)
+                drawLine(Color(0xEEFFFDF2), Offset(w * 0.2f, y), Offset(w * 0.5f, y), w * 0.05f, StrokeCap.Round)
+                drawLine(Color(0xFFFFE27A), Offset(w * 0.6f, y), Offset(w * 0.78f, y), w * 0.05f, StrokeCap.Round)
+            }
+        }
+        Skill.DISPLAY -> Canvas(modifier) {
+            val w = size.minDimension
+            drawPlateCard(io.github.poohcjs.bungeoppang.game.BunCard(1, 0, 2), androidx.compose.ui.geometry.Rect(0f, w * 0.02f, w * 0.7f, w * 0.5f))
+            drawPlateCard(io.github.poohcjs.bungeoppang.game.BunCard(0, 2, 1), androidx.compose.ui.geometry.Rect(w * 0.3f, w * 0.48f, w, w * 0.96f))
+        }
+        Skill.DELIVERY -> Canvas(modifier) {
+            val w = size.minDimension
+            drawBuilding(io.github.poohcjs.bungeoppang.game.Place.BLUE, Offset(w * 0.66f, w * 0.38f), w * 0.62f)
+            drawScooter(Offset(w * 0.34f, w * 0.68f), w * 0.5f, io.github.poohcjs.bungeoppang.game.Dir.RIGHT)
         }
         Skill.PATTERN -> Box(modifier) {
             AnimalArt(Animal.DOG, Modifier.fillMaxHeight(0.82f).fillMaxWidth(0.56f).align(Alignment.BottomStart), Mood.HAPPY)

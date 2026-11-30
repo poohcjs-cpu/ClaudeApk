@@ -274,4 +274,62 @@ class GameFlowTest {
         assertEquals(1, store.daysDone)
         assertEquals(1, store.streak())
     }
+
+    // ═══ 새 가게 일 다섯 가지: 처음부터 결과까지 ═══
+    @Test fun spotFindsTheDifference() {
+        start("play:SPOT")
+        tag("spot:ok")
+        tap("다음 가게 보기")
+        rule.onAllNodesWithTag("spot:no", useUnmergedTree = true)[0].go(); tag("spot:ok")   // 한 번 틀려도 찾으면 끝
+        tap("결과 보기")
+        resultShown()
+        assertEquals(Skill.SPOT, store.plays.last().skill)
+    }
+
+    @Test fun displaySortsEveryPlate() {
+        start("play:DISPLAY")
+        repeat(8) { tag("sort:ok") }
+        tag("sort:done")
+        resultShown()
+        assertEquals(3, store.plays.last().stars)
+    }
+
+    @Test fun regularIsRemembered() {
+        start("play:REGULAR")
+        tag("reg:learned")
+        tag("reg:start")
+        tag("reg:ok")
+        tag("reg:next")
+        resultShown()
+        assertEquals(3, store.plays.last().stars)
+    }
+
+    @Test fun menuIsRead() {
+        start("play:MENU")
+        repeat(3) { tag("menu:ok"); tag("menu:next") }
+        resultShown()
+    }
+
+    @Test fun deliveryFollowsTheShortestPath() {
+        io.github.poohcjs.bungeoppang.ui.Auto.seed = 42L
+        try {
+            start("play:DELIVERY")
+            val tasks = io.github.poohcjs.bungeoppang.game.Delivery.make(1, kotlin.random.Random(42L))
+            tasks.forEachIndexed { r, d ->
+                var at = d.town.shop()
+                d.targets.forEach { p ->
+                    d.town.path(at, d.town.at(p)).forEach { m ->
+                        val (ax, ay) = d.town.xy(at); val (bx, by) = d.town.xy(m)
+                        val dir = io.github.poohcjs.bungeoppang.game.Dir.entries.first { it.dx == bx - ax && it.dy == by - ay }
+                        tag("dir:${dir.name}"); rule.mainClock.advanceTimeBy(400)
+                        at = m
+                    }
+                }
+                rule.mainClock.advanceTimeBy(1200)
+                tag("deliv:next")
+            }
+            resultShown()
+            assertEquals(3, store.plays.last().stars)
+        } finally { io.github.poohcjs.bungeoppang.ui.Auto.seed = null }
+    }
 }

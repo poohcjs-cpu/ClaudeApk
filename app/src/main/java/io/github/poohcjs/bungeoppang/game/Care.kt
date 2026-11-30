@@ -39,7 +39,7 @@ enum class Sticker(val title: String, val how: String, val argb: Long, val icon:
     DAY20("붕어빵 달인", "오늘의 장사를 20번 해요", 0xFFB8352B, "medal", { it.days >= 20 }),
     STREAK3("사흘 연속", "3일 잇달아 장사해요", 0xFF26A877, "flame", { it.streak >= 3 }),
     STREAK7("일주일 개근", "7일 잇달아 장사해요", 0xFF1F8E68, "calendar", { it.streak >= 7 }),
-    ALL_GAMES("모든 일 해 보기", "가게 일 10가지를 모두 해 봐요", 0xFF4F7CE8, "grid", { it.skillsTried >= Skill.entries.size }),
+    ALL_GAMES("모든 일 해 보기", "가게 일을 모두 한 번씩 해 봐요", 0xFF4F7CE8, "grid", { it.skillsTried >= Skill.entries.size }),
     LEVEL3("쑥쑥", "한 놀이에서 3단계가 돼요", 0xFF5FB86B, "sprout", { it.maxLevel >= 3 }),
     LEVEL6("잎새 단계", "한 놀이에서 6단계(잎새)가 돼요", 0xFF2E9E62, "tree", { it.maxLevel >= 6 }),
     /** 이름은 예전 기록과 맞추려고 그대로 (지금은 11단계 꽃) */
@@ -69,6 +69,11 @@ fun howTo(s: Skill): List<String> = when (s) {
     Skill.CHANGE -> listOf("붕어빵 값과 손님이 낸 돈을 봐요.", "모두 얼마인지 먼저 셈해요.", "낸 돈에서 값을 빼고, 거스름돈을 돈통에서 골라 줘요.")
     Skill.CLOCK -> listOf("짧은 빨간 바늘은 '시', 긴 파란 바늘은 '분'이에요.", "시계를 읽거나, 단추로 바늘을 돌려 맞춰요.", "몇 시간 뒤는 짧은 바늘을 한 칸씩 세어요.")
     Skill.FORECAST -> listOf("오늘의 날씨와 일을 봐요.", "장사 일지에서 비슷한 날을 찾아요.", "손님 수를 예상하고, 그만큼 붕어빵을 구워요.")
+    Skill.SPOT -> listOf("위 그림(아침)과 아래 그림(지금)을 봐요.", "한 줄씩, 왼쪽부터 차례로 견주어 봐요.", "달라진 곳을 아래 그림에서 톡! 눌러요.")
+    Skill.REGULAR -> listOf("손님이 이름과 좋아하는 맛을 말해요.", "얼굴과 함께 소리 내어 따라 하며 기억해요.", "다시 온 손님의 이름과 맛을 골라요.")
+    Skill.MENU -> listOf("손님이 묻는 말을 잘 들어요.", "차림표에서 그 맛의 줄을 손가락으로 따라가요.", "값·시간을 찾아 알맞은 답을 골라요.")
+    Skill.DISPLAY -> listOf("쟁반 위 빵 접시를 봐요: 모양, 접시 색, 개수.", "규칙에 맞는 진열칸을 눌러요.", "규칙이 바뀌면 새 규칙을 따라요.")
+    Skill.DELIVERY -> listOf("배달할 곳과 지도를 봐요.", "단추로 스쿠터를 움직여 길을 따라가요.", "공사 중인 길은 피해서 가요.")
 }
 
 /** 집이나 학교에서 이어서 해 보기 (선생님·보호자용) */
@@ -83,4 +88,9 @@ fun homePractice(s: Skill): String = when (s) {
     Skill.CHANGE -> "편의점·마트에서 직접 계산하고 거스름돈이 맞는지 영수증과 견주어 보기"
     Skill.CLOCK -> "집의 바늘 시계로 하루 일과(일어나기·밥·잠) 시각 읽기, '30분 뒤엔 몇 시?' 묻기"
     Skill.FORECAST -> "날씨·요일에 따라 놀이터나 가게에 사람이 많을지 예상하고, 다녀와서 맞았는지 말해 보기"
+    Skill.SPOT -> "숨은그림찾기·다른 그림 찾기 책, 방을 둘러보고 눈 감은 사이 바뀐 물건 하나 찾기 놀이"
+    Skill.REGULAR -> "새로 만난 사람의 이름을 그 자리에서 한 번 불러 보고, 저녁에 '오늘 만난 사람' 이름 떠올리기"
+    Skill.MENU -> "식당 차림표·버스 시간표·안내문을 함께 읽고 '얼마예요? 몇 시에 닫아요?' 찾아보기"
+    Skill.DISPLAY -> "빨래·장난감을 '색깔별로' 나눈 뒤 '종류별로' 다시 나누기 (같은 물건, 다른 규칙)"
+    Skill.DELIVERY -> "집에서 학교·마트 가는 길을 말로 설명해 보기 ('나가서 오른쪽, 두 번째 골목에서 왼쪽')"
 }

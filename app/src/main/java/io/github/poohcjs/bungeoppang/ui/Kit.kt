@@ -79,7 +79,13 @@ import kotlin.math.sin
 object Motion { @JvmStatic var still = false }
 
 /** 저절로 뜨는 창 (시험에서는 끌 수 있게): 놀이 방법 카드, 칭찬 스티커 */
-object Auto { @JvmStatic var howTo = true; @JvmStatic var stickers = true }
+object Auto {
+    @JvmStatic var howTo = true
+    @JvmStatic var stickers = true
+    /** 시험용: 정하면 새 놀이(가게 살피기·진열하기·단골손님·차림표·배달)가 늘 같은 문제를 낸다 */
+    @JvmStatic var seed: Long? = null
+    fun random() = kotlin.random.Random(seed ?: System.nanoTime())
+}
 
 val LocalAudio = staticCompositionLocalOf<Audio?> { null }
 val LocalStore = staticCompositionLocalOf<GameStore?> { null }
