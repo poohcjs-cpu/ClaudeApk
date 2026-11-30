@@ -72,6 +72,11 @@ android {
                 if (!project.hasProperty("screenshots")) test.exclude("**/ScreenshotTest*")
                 test.testLogging { showStandardStreams = project.hasProperty("verbose") }
                 test.systemProperty("screenshots.dir", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
+                // 미리 받아 둔 Robolectric 안드로이드 jar 쓰기 (-ProbolectricDeps=폴더, 인터넷이 막힌 곳에서만)
+                (project.findProperty("robolectricDeps") as String?)?.let { dir ->
+                    test.systemProperty("robolectric.offline", "true")
+                    test.systemProperty("robolectric.dependency.dir", dir)
+                }
             }
         }
     }

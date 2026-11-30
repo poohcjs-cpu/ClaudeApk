@@ -225,7 +225,6 @@ private fun ItemIcon(item: ShopItem, keeper: io.github.poohcjs.bungeoppang.game.
         Slot.FILLING -> BreadArt(modifier, 1f, Filling.valueOf(item.id.removePrefix("filling:")))
         // 액세서리: 내 가게 주인이 착용한 얼굴 (머리 위·목까지 보이게)
         Slot.HAT -> Canvas(modifier.clipToBounds()) {
-            if (item.id == "hat:none") { drawCircle(C.Line, size.height * 0.3f, Offset(size.width / 2, size.height / 2), style = Stroke(3.dp.toPx())); return@Canvas }
             // 머리 위 장식부터 목(나비넥타이·목도리)까지만 크게
             val top = maxOf(io.github.poohcjs.bungeoppang.ui.art.accessoryTop(keeper, item.id), 6f)
             val s = size.height / (top + 84f)
@@ -246,10 +245,8 @@ private fun ItemIcon(item: ShopItem, keeper: io.github.poohcjs.bungeoppang.game.
                 }
                 Slot.SIGN -> drawSign(item.id, Offset(w * 0.04f, h * 0.24f), Size(w * 0.92f, h * 0.5f), 1.2f, tm)
                 Slot.LIGHTS -> {
-                    if (item.id == "lights:none") {
-                        drawLine(Color(0xFF6E5A4A), Offset(0f, h * 0.3f), Offset(w, h * 0.3f), 2.dp.toPx())
-                        drawLine(C.InkSoft, Offset(w * 0.3f, h * 0.15f), Offset(w * 0.7f, h * 0.8f), 4.dp.toPx(), StrokeCap.Round)
-                    } else if (item.id == "lights:lantern") drawStallLights(item.id, -w * 0.02f, w * 1.04f, h * 0.08f, w * 3.2f, h * 3f, 1.1f, 4)
+                    if (item.id == "lights:none") lightsOffIcon(w, h)
+                    else if (item.id == "lights:lantern") drawStallLights(item.id, -w * 0.02f, w * 1.04f, h * 0.08f, w * 3.2f, h * 3f, 1.1f, 4)
                     else drawStallLights(item.id, w * 0.06f, w * 0.88f, h * 0.36f, w * 4.6f, h * 4f, 1.1f, 4)
                 }
                 Slot.FRIEND -> friendIcon(item.id, w, h)
@@ -308,8 +305,45 @@ private fun DrawScope.friendIcon(id: String, w: Float, h: Float) {
             for (k in 0 until 6) { val a = k * PI.toFloat() / 3 + 0.3f; drawOval(Color(0xFFE53935), Offset(fc.x + cos(a) * pw * 0.3f - pw * 0.2f, fc.y + sin(a) * pw * 0.3f - pw * 0.13f), Size(pw * 0.4f, pw * 0.26f)) }
             drawCircle(Color(0xFFFFD34D), pw * 0.12f, fc)
         }
-        else -> drawCircle(C.Line, h * 0.3f, Offset(w / 2, h / 2), style = Stroke(3.dp.toPx()))
+        else -> emptySpotIcon(w, h)
     }
+}
+
+/** 전구 없음: 불이 꺼진 유리 전구 줄 + 밤하늘 배지 속 초승달 (전구를 끈 차분한 가게) */
+private fun DrawScope.lightsOffIcon(w: Float, h: Float) {
+    val wire = androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.04f, h * 0.2f); quadraticTo(w * 0.5f, h * 0.42f, w * 0.96f, h * 0.2f) }
+    drawPath(wire, Color(0xFF6E5A4A), style = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round))
+    for (k in 0 until 5) {
+        val t = (k + 0.5f) / 5f
+        val x = w * (0.04f + 0.92f * t)
+        val y = h * (0.2f + 0.22f * 4 * t * (1 - t)) + h * 0.02f
+        // 소켓 + 꺼진 유리 전구 (은은한 반사빛)
+        drawRoundRect(Color(0xFF7A6A5C), Offset(x - w * 0.018f, y - h * 0.02f), Size(w * 0.036f, h * 0.07f), CornerRadius(w * 0.008f))
+        val bc = Offset(x, y + h * 0.12f)
+        drawOval(Brush.verticalGradient(listOf(Color(0xFFF4F1EC), Color(0xFFCFC8BE)), bc.y - h * 0.08f, bc.y + h * 0.08f), Offset(bc.x - w * 0.034f, bc.y - h * 0.08f), Size(w * 0.068f, h * 0.17f))
+        drawOval(Color(0x33000000), Offset(bc.x - w * 0.034f, bc.y - h * 0.08f), Size(w * 0.068f, h * 0.17f), style = Stroke(0.8.dp.toPx()))
+        drawArc(Color(0xCCFFFFFF), 200f, 70f, false, Offset(bc.x - w * 0.022f, bc.y - h * 0.06f), Size(w * 0.03f, h * 0.08f), style = Stroke(1.dp.toPx(), cap = StrokeCap.Round))
+    }
+    // 밤 배지: 초승달 + 작은 별 (불 끔)
+    val c = Offset(w * 0.86f, h * 0.76f); val r = h * 0.18f
+    drawCircle(Brush.radialGradient(listOf(Color(0xFF3B4A8C), Color(0xFF232C5C)), c - Offset(r * 0.3f, r * 0.3f), r * 1.4f), r, c)
+    drawCircle(Color(0xFFFFE9A8), r * 0.52f, c + Offset(-r * 0.08f, 0f))
+    drawCircle(Color(0xFF2E3A72), r * 0.46f, c + Offset(r * 0.16f, -r * 0.12f))
+    drawPath(io.github.poohcjs.bungeoppang.ui.starPath(c + Offset(r * 0.5f, r * 0.42f), r * 0.17f), Color(0xFFFFE9A8))
+    drawCircle(Color(0x55FFFFFF), r, c, style = Stroke(1.dp.toPx()))
+}
+
+/** 친구 없음: 눈 덮인 빈 나무 받침대 + 점선 자리 (여기에 친구가 올 수 있어요) */
+private fun DrawScope.emptySpotIcon(w: Float, h: Float) {
+    val c = Offset(w / 2, h * 0.42f); val r = h * 0.3f
+    drawCircle(Color(0xFFFFF6E6), r, c)
+    drawCircle(Color(0xFFD9C4A6), r, c, style = Stroke(2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 7f))))
+    drawLine(Color(0xFFCDB898), c - Offset(r * 0.32f, 0f), c + Offset(r * 0.32f, 0f), 2.4.dp.toPx(), StrokeCap.Round)
+    drawLine(Color(0xFFCDB898), c - Offset(0f, r * 0.32f), c + Offset(0f, r * 0.32f), 2.4.dp.toPx(), StrokeCap.Round)
+    // 나무 받침대
+    val top = h * 0.8f
+    drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFD9A066), Color(0xFFA8693A)), top, h * 0.98f), Offset(w / 2 - h * 0.42f, top), Size(h * 0.84f, h * 0.17f), CornerRadius(h * 0.05f))
+    drawRoundRect(Color(0xFFF7F9FF), Offset(w / 2 - h * 0.44f, top - h * 0.04f), Size(h * 0.88f, h * 0.07f), CornerRadius(h * 0.035f))
 }
 
 // ═══ 손님 도감 ═════════════════════════════════════════════

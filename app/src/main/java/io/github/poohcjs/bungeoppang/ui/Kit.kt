@@ -357,37 +357,68 @@ fun DrawScope.drawCoinIcon() {
     drawRoundRect(Color(0xFFC98A1E), Offset(c.x - r * 0.12f, c.y - r * 0.42f), Size(r * 0.24f, r * 0.84f), CornerRadius(r * 0.1f))
 }
 
-/** 놀이 화면 바탕: 따뜻한 부엌 벽 + 나무 조리대 */
+/** 놀이 화면 바탕: 꽃무늬 벽지 · 타일 벽 · 나무 조리대와 찬장 · 따뜻한 조명 */
 @Composable
 fun KitchenBackdrop(modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width; val h = size.height
-        drawRect(Brush.verticalGradient(listOf(Color(0xFFFFF5E2), Color(0xFFFFE6C2)), 0f, h))
-        // 둥근 타일 벽
-        val step = 54.dp.toPx(); val gap = 3.dp.toPx(); val r = 10.dp.toPx()
-        var y = 0f
-        while (y < h * 0.86f) {
-            var x = 0f
+        val u = 1.dp.toPx()
+        val top = h * 0.86f
+        val tileTop = h * 0.64f
+        // 벽지: 따뜻한 크림색 + 작은 꽃무늬 (은은하게)
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFFFF7E8), Color(0xFFFFEBCB)), 0f, tileTop))
+        val step = 46f * u
+        var row = 0
+        var y = step * 0.5f
+        while (y < tileTop - 10f * u) {
+            var x = if (row % 2 == 0) step * 0.5f else step
             while (x < w) {
-                drawRoundRect(Color(0x0FC98B4F), Offset(x + gap, y + gap), Size(step - gap * 2, step - gap * 2), CornerRadius(r))
-                drawRoundRect(Color(0x10FFFFFF), Offset(x + gap * 1.6f, y + gap * 1.6f), Size(step * 0.5f, step * 0.18f), CornerRadius(r))
+                val c = Offset(x, y)
+                for (k in 0 until 4) {
+                    val a = k * PI.toFloat() / 2 + PI.toFloat() / 4
+                    drawCircle(Color(0x14E08A5A), 3.2f * u, c + Offset(cos(a), sin(a)) * 3.6f * u)
+                }
+                drawCircle(Color(0x1FD99A3E), 2f * u, c)
                 x += step
             }
-            y += step
+            y += step * 0.75f; row++
         }
         // 위에서 비추는 따뜻한 빛
         drawCircle(Brush.radialGradient(listOf(Color(0x55FFF4D0), Color.Transparent), Offset(w / 2, -h * 0.05f), w * 0.9f), w * 0.9f, Offset(w / 2, -h * 0.05f))
-        // 조리대 (나뭇결)
-        val top = h * 0.86f
-        drawRect(Brush.verticalGradient(listOf(Color(0xFFDDA56B), Color(0xFFB97B45)), top, h), Offset(0f, top), Size(w, h - top))
-        drawRect(Color(0x40FFFFFF), Offset(0f, top), Size(w, 3.dp.toPx()))
-        drawRect(Brush.verticalGradient(listOf(Color(0x30000000), Color.Transparent), top - 8.dp.toPx(), top), Offset(0f, top - 8.dp.toPx()), Size(w, 8.dp.toPx()))
-        for (k in 0 until 6) {
-            val yy = top + (h - top) * (0.15f + k * 0.15f)
-            drawPath(Path().apply { moveTo(0f, yy); cubicTo(w * 0.3f, yy - 3f, w * 0.6f, yy + 4f, w, yy - 2f) }, Color(0x18000000), style = Stroke(1.dp.toPx()))
+        // 벽지와 타일 사이 몰딩
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFE9C79A), Color(0xFFD3A56E)), tileTop - 5f * u, tileTop + 3f * u), Offset(0f, tileTop - 5f * u), Size(w, 8f * u))
+        drawRect(Color(0x55FFFFFF), Offset(0f, tileTop - 5f * u), Size(w, 1.5f * u))
+        // 조리대 뒤 타일 (엇갈린 벽돌 타일)
+        drawRect(Color(0xFFF3E6D3), Offset(0f, tileTop + 3f * u), Size(w, top - tileTop))
+        val tw = 34f * u; val th = 17f * u
+        var ty = tileTop + 3f * u; var tr = 0
+        while (ty < top) {
+            var tx = if (tr % 2 == 0) -tw / 2 else 0f
+            while (tx < w) {
+                drawRoundRect(Brush.verticalGradient(listOf(Color(0xFFFFFDF8), Color(0xFFF6ECDD)), ty, ty + th), Offset(tx + 1.5f * u, ty + 1.5f * u), Size(tw - 3f * u, th - 3f * u), CornerRadius(4f * u))
+                tx += tw
+            }
+            ty += th; tr++
+        }
+        // 조리대 아래 따뜻한 조명
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x33FFC86B)), top - 40f * u, top), Offset(0f, top - 40f * u), Size(w, 40f * u))
+        // 조리대 상판 + 앞 테두리
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFE6B47C), Color(0xFFC98B4F)), top, top + 14f * u), Offset(0f, top), Size(w, 14f * u))
+        drawRect(Color(0x66FFFFFF), Offset(0f, top), Size(w, 2f * u))
+        drawRect(Brush.verticalGradient(listOf(Color(0x30000000), Color.Transparent), top - 8f * u, top), Offset(0f, top - 8f * u), Size(w, 8f * u))
+        // 찬장 문 (손잡이)
+        val cabTop = top + 14f * u
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFB97B45), Color(0xFF9E6334)), cabTop, h), Offset(0f, cabTop), Size(w, h - cabTop))
+        val doors = 3
+        for (k in 0 until doors) {
+            val dw = w / doors
+            val dl = Offset(k * dw + 8f * u, cabTop + 8f * u)
+            val ds = Size(dw - 16f * u, h - cabTop + 20f * u)
+            drawRoundRect(Color(0x1FFFFFFF), dl, ds, CornerRadius(8f * u))
+            drawRoundRect(Color(0x26000000), dl, ds, CornerRadius(8f * u), style = Stroke(1.5f * u))
+            drawRoundRect(Color(0xFFE9C79A), Offset(k * dw + dw / 2 - 12f * u, cabTop + 18f * u), Size(24f * u, 5f * u), CornerRadius(2.5f * u))
         }
         // 조리대 위 살림: 왼쪽엔 밀가루 자루·설탕 통, 오른쪽엔 갓 구운 붕어빵 접시
-        val u = 1.dp.toPx()
         inset(w * 0.03f, top - 62 * u, w - w * 0.03f - 58 * u, h - top - 4 * u) {
             drawIngredient(io.github.poohcjs.bungeoppang.game.Ingredient.FLOUR)
         }

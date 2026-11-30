@@ -234,6 +234,9 @@ class ScreenshotTest {
     @Test fun s85_shopSign() = shot("85_shop_sign", "shop", { earn(9000) }) { tap("간판"); tap("네온 간판") }
     @Test fun s86_shopFriend() = shot("86_shop_friend", "shop", { earn(9000) }) { tap("가게 친구"); tap("아기 펭귄") }
     @Test fun s87_shopAwning() = shot("87_shop_awning", "shop", { earn(9000) }) { tap("밤하늘 차양") }
+    @Test fun s89_tabLights() = shot("89_tab_lights", "shop", { earn(9000) }) { tap("반짝이 전구") }
+    @Test fun s8a_tabFriend() = shot("8a_tab_friend", "shop", { earn(9000) }) { tap("가게 친구") }
+    @Test fun s8b_tabAccessory() = shot("8b_tab_accessory", "shop", { earn(9000) }) { tap("액세서리") }
     @Test fun s88_shopLights() = shot("88_shop_lights", "shop", { earn(9000) }) { tap("반짝이 전구"); tap("종이 등불") }
     @Test fun accessoryGallery() = compose("00_accessories") {
         Column(Modifier.fillMaxSize().background(C.Cream).padding(4.dp)) {

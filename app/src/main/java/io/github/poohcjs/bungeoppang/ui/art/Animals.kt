@@ -53,26 +53,30 @@ fun DrawScope.drawAnimal(a: Animal, bottomCenter: Offset, h: Float, mood: Mood =
     val s = h / 100f
     withTransform({ translate(bottomCenter.x - 50f * s, bottomCenter.y - 100f * s); scale(s, s, Offset.Zero) }) {
         val L = look(a)
-        // 신발
-        for (x in listOf(40f, 60f)) {
-            drawOval(Color(0xFF5A4636), Offset(x - 8.5f, 93.5f), Size(17f, 6.5f))
-            drawOval(Color(0x40FFFFFF), Offset(x - 5.5f, 94.3f), Size(8f, 2f))
+        // 짧은 다리 + 신발
+        for (x in listOf(42f, 58f)) {
+            drawRoundRect(L.coat.dk(0.6f), Offset(x - 4f, 90f), Size(8f, 6f), CornerRadius(3f))
+            drawRoundRect(Color(0xFF5A4636), Offset(x - 7f, 94f), Size(14f, 6f), CornerRadius(3f))
+            drawRoundRect(Color(0x40FFFFFF), Offset(x - 4.5f, 94.8f), Size(6f, 1.6f), CornerRadius(1f))
         }
-        // 외투: 목에서 둥근 어깨로 내려오는 모양
-        val coat = Path().apply {
-            moveTo(39f, 67f)
-            cubicTo(29f, 68f, 22.5f, 74f, 21.5f, 83f)
-            lineTo(20.5f, 92f); quadraticTo(20.5f, 96.5f, 25f, 96.5f)
-            lineTo(75f, 96.5f); quadraticTo(79.5f, 96.5f, 79.5f, 92f)
-            lineTo(78.5f, 83f)
-            cubicTo(77.5f, 74f, 71f, 68f, 61f, 67f); close()
+        // 외투 몸통 + 내린 팔 (한 덩어리). 물건을 높이 든 팔은 머리 다음에 따로 그린다
+        val torso = Path().apply {
+            moveTo(38.5f, 66f)
+            quadraticTo(28.5f, 69.5f, 28f, 81f)
+            lineTo(28.5f, 90f); quadraticTo(28.5f, 94f, 32.5f, 94f)
+            lineTo(67.5f, 94f); quadraticTo(71.5f, 94f, 71.5f, 90f)
+            lineTo(72f, 81f)
+            quadraticTo(71.5f, 69.5f, 61.5f, 66f); close()
         }
-        drawPath(coat, Brush.verticalGradient(listOf(L.coat.lt(0.16f), L.coat, L.coat.dk(0.86f)), 68f, 97f))
-        drawPath(coat, L.coat.dk(0.68f), style = Stroke(1.4f))
+        val arms = armPoses(hands)
+        val low = arms.filter { !it.raised }
+        drawUnion(listOf(torso) + low.flatMap { armShapes(it.s, it.c, it.w, 11f, 9f) },
+            Brush.verticalGradient(listOf(L.coat.lt(0.18f), L.coat, L.coat.dk(0.86f)), 66f, 95f), L.coat.dk(0.62f), 0.75f)
         // 여밈·단추·주머니
-        drawLine(Color(0x30000000), Offset(50f, 77f), Offset(50f, 96f), 1.3f)
-        for (y in listOf(82f, 89.5f)) { drawCircle(L.coat.dk(0.7f), 2f, Offset(53.6f, y)); drawCircle(Color(0x66FFFFFF), 0.9f, Offset(53.2f, y - 0.5f)) }
-        for (sx in listOf(-1f, 1f)) drawLine(Color(0x26000000), Offset(50f + sx * 9f, 88f), Offset(50f + sx * 18f, 88f), 1.4f, StrokeCap.Round)
+        drawLine(Color(0x30000000), Offset(50f, 77f), Offset(50f, 93.5f), 1.3f)
+        for (y in listOf(81f, 88f)) { drawCircle(L.coat.dk(0.7f), 1.9f, Offset(53.6f, y)); drawCircle(Color(0x66FFFFFF), 0.8f, Offset(53.2f, y - 0.5f)) }
+        for (sx in listOf(-1f, 1f)) drawLine(Color(0x26000000), Offset(50f + sx * 9f, 87f), Offset(50f + sx * 16f, 87f), 1.3f, StrokeCap.Round)
+        low.forEach { arm -> armDetails(arm, L, pawColor(a)) }
         // 목도리: 목을 감싼 띠 (턱 아래로 보인다) + 매듭 + 늘어진 끝
         scarf(L.scarf)
         // 귀 (머리 뒤)
@@ -88,9 +92,11 @@ fun DrawScope.drawAnimal(a: Animal, bottomCenter: Offset, h: Float, mood: Mood =
         if (mood == Mood.ANGRY) drawCircle(Brush.verticalGradient(listOf(Color(0x55FF3B2F), Color.Transparent), 12f, 46f), 30f, head)
         if (mood == Mood.SICK) drawCircle(Brush.verticalGradient(listOf(Color(0x33A8D08D), Color.Transparent), 12f, 50f), 30f, head)
         face(a, L, mood)
-        // 팔: 내리거나, 물건을 든 쪽은 그 자리까지 (휴대폰은 귀 옆으로)
-        arm(L, pawColor(a), Offset(29.5f, 75f), hands.left ?: Offset(25.5f, 91f), -1f)
-        arm(L, pawColor(a), Offset(70.5f, 75f), hands.right ?: Offset(74.5f, 91f), 1f)
+        // 높이 든 팔 (휴대폰을 귀에 대는 등): 얼굴 앞으로 온다
+        arms.filter { it.raised }.forEach { arm ->
+            drawUnion(armShapes(arm.s, arm.c, arm.w, 11f, 9f), Brush.verticalGradient(listOf(L.coat.lt(0.18f), L.coat, L.coat.dk(0.86f)), 50f, 80f), L.coat.dk(0.62f), 0.75f)
+            armDetails(arm, L, pawColor(a))
+        }
         if (mood == Mood.LOVE) heart(Offset(80f, 10f), 9f)
         moodExtras(mood)
     }
@@ -118,23 +124,23 @@ private fun DrawScope.scarf(c: Color) {
     drawOval(c.dk(0.66f), Offset(56.5f, 72.5f), Size(11f, 8f), style = Stroke(1.1f))
 }
 
-/** 팔 한쪽: 어깨에서 손까지 소매(살짝 굽은 관) + 소맷부리 + 앞발 */
-private fun DrawScope.arm(L: Look, paw: Color, shoulder: Offset, hand: Offset, side: Float) {
-    val d = hand - shoulder
+/** 팔 하나의 자세: 어깨 s, 굽힘 c, 손목 w */
+private class ArmPose(val s: Offset, val c: Offset, val w: Offset, val side: Float, val raised: Boolean)
+
+/** 손 위치(없으면 내린 팔)로 두 팔의 자세를 정한다. 손 중심 = 손목에서 조금 더 */
+private fun armPoses(hands: Hands): List<ArmPose> = listOf(-1f, 1f).map { side ->
+    val s = Offset(50f + side * 16.5f, 72f)
+    val hand = (if (side < 0) hands.left else hands.right) ?: Offset(50f + side * 29.5f, 89.5f)
+    val d = hand - s
     val len = d.getDistance().coerceAtLeast(1f)
-    var n = Offset(-d.y / len, d.x / len)
-    if (n.x * side < 0) n = -n
-    val ctrl = (shoulder + hand) / 2f + n * (len * 0.16f)
-    val dir = d / len
-    val wrist = hand - dir * 3.2f
-    val path = Path().apply { moveTo(shoulder.x, shoulder.y); quadraticTo(ctrl.x, ctrl.y, wrist.x, wrist.y) }
-    drawPath(path, L.coat.dk(0.66f), style = Stroke(12.4f, cap = StrokeCap.Round))
-    drawPath(path, L.coat.dk(0.95f), style = Stroke(10f, cap = StrokeCap.Round))
-    drawPath(path, Color(0x22FFFFFF), style = Stroke(3f, cap = StrokeCap.Round))
-    // 소맷부리
-    drawCircle(L.coat.lt(0.28f), 5.6f, wrist)
-    drawCircle(L.coat.dk(0.66f), 5.6f, wrist, style = Stroke(1.1f))
-    drawPaw(paw, hand)
+    val w = hand - d / len * 3.6f
+    ArmPose(s, elbow(s, w, side, 0.12f), w, side, hand.y < 64f)
+}
+
+/** 팔 주름 · 소맷부리 · 앞발 */
+private fun DrawScope.armDetails(arm: ArmPose, L: Look, paw: Color) {
+    drawArmCrease(arm.s, arm.c, arm.w, 11f, 9f, arm.side, L.coat.dk(0.72f).copy(alpha = 0.5f))
+    drawCuffAndHand(arm.w, arm.w - arm.c, 9f, L.coat.lt(0.32f), L.coat.dk(0.62f), paw, paw.dk(0.66f), 4.8f)
 }
 
 /** 앞발 (손) */
