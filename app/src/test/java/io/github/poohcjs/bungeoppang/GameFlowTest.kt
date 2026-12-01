@@ -332,4 +332,31 @@ class GameFlowTest {
             assertEquals(3, store.plays.last().stars)
         } finally { io.github.poohcjs.bungeoppang.ui.Auto.seed = null }
     }
+
+    @Test fun deliveryPlanStopsWhenAllDelivered() {
+        io.github.poohcjs.bungeoppang.ui.Auto.seed = 9L
+        try {
+            start("play:DELIVERY") { repeat(18) { record(Skill.DELIVERY, io.github.poohcjs.bungeoppang.game.Outcome(3, 1f, "")) } }   // 10단계: 미리 길 짜기
+            val tasks = io.github.poohcjs.bungeoppang.game.Delivery.make(10, kotlin.random.Random(9L))
+            assertTrue(tasks.all { it.plan })
+            tasks.forEach { d ->
+                var at = d.town.shop()
+                var last = io.github.poohcjs.bungeoppang.game.Dir.UP
+                d.targets.forEach { p ->
+                    d.town.path(at, d.town.at(p)).forEach { m ->
+                        val (ax, ay) = d.town.xy(at); val (bx, by) = d.town.xy(m)
+                        last = io.github.poohcjs.bungeoppang.game.Dir.entries.first { it.dx == bx - ax && it.dy == by - ay }
+                        tag("dir:${last.name}")
+                        at = m
+                    }
+                }
+                tag("dir:${last.name}")   // 배달한 뒤에 한 칸 더 (막힌 길이어도 배달은 그대로)
+                tag("plan:go")
+                rule.mainClock.advanceTimeBy(3000)
+                tag("deliv:next")
+            }
+            resultShown()
+            assertEquals(3, store.plays.last().stars)
+        } finally { io.github.poohcjs.bungeoppang.ui.Auto.seed = null }
+    }
 }

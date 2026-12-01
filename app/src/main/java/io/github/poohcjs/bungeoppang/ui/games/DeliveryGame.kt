@@ -170,7 +170,11 @@ fun DeliveryGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
             running = true
             val from = at; val face0 = facing; val next0 = next; val steps0 = steps
             var ok = true
-            for (c in plan.toList()) { if (!apply(c)) { ok = false; break }; delay(if (Motion.still) 0 else 120) }
+            for (c in plan.toList()) {
+                if (next >= task.targets.size) break            // 다 배달했으면 남은 계획은 하지 않는다
+                if (!apply(c)) { ok = false; break }
+                delay(if (Motion.still) 0 else 120)
+            }
             if (ok && next < task.targets.size) {
                 ok = false
                 bump("여기는 ${iGa(task.targets[next].label)} 아니에요. 계획을 고쳐 봐요!")
