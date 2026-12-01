@@ -85,6 +85,7 @@ import io.github.poohcjs.bungeoppang.ui.C
 import io.github.poohcjs.bungeoppang.ui.ChunkyButton
 import io.github.poohcjs.bungeoppang.ui.KitchenBackdrop
 import io.github.poohcjs.bungeoppang.ui.LocalAudio
+import androidx.compose.ui.platform.testTag
 import io.github.poohcjs.bungeoppang.ui.LocalStore
 import io.github.poohcjs.bungeoppang.ui.Mascot
 import io.github.poohcjs.bungeoppang.ui.Motion
@@ -543,7 +544,7 @@ fun SettingsScreen(onPick: () -> Unit = {}, onBack: () -> Unit) {
     var s by remember { mutableStateOf(store.settings) }
     fun update(n: io.github.poohcjs.bungeoppang.data.Settings) {
         s = n; store.settings = n
-        audio?.let { it.sfxOn = n.sfx; it.musicOn = n.music; it.voiceOn = n.voice }
+        audio?.let { it.sfxOn = n.sfx; it.musicOn = n.music; it.voiceOn = n.voice; it.applyVoice(n.voiceEngine, n.voiceName, n.voiceRate, n.voicePitch) }
     }
     Box(Modifier.fillMaxSize()) {
         KitchenBackdrop(Modifier.fillMaxSize())
@@ -568,6 +569,10 @@ fun SettingsScreen(onPick: () -> Unit = {}, onBack: () -> Unit) {
                     SettingRow("배경 음악", "포근한 겨울 노래", s.music) { update(s.copy(music = it)) }
                     SettingRow("목소리로 읽어 주기", "가게 주인과 손님 말을 소리로 들려줘요 (휴대폰의 글 읽어 주기 기능)", s.voice) { update(s.copy(voice = it)) }
                     SettingRow("천천히 모드", "기억할 시간·누를 시간을 넉넉하게 줘요", s.slow) { update(s.copy(slow = it)) }
+                }
+                if (s.voice) {
+                    Spacer(Modifier.height(12.dp))
+                    VoiceSettings(s) { update(it) }
                 }
                 Spacer(Modifier.height(12.dp))
                 Panel(Modifier.fillMaxWidth()) {
@@ -634,4 +639,79 @@ private fun MoodReport(store: io.github.poohcjs.bungeoppang.data.GameStore) {
         Text("시작할 때 힘든 마음: ${starts.size}번 중 ${hardStarts}번 · 장사를 마치며 마음이 나아진 날: ${better}번", style = jua(15.sp, C.Ink))
         Text("숨 고르기를 끝까지 한 횟수: ${store.calms}번", style = jua(15.sp, C.Ink))
     }
+}
+
+private const val VOICE_SAMPLE = "안녕하세요! 냠냠 붕어빵 가게예요. 오늘은 붕어빵 3개를 같이 구워 볼까요?"
+
+/** 목소리 고르기: 기기에 있는 한국어 목소리를 들어 보고 고른다 + 빠르기·높낮이 */
+@Composable
+private fun VoiceSettings(s: io.github.poohcjs.bungeoppang.data.Settings, update: (io.github.poohcjs.bungeoppang.data.Settings) -> Unit) {
+    val audio = LocalAudio.current
+    val version = audio?.voiceVersion ?: 0
+    val engines = remember(version) { audio?.engineChoices().orEmpty() }
+    val voices = remember(version) { audio?.voiceChoices().orEmpty() }
+    val engineNow = remember(version) { audio?.currentEngine().orEmpty() }
+    val voiceNow = s.voiceName.ifEmpty { remember(version) { audio?.currentVoice().orEmpty() } }
+    fun preview() = audio?.speak(VOICE_SAMPLE, force = true)
+
+    Panel(Modifier.fillMaxWidth()) {
+        Text("목소리", style = jua(22.sp))
+        Text("여러 목소리를 들어 보고, 학생이 듣기 편한 목소리를 골라 주세요.", style = jua(16.sp, C.InkSoft))
+        if (engines.size > 1) {
+            Spacer(Modifier.height(8.dp))
+            Text("목소리 프로그램", style = jua(17.sp))
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                engines.forEach { e ->
+                    Choice(e.label, e.pkg == engineNow) { update(s.copy(voiceEngine = e.pkg, voiceName = "")) }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (voices.isEmpty()) {
+            Text("목소리를 불러오는 중이에요. 한국어 목소리가 없다면 아래 '한국어 목소리 내려받기'를 눌러 주세요.", style = jua(16.sp, C.InkSoft))
+        } else voices.forEach { v ->
+            val on = v.name == voiceNow
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(16.dp)).background(if (on) Color(0xFFFFF1E0) else Color.White)
+                    .border(2.dp, if (on) C.Red else C.Line, RoundedCornerShape(16.dp))
+                    .clickable { update(s.copy(voiceName = v.name)); audio?.speak(VOICE_SAMPLE, force = true) }.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(22.dp).clip(CircleShape).border(3.dp, if (on) C.Red else C.Line, CircleShape).padding(5.dp).clip(CircleShape).background(if (on) C.Red else Color.Transparent))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(v.label, style = jua(19.sp))
+                    Text(v.detail, style = jua(14.sp, C.InkSoft))
+                }
+                Text("들어 보기", style = jua(15.sp, C.SkyDeep))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Text("빠르기", style = jua(17.sp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("천천히", "보통", "조금 빠르게").forEachIndexed { i, l -> Choice(l, s.voiceRate == i, Modifier.weight(1f)) { update(s.copy(voiceRate = i)); preview() } }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("높낮이", style = jua(17.sp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("차분하게", "보통", "밝게").forEachIndexed { i, l -> Choice(l, s.voicePitch == i, Modifier.weight(1f)) { update(s.copy(voicePitch = i)); preview() } }
+        }
+        Spacer(Modifier.height(10.dp))
+        ChunkyButton("들어 보기", C.Sky, Modifier.fillMaxWidth().testTag("voice:preview"), height = 54.dp, fontSize = 21.sp) { preview() }
+        Spacer(Modifier.height(10.dp))
+        Text("더 자연스러운 목소리를 원하면: 휴대폰 설정의 '글 읽어 주기(TTS)'에서 'Google 음성 서비스'를 고르고, 한국어 목소리를 내려받으면 좋아요.",
+            style = jua(15.sp, C.InkSoft))
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChunkyButton("휴대폰 목소리 설정", C.Purple, Modifier.weight(1f), height = 50.dp, fontSize = 16.sp) { audio?.openSystemTtsSettings() }
+            ChunkyButton("한국어 목소리 내려받기", C.Mint, Modifier.weight(1f), height = 50.dp, fontSize = 16.sp) { audio?.installVoiceData() }
+        }
+    }
+}
+
+@Composable
+private fun Choice(label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Text(label, style = jua(17.sp, if (on) Color.White else C.Ink), textAlign = TextAlign.Center, maxLines = 1,
+        modifier = modifier.clip(RoundedCornerShape(16.dp)).background(if (on) C.Sky else Color.White)
+            .border(2.dp, if (on) C.Sky else C.Line, RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 9.dp))
 }

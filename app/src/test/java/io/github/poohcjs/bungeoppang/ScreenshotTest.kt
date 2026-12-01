@@ -287,6 +287,7 @@ class ScreenshotTest {
         reflect(Skill.PACK, Skill.CHANGE); daysDone = 4
     })
     @Test fun s83_settings() = shot("83_settings", "settings")
+    @Test fun s83b_settingsVoice() = shot("83b_settings_voice", "settings") { rule.onNodeWithTag("voice:preview", useUnmergedTree = true).performScrollTo(); rule.mainClock.advanceTimeBy(500) }
 
     @Test fun keeperGallery() = compose("00_keepers") {
         Column(Modifier.fillMaxSize().background(C.Cream).padding(8.dp)) {

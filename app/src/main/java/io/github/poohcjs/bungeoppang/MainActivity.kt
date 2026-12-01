@@ -21,8 +21,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val store = GameStore(this)
-        val a = Audio(this).also { audio = it }
-        store.settings.let { s -> a.sfxOn = s.sfx; a.musicOn = s.music; a.voiceOn = s.voice }
+        val a = Audio(this, store.settings.voiceEngine).also { audio = it }
+        store.settings.let { s -> a.sfxOn = s.sfx; a.musicOn = s.music; a.voiceOn = s.voice; a.applyVoice(s.voiceEngine, s.voiceName, s.voiceRate, s.voicePitch) }
         a.startMusic()
         // 화면 이동(테스트용): 처음 보여 줄 화면
         val start = intent?.getStringExtra("route") ?: "home"
