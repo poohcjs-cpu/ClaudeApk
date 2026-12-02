@@ -60,14 +60,14 @@ fun WeeklyPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val play = sfx()
     Row(
         modifier.shadow(4.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50)).background(if (done && !claimed) C.Red else Color(0xF2FFFBF3))
-            .clickable { play(Sfx.TAP); onClick() }.padding(start = 3.dp, end = 10.dp, top = 3.dp, bottom = 3.dp).testTag("home:calendar"),
+            .clickable { play(Sfx.TAP); onClick() }.padding(start = 3.dp, end = 9.dp, top = 3.dp, bottom = 3.dp).testTag("home:calendar"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(Modifier.size(30.dp)) { drawMonthBadge(month, false) }
-        Spacer(Modifier.width(4.dp))
+        Canvas(Modifier.size(28.dp)) { drawMonthBadge(month, false) }
+        Spacer(Modifier.width(3.dp))
         Text(
             when { claimed -> "도전 ✓"; done -> "상 받기!"; else -> "도전 $p/${w.target}" },
-            style = jua(15.sp, if (done && !claimed) Color.White else C.Ink),
+            style = jua(14.sp, if (done && !claimed) Color.White else C.Ink), maxLines = 1,
         )
     }
 }

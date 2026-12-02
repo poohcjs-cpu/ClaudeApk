@@ -34,6 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -130,21 +133,27 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
         // 위: 제목, 돈, 출석, 설정
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CoinPill(store.coins)
-                Spacer(Modifier.width(8.dp))
-                val streak = store.streak()
-                if (streak > 0) Pill("${streak}일 연속", Color(0xCCE8455F))
+                // 돈·연속·도전은 넘치면 옆으로 밀어 보게 (글씨를 키워도 음악·설정 단추는 늘 보이게)
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                    CoinPill(store.coins)
+                    Spacer(Modifier.width(6.dp))
+                    val streak = store.streak()
+                    if (streak > 0) { Pill("${streak}일 연속", Color(0xCCE8455F), fontSize = 14.sp); Spacer(Modifier.width(5.dp)) }
+                    WeeklyPill(onCalendar)
+                }
                 Spacer(Modifier.width(6.dp))
-                WeeklyPill(onCalendar)
-                Spacer(Modifier.weight(1f))
-                io.github.poohcjs.bungeoppang.ui.MusicToggle()
-                Spacer(Modifier.width(8.dp))
-                RoundButton(size = 46.dp, onClick = onSettings) { iconGear(C.InkSoft) }
+                io.github.poohcjs.bungeoppang.ui.MusicToggle(42.dp)
+                Spacer(Modifier.width(6.dp))
+                RoundButton(size = 42.dp, onClick = onSettings) { iconGear(C.InkSoft) }
             }
             Spacer(Modifier.height(4.dp))
+            // 여럿이 쓰는 기기: "민지네 붕어빵 가게" (누르면 학생 바꾸기)
+            val host = LocalProfiles.current?.takeIf { it.many }
+            val title = host?.let { "${it.currentName}네 붕어빵 가게" } ?: "냠냠 붕어빵 가게"
             Text(
-                "냠냠 붕어빵 가게", style = jua(34.sp, Color(0xFFFFF4D6)).copy(shadow = Shadow(Color(0x88000000), Offset(0f, 4f), 8f)),
-                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                title, style = jua(if (title.length <= 9) 34.sp else if (title.length <= 13) 28.sp else 24.sp, Color(0xFFFFF4D6)).copy(shadow = Shadow(Color(0x88000000), Offset(0f, 4f), 8f)),
+                modifier = Modifier.fillMaxWidth().then(if (host != null) Modifier.clickable { play(Sfx.TAP); host.picking = true }.testTag("home:student") else Modifier),
+                textAlign = TextAlign.Center, maxLines = 1,
             )
         }
 

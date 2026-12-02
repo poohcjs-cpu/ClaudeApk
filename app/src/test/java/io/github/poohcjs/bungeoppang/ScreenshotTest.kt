@@ -33,6 +33,7 @@ import io.github.poohcjs.bungeoppang.game.Outcome
 import io.github.poohcjs.bungeoppang.game.Shop
 import io.github.poohcjs.bungeoppang.game.Skill
 import io.github.poohcjs.bungeoppang.ui.App
+import io.github.poohcjs.bungeoppang.R
 import io.github.poohcjs.bungeoppang.ui.LocalStore
 import org.junit.Rule
 import androidx.test.core.app.ApplicationProvider
@@ -97,9 +98,17 @@ class ScreenshotTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     /** 화면을 띄우고(필요하면 몇 번 누르고) 찍는다 */
-    private fun shot(name: String, route: String, setup: GameStore.() -> Unit = {}, steps: () -> Unit = {}) {
+    private fun shot(name: String, route: String, setup: GameStore.() -> Unit = {}, big: Boolean = false, steps: () -> Unit = {}) {
         val store = GameStore(rule.activity).apply(setup)
-        rule.setContent { MaterialTheme { CompositionLocalProvider(LocalStore provides store) { App(route) } } }
+        rule.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            MaterialTheme {
+                CompositionLocalProvider(
+                    LocalStore provides store,
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, d.fontScale * if (big) io.github.poohcjs.bungeoppang.ui.Look.BIG else 1f),
+                ) { App(route) }
+            }
+        }
         rule.mainClock.advanceTimeBy(2500)
         steps()
         rule.mainClock.advanceTimeBy(2500)
@@ -119,6 +128,54 @@ class ScreenshotTest {
         stampToday()
         record(Skill.ORDER, Outcome(3, 1f, "", met = listOf(io.github.poohcjs.bungeoppang.game.Animal.CAT, io.github.poohcjs.bungeoppang.game.Animal.RABBIT, io.github.poohcjs.bungeoppang.game.Animal.PANDA)))
     }
+
+    /** 앱 아이콘: 둥근 모양(휴대폰 화면처럼)과 스토어용 512×512 (꽉 찬 네모) */
+    @Test fun appIcon() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val d = ctx.getDrawable(R.mipmap.ic_launcher) as android.graphics.drawable.AdaptiveIconDrawable
+        val dir = File(System.getProperty("screenshots.dir") ?: "build/screenshots").apply { mkdirs() }
+        fun save(name: String, round: Boolean) {
+            val bmp = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+            val c = Canvas(bmp)
+            if (round) c.clipPath(android.graphics.Path().apply { addCircle(256f, 256f, 256f, android.graphics.Path.Direction.CW) })
+            listOf(d.background, d.foreground).forEach { l -> l.setBounds(-128, -128, 640, 640); l.draw(c) }
+            File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        save("icon_round", true); save("icon_store_512", false)
+    }
+
+    // 학생 여러 명 · 글씨 크게
+    private fun students(name: String, manage: Boolean) {
+        val ps = io.github.poohcjs.bungeoppang.data.Profiles(rule.activity)
+        ps.storeFor("main").apply { keeper = io.github.poohcjs.bungeoppang.game.Keeper.BOY; daysDone = 12 }
+        ps.rename("main", "하준")
+        ps.add("민지").let { p -> ps.storeFor(p.id).apply { keeper = io.github.poohcjs.bungeoppang.game.Keeper.CAT; daysDone = 5; buy(Shop.byId("hat:ribbon")!!) } }
+        ps.add("서윤").let { p -> ps.storeFor(p.id).keeper = io.github.poohcjs.bungeoppang.game.Keeper.RABBIT }
+        val host = io.github.poohcjs.bungeoppang.ui.screens.ProfileHost(ps, null)
+        rule.setContent {
+            MaterialTheme {
+                CompositionLocalProvider(io.github.poohcjs.bungeoppang.ui.screens.LocalProfiles provides host, LocalStore provides host.store) {
+                    if (manage) io.github.poohcjs.bungeoppang.ui.screens.StudentsScreen(host) {} else io.github.poohcjs.bungeoppang.ui.screens.WhoScreen(host) {}
+                }
+            }
+        }
+        rule.mainClock.advanceTimeBy(1500)
+        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        val dir = File(System.getProperty("screenshots.dir") ?: "build/screenshots").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    @Test fun g1_who() = students("g1_who", false)
+    @Test fun g2_students() = students("g2_students", true)
+    @Test fun g3_bigHome() = shot("g3_big_home", "home", decorated, big = true)
+    @Test fun g4_bigMenu() = shot("g4_big_menu", "menu", big = true)
+    @Test fun g5_bigMind() = shot("g5_big_mind", "play:MIND", lv(Skill.MIND, 11), big = true) { tag("mindf:ok"); runCatching { tag("mindc:ok") } }
+    @Test fun g6_bigChange() = shot("g6_big_change", "play:CHANGE", big = true)
+    @Test fun g7_bigIntro() = shot("g7_big_intro", "intro:0", big = true)
+    @Test fun g8_bigSettings() = shot("g8_big_settings", "settings", big = true)
+    @Test fun g9_bigMenuRead() = shot("g9_big_menu_read", "play:MENU", lv(Skill.MENU, 20), big = true)
+    @Test fun ga_bigShop() = shot("ga_big_shop", "shop", decorated, big = true)
+    @Test fun gb_bigOrder() = shot("gb_big_order", "play:ORDER", big = true)
+    @Test fun gc_bigReport() = shot("gc_big_report", "report", { listOf(Skill.RECIPE, Skill.ORDER, Skill.SPOT).forEach { record(it, Outcome(3, 0.9f, "")) } }, big = true)
 
     @Test fun s00_pick() = shot("00_pick", "pick")
     @Test fun s01_home() = shot("01_home", "home", { keeper = io.github.poohcjs.bungeoppang.game.Keeper.BOY })

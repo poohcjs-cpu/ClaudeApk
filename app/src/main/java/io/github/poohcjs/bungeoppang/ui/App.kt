@@ -20,6 +20,8 @@ import io.github.poohcjs.bungeoppang.game.LevelChange
 import io.github.poohcjs.bungeoppang.game.Outcome
 import io.github.poohcjs.bungeoppang.game.Skill
 import io.github.poohcjs.bungeoppang.ui.screens.BreakOverlay
+import io.github.poohcjs.bungeoppang.ui.screens.LocalProfiles
+import io.github.poohcjs.bungeoppang.ui.screens.StudentsScreen
 import io.github.poohcjs.bungeoppang.ui.screens.DayEndScreen
 import io.github.poohcjs.bungeoppang.ui.screens.DayIntroScreen
 import io.github.poohcjs.bungeoppang.ui.screens.FriendsScreen
@@ -58,6 +60,7 @@ sealed interface Route {
     data object Friends : Route
     data object Report : Route
     data object Settings : Route
+    data object Students : Route
     data object Stickers : Route
     data object Calendar : Route
     /** 함께할 친구(가게 주인) 고르기 */
@@ -176,7 +179,8 @@ fun App(start: String = "home") {
             Route.Shop -> ShopScreen { route = Route.Home }
             Route.Friends -> FriendsScreen { route = Route.Home }
             Route.Report -> ReportScreen { route = Route.Home }
-            Route.Settings -> SettingsScreen(onPick = { route = Route.Pick(false) }) { route = Route.Home }
+            Route.Settings -> SettingsScreen(onPick = { route = Route.Pick(false) }, onStudents = { route = Route.Students }) { route = Route.Home }
+            Route.Students -> LocalProfiles.current?.let { host -> StudentsScreen(host) { route = Route.Settings } }
             is Route.Pick -> PickScreen(r.first, onBack = { route = Route.Settings }) { route = Route.Home }
             Route.Stickers -> io.github.poohcjs.bungeoppang.ui.screens.StickersScreen { route = Route.Home }
             Route.Calendar -> io.github.poohcjs.bungeoppang.ui.screens.CalendarScreen { route = Route.Home }

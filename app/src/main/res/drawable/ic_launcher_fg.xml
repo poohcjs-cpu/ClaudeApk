@@ -1,26 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 아이콘 앞면: 붕붕이(붕어빵) + 김. 둥근 아이콘의 안전 영역(지름 66) 안에 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <!-- 김 -->
-    <path android:pathData="M44,30 q-3,-4 0,-8 q3,-4 0,-8" android:strokeColor="#CCFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000"/>
-    <path android:pathData="M54,28 q-3,-4 0,-8 q3,-4 0,-8" android:strokeColor="#99FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000"/>
-    <path android:pathData="M64,30 q-3,-4 0,-8 q3,-4 0,-8" android:strokeColor="#CCFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000"/>
-    <!-- 붕어빵 -->
-    <path android:pathData="M 25.62,56.12 C 26.28,46.22 39.48,39.62 54.00,39.95 C 63.24,40.28 69.84,44.24 73.80,49.52 L 83.70,42.26 Q 87.00,42.26 86.34,46.22 Q 81.72,55.46 86.34,64.70 Q 87.00,68.66 83.70,68.66 L 73.80,62.06 C 69.84,67.34 63.24,71.30 54.00,71.30 C 39.48,71.63 26.28,66.02 25.62,56.12 Z " android:strokeColor="#8A4A16" android:strokeWidth="1.4" android:strokeLineJoin="round">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="48" android:centerY="50" android:gradientRadius="40">
-                <item android:offset="0" android:color="#FFFFD58A"/>
-                <item android:offset="0.55" android:color="#FFF2A845"/>
-                <item android:offset="1" android:color="#FFC9741F"/>
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:pathData="M 44.76,45.56 Q 50.04,55.79 44.76,66.02" android:strokeColor="#B8681F" android:strokeWidth="1.3" android:strokeLineCap="round" android:fillColor="#00000000"/>
-    <path android:pathData="M 49.05,49.52 Q 51.36,52.16 53.67,49.52 M 54.33,49.52 Q 56.64,52.16 58.95,49.52 M 59.61,49.52 Q 61.92,52.16 64.23,49.52 M 64.89,49.52 Q 67.20,52.16 69.51,49.52 M 51.69,55.46 Q 54.00,58.10 56.31,55.46 M 56.97,55.46 Q 59.28,58.10 61.59,55.46 M 62.25,55.46 Q 64.56,58.10 66.87,55.46 M 67.53,55.46 Q 69.84,58.10 72.15,55.46 M 49.05,61.40 Q 51.36,64.04 53.67,61.40 M 54.33,61.40 Q 56.64,64.04 58.95,61.40 M 59.61,61.40 Q 61.92,64.04 64.23,61.40 M 64.89,61.40 Q 67.20,64.04 69.51,61.40" android:strokeColor="#B8681F" android:strokeWidth="1.1" android:strokeLineCap="round" android:fillColor="#00000000"/>
-    <!-- 얼굴 -->
-    <path android:pathData="M36.18,51.50 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" android:fillColor="#3A220F"/>
-    <path android:pathData="M35.52,50.18 m-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:fillColor="#FFFFFF"/>
-    <path android:pathData="M34.20,58.10 m-3.2,0 a3.2,2.2 0 1,0 6.4,0 a3.2,2.2 0 1,0 -6.4,0" android:fillColor="#88FF7A7A"/>
-    <path android:pathData="M28.26,58.10 q2.4,2.8 5,0.4" android:strokeColor="#3A220F" android:strokeWidth="1.3" android:strokeLineCap="round" android:fillColor="#00000000"/>
+    <path android:pathData="M48,47 q-1.6,-2 0,-4 q1.6,-2 0,-4" android:strokeColor="#CCFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:fillColor="#00000000"/>
+    <path android:pathData="M55,46 q-1.6,-2 0,-4 q1.6,-2 0,-4" android:strokeColor="#99FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000"/>
+    <path android:pathData="M62,47 q-1.6,-2 0,-4 q1.6,-2 0,-4" android:strokeColor="#CCFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000"/>
+    <!-- 그림자 -->
+    <path android:pathData="M54,78.5 m-18,0 a18,2.6 0 1,0 36,0 a18,2.6 0 1,0 -36,0" android:fillColor="#2A000000"/>
+    <group android:pivotX="56" android:pivotY="56" android:scaleX="0.84" android:scaleY="0.84" android:translateX="-2.5" android:translateY="6">
+        <!-- 붕어빵 -->
+        <path android:pathData="M 25.62,56.12 C 26.28,46.22 39.48,39.62 54.00,39.95 C 63.24,40.28 69.84,44.24 73.80,49.52 L 83.70,42.26 Q 87.00,42.26 86.34,46.22 Q 81.72,55.46 86.34,64.70 Q 87.00,68.66 83.70,68.66 L 73.80,62.06 C 69.84,67.34 63.24,71.30 54.00,71.30 C 39.48,71.63 26.28,66.02 25.62,56.12 Z " android:strokeColor="#8A4A16" android:strokeWidth="1.4" android:strokeLineJoin="round">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="48" android:centerY="50" android:gradientRadius="40">
+                    <item android:offset="0" android:color="#FFFFD58A"/>
+                    <item android:offset="0.55" android:color="#FFF2A845"/>
+                    <item android:offset="1" android:color="#FFC9741F"/>
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M 44.76,45.56 Q 50.04,55.79 44.76,66.02" android:strokeColor="#B8681F" android:strokeWidth="1.3" android:strokeLineCap="round" android:fillColor="#00000000"/>
+        <path android:pathData="M 49.05,49.52 Q 51.36,52.16 53.67,49.52 M 54.33,49.52 Q 56.64,52.16 58.95,49.52 M 59.61,49.52 Q 61.92,52.16 64.23,49.52 M 64.89,49.52 Q 67.20,52.16 69.51,49.52 M 51.69,55.46 Q 54.00,58.10 56.31,55.46 M 56.97,55.46 Q 59.28,58.10 61.59,55.46 M 62.25,55.46 Q 64.56,58.10 66.87,55.46 M 67.53,55.46 Q 69.84,58.10 72.15,55.46 M 49.05,61.40 Q 51.36,64.04 53.67,61.40 M 54.33,61.40 Q 56.64,64.04 58.95,61.40 M 59.61,61.40 Q 61.92,64.04 64.23,61.40 M 64.89,61.40 Q 67.20,64.04 69.51,61.40" android:strokeColor="#B8681F" android:strokeWidth="1.1" android:strokeLineCap="round" android:fillColor="#00000000"/>
+        <!-- 얼굴 -->
+        <path android:pathData="M36.18,51.50 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0" android:fillColor="#3A220F"/>
+        <path android:pathData="M35.52,50.18 m-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:fillColor="#FFFFFF"/>
+        <path android:pathData="M34.20,58.10 m-3.2,0 a3.2,2.2 0 1,0 6.4,0 a3.2,2.2 0 1,0 -6.4,0" android:fillColor="#88FF7A7A"/>
+        <path android:pathData="M28.26,58.10 q2.4,2.8 5,0.4" android:strokeColor="#3A220F" android:strokeWidth="1.3" android:strokeLineCap="round" android:fillColor="#00000000"/>
+
+        <!-- 반짝 -->
+        <path android:pathData="M40,44 q6,-3 12,-2.6" android:strokeColor="#AAFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000"/>
+    </group>
 </vector>

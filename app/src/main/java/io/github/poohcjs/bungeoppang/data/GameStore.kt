@@ -44,6 +44,8 @@ data class Settings(
     val slow: Boolean = false,
     /** 쉬는 시간 알림 (분, 0 = 끔) */
     val breakMinutes: Int = 20,
+    /** 글씨 크게 보기 (읽기가 힘든 학생) */
+    val bigText: Boolean = false,
 )
 
 /**
@@ -235,10 +237,10 @@ class GameStore(private val prefs: SharedPreferences) {
     var settings: Settings
         get() = Settings(
             prefs.getBoolean("sfx", true), prefs.getBoolean("music", true),
-            prefs.getBoolean("slow", false), prefs.getInt("break", 20),
+            prefs.getBoolean("slow", false), prefs.getInt("break", 20), prefs.getBoolean("bigText", false),
         )
         set(v) = prefs.edit().putBoolean("sfx", v.sfx).putBoolean("music", v.music)
-            .putBoolean("slow", v.slow).putInt("break", v.breakMinutes).apply()
+            .putBoolean("slow", v.slow).putInt("break", v.breakMinutes).putBoolean("bigText", v.bigText).apply()
 
     // ── 마음 날씨 · 숨 고르기 ──
     data class MoodLog(val at: Long, val end: Boolean, val feeling: SelfFeeling)

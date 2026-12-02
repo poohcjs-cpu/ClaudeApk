@@ -359,4 +359,32 @@ class GameFlowTest {
             assertEquals(3, store.plays.last().stars)
         } finally { io.github.poohcjs.bungeoppang.ui.Auto.seed = null }
     }
+
+    @Test fun studentsPickTheirOwnShop() {
+        io.github.poohcjs.bungeoppang.ui.Auto.howTo = false; io.github.poohcjs.bungeoppang.ui.Auto.stickers = false
+        Motion.still = true   // 집 화면의 계속 도는 움직임을 멈춰야 기다림이 끝난다
+        val ps = io.github.poohcjs.bungeoppang.data.Profiles(rule.activity)
+        ps.storeFor("main").keeper = io.github.poohcjs.bungeoppang.game.Keeper.BOY
+        val minji = ps.add("민지"); ps.storeFor(minji.id).keeper = io.github.poohcjs.bungeoppang.game.Keeper.CAT
+        val host = io.github.poohcjs.bungeoppang.ui.screens.ProfileHost(ps, null)
+        rule.setContent {
+            MaterialTheme {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    io.github.poohcjs.bungeoppang.ui.screens.LocalProfiles provides host, LocalStore provides host.store,
+                ) {
+                    if (host.picking) io.github.poohcjs.bungeoppang.ui.screens.WhoScreen(host) {} else androidx.compose.runtime.key(host.store) { App("home") }
+                }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("누가 장사할까요?").assertExists()
+        tag("who:민지")
+        rule.onNodeWithText("민지네 붕어빵 가게").assertExists()
+        assertEquals(minji.id, ps.current)
+        // 제목을 누르면 다시 학생 고르기
+        tag("home:student")
+        rule.onNodeWithText("누가 장사할까요?").assertExists()
+        tag("who:학생 1")
+        rule.onNodeWithText("학생 1네 붕어빵 가게").assertExists()
+    }
 }

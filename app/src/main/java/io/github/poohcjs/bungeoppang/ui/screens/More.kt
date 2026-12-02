@@ -425,8 +425,20 @@ fun ReportScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxSize()) {
             TopBar("학습 기록", onBack)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                val host = LocalProfiles.current
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                if (host != null && host.many) Text("${host.currentName} 학생의 기록", style = jua(22.sp))
                 Text("선생님·보호자용 · 기록은 이 기기에만 저장돼요", style = jua(16.sp, C.InkSoft))
                 Spacer(Modifier.height(8.dp))
+                // 기록 보내기: 휴대폰의 공유하기(메신저·문자·메일)로 요약을 보낸다
+                ChunkyButton("기록 요약 보내기 (메신저·문자·메일)", C.Mint, Modifier.fillMaxWidth().testTag("report:share"), height = 54.dp, fontSize = 19.sp) {
+                    val text = io.github.poohcjs.bungeoppang.data.ReportText.make(store, host?.currentName ?: "학생")
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(android.content.Intent.EXTRA_SUBJECT, "냠냠 붕어빵 가게 학습 기록")
+                        .putExtra(android.content.Intent.EXTRA_TEXT, text)
+                    runCatching { ctx.startActivity(android.content.Intent.createChooser(send, "학습 기록 보내기").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
+                Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     StatBox("장사한 날", "${store.daysDone}일", Modifier.weight(1f))
                     StatBox("놀이", "${plays.size}판", Modifier.weight(1f))
@@ -536,19 +548,37 @@ private fun SkillReport(s: Skill, level: Int, plays: List<Play>) {
 
 // ═══ 설정 ════════════════════════════════════════════════
 @Composable
-fun SettingsScreen(onPick: () -> Unit = {}, onBack: () -> Unit) {
+fun SettingsScreen(onPick: () -> Unit = {}, onStudents: () -> Unit = {}, onBack: () -> Unit) {
     val store = LocalStore.current!!
     val audio = LocalAudio.current
     var s by remember { mutableStateOf(store.settings) }
     fun update(n: io.github.poohcjs.bungeoppang.data.Settings) {
         s = n; store.settings = n
         audio?.let { it.sfxOn = n.sfx; it.musicOn = n.music }
+        io.github.poohcjs.bungeoppang.ui.Look.textScale = if (n.bigText) io.github.poohcjs.bungeoppang.ui.Look.BIG else 1f
     }
     Box(Modifier.fillMaxSize()) {
         KitchenBackdrop(Modifier.fillMaxSize())
         Column(Modifier.fillMaxSize()) {
             TopBar("설정", onBack)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                // 학생 (한 기기를 여럿이 쓸 때)
+                LocalProfiles.current?.let { host ->
+                    Panel(Modifier.fillMaxWidth(), padding = 12.dp) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("지금 학생", style = jua(16.sp, C.InkSoft))
+                                Text(host.currentName, style = jua(24.sp))
+                                Text(if (host.many) "학생 ${host.profiles.list.size}명이 함께 써요" else "여러 학생이 함께 쓰면 학생을 추가해요", style = jua(14.sp, C.InkSoft))
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (host.many) ChunkyButton("학생 바꾸기", C.Mint, Modifier.width(130.dp).testTag("settings:switch"), height = 46.dp, fontSize = 17.sp) { host.picking = true }
+                                ChunkyButton("학생 관리", C.Sky, Modifier.width(130.dp).testTag("settings:students"), height = 46.dp, fontSize = 17.sp, onClick = onStudents)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
                 // 함께하는 친구
                 Panel(Modifier.fillMaxWidth(), padding = 12.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -566,6 +596,7 @@ fun SettingsScreen(onPick: () -> Unit = {}, onBack: () -> Unit) {
                     SettingRow("효과음", "누를 때·맞았을 때 소리", s.sfx) { update(s.copy(sfx = it)) }
                     SettingRow("배경 음악", "포근한 겨울 노래", s.music) { update(s.copy(music = it)) }
                     SettingRow("천천히 모드", "기억할 시간·누를 시간을 넉넉하게 줘요", s.slow) { update(s.copy(slow = it)) }
+                    SettingRow("글씨 크게 보기", "앱의 모든 글씨를 조금 더 크게 보여 줘요", s.bigText) { update(s.copy(bigText = it)) }
                 }
                 Spacer(Modifier.height(12.dp))
                 Panel(Modifier.fillMaxWidth()) {

@@ -129,4 +129,40 @@ class StoreTest {
         assertTrue(key in st.monthBadges)
         assertTrue(io.github.poohcjs.bungeoppang.game.Sticker.MONTH1.test(st.stickerStats()))
     }
+
+    @Test fun studentsKeepTheirOwnRecords() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val ps = io.github.poohcjs.bungeoppang.data.Profiles(ctx)
+        // 처음엔 한 명 (예전 기록 파일 그대로)
+        assertEquals(listOf("main"), ps.list.map { it.id })
+        val old = ps.storeFor("main"); old.earn(500)
+        assertEquals(500, GameStore(ctx).coins)
+        val minji = ps.add("  민지  "); val hajun = ps.add("")
+        assertEquals(listOf("학생 1", "민지", "학생 3"), ps.list.map { it.name })
+        // 학생마다 따로
+        ps.storeFor(minji.id).apply { earn(300); record(Skill.RECIPE, Outcome(3, 1f, "")) }
+        assertEquals(500, ps.storeFor("main").coins)
+        assertEquals(300, ps.storeFor(minji.id).coins)
+        assertEquals(0, ps.storeFor(hajun.id).plays.size)
+        ps.current = minji.id; assertEquals(minji.id, ps.current)
+        ps.rename(minji.id, "민지(3반)"); assertEquals("민지(3반)", ps.name(minji.id))
+        // 지우면 기록도 사라지고, 지금 학생이었으면 다른 학생으로
+        assertTrue(ps.remove(minji.id))
+        assertEquals(0, ps.storeFor(minji.id).coins)
+        assertTrue(ps.current != minji.id)
+        assertTrue(ps.remove(hajun.id)); assertFalse("마지막 한 명은 지우지 않는다", ps.remove("main"))
+    }
+
+    @Test fun reportTextSummarizesForTeachers() {
+        repeat(4) { store.record(Skill.RECIPE, Outcome(3, 0.9f, "")) }
+        repeat(3) { store.record(Skill.CHANGE, Outcome(1, 0.4f, "")) }
+        store.saveMood(io.github.poohcjs.bungeoppang.game.SelfFeeling.GOOD, false)
+        val t = io.github.poohcjs.bungeoppang.data.ReportText.make(store, "민지")
+        assertTrue(t, t.startsWith("[냠냠 붕어빵 가게 학습 기록]"))
+        assertTrue(t, "학생: 민지" in t)
+        assertTrue(t, "반죽 만들기: 3단계 새싹 (+2) · 정확도 90% · 4판" in t)
+        assertTrue(t, "잘하는 일: 반죽 만들기" in t && "더 연습하면 좋은 일: 계산하기" in t)
+        assertTrue(t, "최근 마음 날씨: 좋아요 1번" in t)
+        Skill.entries.forEach { s -> assertTrue("${s.title} 줄", "· ${s.title}:" in t) }
+    }
 }

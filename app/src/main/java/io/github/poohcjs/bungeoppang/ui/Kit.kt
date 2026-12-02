@@ -79,6 +79,12 @@ import kotlin.math.sin
 object Motion { @JvmStatic var still = false }
 
 /** 저절로 뜨는 창 (시험에서는 끌 수 있게): 놀이 방법 카드, 칭찬 스티커 */
+/** 글씨 크기 (설정의 '글씨 크게 보기'): 앱 전체 글씨에 곱한다 */
+object Look {
+    var textScale by androidx.compose.runtime.mutableFloatStateOf(1f)
+    const val BIG = 1.15f
+}
+
 object Auto {
     @JvmStatic var howTo = true
     @JvmStatic var stickers = true
