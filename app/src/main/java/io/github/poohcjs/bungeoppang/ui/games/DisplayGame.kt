@@ -141,7 +141,7 @@ fun DisplayGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                     when {
                         finished -> "진열 끝! ${task.cards.size}접시 중 ${run.correct}접시를 알맞게 놓았어요."
                         message != null -> message!!
-                        hidden && run.index == 0 -> "이번엔 규칙을 알려 주지 않아요. 놓아 보고 '맞아요/아니에요'를 듣고 규칙을 찾아요!"
+                        hidden && run.index == 0 -> "이번엔 규칙을 알려 주지 않아요. 놓아 보고 '맞아요/아니에요'를 보고 규칙을 찾아요!"
                         hidden -> if (feedback == true) "맞아요! 그 규칙대로 계속해요." else "규칙을 찾아봐요!"
                         else -> ruleLine(rule)
                     },

@@ -6,13 +6,6 @@
 
     <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- 목소리 안내: 기기의 '글 읽어 주기(TTS)' 엔진을 쓴다 -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
-    </queries>
-
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"

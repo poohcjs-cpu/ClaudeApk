@@ -66,7 +66,6 @@ import io.github.poohcjs.bungeoppang.ui.art.drawAnimal
 import io.github.poohcjs.bungeoppang.ui.art.drawFish
 import io.github.poohcjs.bungeoppang.ui.iconGear
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 import kotlinx.coroutines.launch
 
@@ -88,7 +87,7 @@ private fun greetingsFor(nick: String) = listOf(
     "천천히 해도 괜찮아요. 하나씩 해 봐요!",
     "기억하고, 생각하고, 셈하면 가게가 쑥쑥 커져요!",
     "붕어빵 냄새가 솔솔~ 손님이 기다려요!",
-    "모르면 나에게 물어봐요. 🔊 단추를 누르면 다시 말해 줘요.",
+    "놀이 방법이 궁금하면 놀이 화면의 ? 단추를 눌러 봐요.",
 )
 
 @Composable
@@ -97,13 +96,11 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
     val keeper = store.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL
     val greetings = remember(keeper) { greetingsFor(keeper.nick) }
     val t = rememberClock()
-    val talk = say()
     val play = sfx()
     var line by remember { mutableIntStateOf(0) }
     var face by remember { mutableIntStateOf(0) }
     val jump = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { talk(greetings[0]) }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val W = maxWidth; val H = maxHeight
@@ -126,7 +123,6 @@ fun HomeScreen(onDay: () -> Unit, onMenu: () -> Unit, onShop: () -> Unit, onFrie
                     line = (line + 1) % greetings.size
                     face = (face + 1) % 3
                     play(Sfx.POP)
-                    talk(greetings[line])
                     scope.launch { jump.snapTo(0f); jump.animateTo(1f, spring(0.4f, Spring.StiffnessMedium)); jump.animateTo(0f, spring(0.5f, Spring.StiffnessMediumLow)) }
                 },
         )

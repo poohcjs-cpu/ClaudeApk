@@ -87,7 +87,7 @@ class GameFlowTest {
     @Test fun orderTwoCustomers() {
         start("play:ORDER")
         repeat(2) { i ->
-            tap("다 들었어요!")
+            tap("기억했어요!")
             val f = io.github.poohcjs.bungeoppang.game.Filling.entries.first { rule.onAllNodesWithTag("tray:${it.name}", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
             tag("tray:${f.name}")
             tap("드리기")

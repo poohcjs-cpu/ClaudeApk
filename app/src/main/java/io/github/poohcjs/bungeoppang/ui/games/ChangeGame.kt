@@ -53,7 +53,6 @@ import io.github.poohcjs.bungeoppang.ui.art.BreadArt
 import io.github.poohcjs.bungeoppang.ui.art.MoneyArt
 import io.github.poohcjs.bungeoppang.ui.art.Mood
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 import kotlin.random.Random
 
@@ -85,14 +84,12 @@ fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
     var toast by remember { mutableStateOf<String?>(null) }
     val start = remember { System.currentTimeMillis() }
     val play = sfx()
-    val talk = say()
     val color = C.of(Skill.CHANGE.argb)
 
     LaunchedEffect(idx) {
         step = if (task.askTotal) CStep.TOTAL else CStep.CHANGE
         given.clear(); tries = 0; message = null; solved = false; toast = null
         play(Sfx.BELL)
-        talk(orderText(task) + " 여기 ${won(task.paidSum)}이요." + if (task.askTotal) " 모두 얼마일까요?" else " 거스름돈을 주세요.")
     }
 
     GameFrame(Skill.CHANGE.title, level, color, onQuit) {
@@ -135,11 +132,9 @@ fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                                 ChunkyButton(won(v), C.Sky, Modifier.weight(1f), fontSize = 21.sp) {
                                     if (v == task.total) {
                                         play(Sfx.CORRECT); toast = "맞아요! ${won(v)}"; step = CStep.CHANGE; message = null
-                                        talk("맞아요! ${won(v)}이에요. 이제 거스름돈을 주세요.")
                                     } else {
                                         play(Sfx.OOPS); errors++; tries++; hintOpen = true
                                         message = "다시 세어 봐요! " + task.lines.joinToString(", ") { "${won(it.unit)}짜리 ${it.qty}개" } + "예요."
-                                        talk(message!!)
                                     }
                                 }
                             }
@@ -185,7 +180,6 @@ fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                                     val fewest = Change.fewestCoins(task.change, task.coins) == given.size
                                     message = "고마워요! 거스름돈 ${won(task.change)} 딱 맞아요!" + if (fewest && given.size > 1) " 돈 개수도 가장 적게 썼어요!" else ""
                                     toast = "딱 맞아요!"
-                                    talk(message!!)
                                 } else {
                                     play(Sfx.OOPS); errors++; tries++
                                     if (tries >= 2) {
@@ -196,7 +190,6 @@ fun ChangeGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                                         val d = task.change - sum
                                         message = if (level <= 7) (if (d > 0) "${won(d)} 더 줘야 해요!" else "${won(-d)} 많아요! 조금 빼요.") else "다시 세어 봐요!"
                                     }
-                                    talk(message!!)
                                 }
                             }
                         } else {

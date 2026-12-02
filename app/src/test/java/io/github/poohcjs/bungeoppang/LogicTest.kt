@@ -491,28 +491,6 @@ class LogicTest {
         assertEquals(MonthTheme.NOV, MonthTheme.of(11)); assertEquals(12, MonthTheme.DEC.month)
     }
 
-    @Test fun speechReadsNumbersTheKoreanWay() {
-        val n = io.github.poohcjs.bungeoppang.audio.KoreanSpeech::normalize
-        assertEquals("팥 붕어빵 세 개랑 슈크림 붕어빵 한 개 주세요!", n("팥 붕어빵 3개랑 슈크림 붕어빵 1개 주세요!"))
-        assertEquals("가게를 저녁 일곱 시에 닫아요. 열두 시 30분, 두 시간 동안", n("가게를 저녁 7시에 닫아요. 12시 30분, 2시간 동안"))
-        assertEquals("별 세 개를 다섯 번 받기", n("별 3개를 5번 받기"))
-        assertEquals("손님 스무 명, 스물한 명, 아흔아홉 개", n("손님 20명, 21명, 99개"))
-        assertEquals("첫 번째 손님, 세 번째 손님", n("1번째 손님, 3번째 손님"))
-        // 원·분·초·단계는 한자어 수 그대로 (엔진이 읽는다)
-        assertEquals("1,500원, 30분, 5초, 12단계, 100개", n("1,500원, 30분, 5초, 12단계, 100개"))
-        // 셈 기호는 말로
-        assertEquals("1,500원 빼기 300원은 1,200원이에요.", n("1,500원 − 300원 = 1,200원이에요."))
-        assertEquals("15분 더하기 2분은 17분", n("15분 + 2분 = 17분"))
-        assertEquals("700원 곱하기 3은 2,100원", n("700원 × 3 = 2,100원"))
-        // 기호와 그림 글자
-        assertEquals("모양, 접시 색, 개수 중에서 골라요!", n("모양·접시 색·개수 중에서 골라요! ✓"))
-        assertEquals("손님: 오늘 살 수 없는 붕어빵은?", n("손님: \"오늘 살 수 없는 붕어빵은?\""))
-        // 문장마다 쉬기 (아주 짧은 말은 붙인다)
-        val sent = io.github.poohcjs.bungeoppang.audio.KoreanSpeech::sentences
-        assertEquals(listOf("와! 오늘도 맛있는 붕어빵을 팔아 볼까요?"), sent("와! 오늘도 맛있는 붕어빵을 팔아 볼까요?"))
-        assertEquals(listOf("맞아요! 기억해 줘서 고마워요.", "다음 손님이 와요."), sent("맞아요!  기억해 줘서 고마워요. 다음 손님이 와요."))
-    }
-
     @Test fun koreanParticlesAndMoney() {
         assertEquals("팥을", eulReul("팥"))
         assertEquals("고구마를", eulReul("고구마"))

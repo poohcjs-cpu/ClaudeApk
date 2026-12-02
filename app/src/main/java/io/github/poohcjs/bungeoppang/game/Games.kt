@@ -178,7 +178,7 @@ data class OrderTask(
     /** 주문과 상관없는 한마디 (높은 단계: 흘려듣기) */
     val chat: String?,
 ) {
-    /** 목소리로 읽는 말: "팥 붕어빵 두 개랑 슈크림 붕어빵 한 개 주세요!" */
+    /** 손님의 주문 말: "팥 붕어빵 두 개랑 슈크림 붕어빵 한 개 주세요!" */
     fun speech(): String {
         val parts = items.map { (f, n) -> "${f.label} 붕어빵 ${countWord(n)} 개" }
         val body = when (parts.size) {
@@ -1204,8 +1204,8 @@ object Mind {
     /** 마음을 잘못 골랐을 때: 진짜 단서 쪽을 보라고 */
     fun feelHint(s: MindScene): String = when (s.keys.first()) {
         Channel.FACE -> "표정을 다시 봐요. 눈썹과 입 모양이 어때요?"
-        Channel.SAYS -> "손님이 한 말을 다시 들어 봐요."
-        Channel.CALL -> "통화 내용을 다시 들어 봐요."
+        Channel.SAYS -> "손님이 한 말을 다시 읽어 봐요."
+        Channel.CALL -> "통화 내용을 다시 읽어 봐요."
         Channel.PROP -> "손님이 들고 있는 것과 모습을 봐요."
     }
 

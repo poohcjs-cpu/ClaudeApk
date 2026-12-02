@@ -69,7 +69,6 @@ import io.github.poohcjs.bungeoppang.ui.art.drawConfetti
 import io.github.poohcjs.bungeoppang.ui.art.drawSelfFace
 import io.github.poohcjs.bungeoppang.ui.art.drawSticker
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -111,26 +110,23 @@ fun MoodPicker(question: String, picked: SelfFeeling?, onPick: (SelfFeeling) -> 
  */
 @Composable
 fun BreathOverlay(onDone: (finished: Boolean) -> Unit) {
-    val talk = say()
     val grow = remember { Animatable(0f) }
     var phase by remember { mutableIntStateOf(0) }   // 0 준비, 1 들이쉬기, 2 내쉬기, 3 끝
     var count by remember { mutableIntStateOf(0) }
     var cycle by remember { mutableIntStateOf(0) }
     val cycles = 3
     LaunchedEffect(Unit) {
-        talk("붕어빵 반죽처럼 숨을 쉬어 봐요. 반죽이 부풀면 코로 들이쉬고, 가라앉으면 입으로 후 내쉬어요.")
         if (Motion.still) { phase = 1; grow.snapTo(0.6f); count = 3; return@LaunchedEffect }
         delay(5500)
         repeat(cycles) { k ->
             cycle = k + 1
-            phase = 1; talk("들이쉬고")
+            phase = 1
             launch { for (n in 1..4) { count = n; delay(1000) } }
             grow.animateTo(1f, tween(4000, easing = FastOutSlowInEasing))
-            phase = 2; talk("내쉬고")
+            phase = 2
             grow.animateTo(0f, tween(4000, easing = FastOutSlowInEasing))
         }
         phase = 3
-        talk("잘했어요! 마음이 조금 편안해졌나요?")
     }
     Box(
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF2B3A6E), Color(0xFF5A4B8C), Color(0xFFC97A8A))))
@@ -192,13 +188,11 @@ fun BreathOverlay(onDone: (finished: Boolean) -> Unit) {
 /** 새 스티커를 받았을 때: 크게 붙는 스티커 + 색종이 */
 @Composable
 fun StickerPopup(s: Sticker, onClose: () -> Unit) {
-    val talk = say()
     val play = sfx()
     val pop = remember { Animatable(if (Motion.still) 1f else 0f) }
     val confetti = remember { Animatable(0f) }
     LaunchedEffect(s) {
         play(Sfx.STAR)
-        talk("칭찬 스티커를 받았어요! ${s.title}. ${s.how}.")
         if (Motion.still) return@LaunchedEffect
         pop.snapTo(0f)
         pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessLow))
@@ -270,9 +264,7 @@ fun StickersScreen(onBack: () -> Unit) {
 /** 놀이 방법 카드 세 장 (처음 할 때 저절로, ? 단추로 언제든) */
 @Composable
 fun HowToOverlay(skill: Skill, onClose: () -> Unit) {
-    val talk = say()
     val steps = howTo(skill)
-    LaunchedEffect(skill) { talk("${skill.title}, 이렇게 해요. " + steps.mapIndexed { i, s -> "${i + 1}. $s" }.joinToString(" ")) }
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(remember { MutableInteractionSource() }, null) {}, contentAlignment = Alignment.Center) {
         Column(Modifier.padding(20.dp).shadow(16.dp, RoundedCornerShape(30.dp)).clip(RoundedCornerShape(30.dp)).background(C.Paper).padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

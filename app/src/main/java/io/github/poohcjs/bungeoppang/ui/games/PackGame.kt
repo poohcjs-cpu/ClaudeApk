@@ -62,7 +62,6 @@ import io.github.poohcjs.bungeoppang.ui.art.BreadArt
 import io.github.poohcjs.bungeoppang.ui.art.Face
 import io.github.poohcjs.bungeoppang.ui.art.drawSparkle
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 import kotlinx.coroutines.delay
 import kotlin.random.Random
@@ -82,13 +81,12 @@ fun PackGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
     var ruleIdx by remember { mutableIntStateOf(0) }
     var banner by remember { mutableStateOf<String?>(null) }
     val play = sfx()
-    val talk = say()
     val color = C.of(Skill.PACK.argb)
     val first = task.rules.first().second
 
     LaunchedEffect(phase) {
         when (phase) {
-            KPhase.RULE -> talk(first.speak + ". 다른 건 누르지 말아요!" + if (task.rules.size > 1) " 중간에 규칙이 바뀌어요. 잘 들어요!" else "")
+            KPhase.RULE -> {}
             KPhase.COUNT -> { for (k in 3 downTo 1) { count = k; play(Sfx.TAP); delay(700) }; phase = KPhase.PLAY }
             KPhase.PLAY -> {
                 if (Motion.still) { t = 5200L; return@LaunchedEffect }
@@ -100,7 +98,7 @@ fun PackGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
                         ruleIdx = ri
                         val r = task.rules[ri].second
                         banner = "규칙이 바뀌었어요!\n이제는 ${r.text}"
-                        play(Sfx.BELL); talk("규칙이 바뀌었어요! 이제는 ${r.speak}")
+                        play(Sfx.BELL)
                     }
                     if (banner != null && t - task.rules[ruleIdx].first > 2600) banner = null
                 }
@@ -113,12 +111,12 @@ fun PackGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
     GameFrame(Skill.PACK.title, level, color, onQuit) {
         when (phase) {
             KPhase.RULE -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                MascotSays(first.text + " 다른 건 누르지 말아요!", speak = false)
+                MascotSays(first.text + " 다른 건 누르지 말아요!")
                 Spacer(Modifier.height(10.dp))
                 RuleExamples(first, task.fillings)
                 if (task.rules.size > 1) {
                     Spacer(Modifier.height(10.dp))
-                    Text("중간에 규칙이 바뀌어요! 잘 듣고 바꿔요.", style = jua(20.sp, C.RedDeep), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    Text("중간에 규칙이 바뀌어요! 잘 보고 바꿔요.", style = jua(20.sp, C.RedDeep), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.height(16.dp))
                 ChunkyButton("준비됐어요!", color, Modifier.fillMaxWidth()) { phase = KPhase.COUNT }

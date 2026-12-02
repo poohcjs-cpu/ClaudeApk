@@ -61,7 +61,6 @@ import io.github.poohcjs.bungeoppang.ui.art.Mood
 import io.github.poohcjs.bungeoppang.ui.art.drawAnimal
 import io.github.poohcjs.bungeoppang.ui.art.heart
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 import kotlinx.coroutines.delay
 import kotlin.random.Random
@@ -85,7 +84,6 @@ fun RegularGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
     val slide = remember { Animatable(0f) }
     val start = remember { System.currentTimeMillis() }
     val play = sfx()
-    val talk = say()
     val color = C.of(Skill.REGULAR.argb)
     val inLearn = learning < task.regulars.size
 
@@ -94,7 +92,6 @@ fun RegularGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
     LaunchedEffect(learning) {
         if (!inLearn) return@LaunchedEffect
         slide.snapTo(1f); slide.animateTo(0f, tween(450))
-        talk(task.regulars[learning].intro(task.asks))
         task.showSecs?.let { s -> left = s; while (left > 0) { delay(1000); left-- }; learning++; if (learning >= task.regulars.size) pause = true }
     }
     LaunchedEffect(visit, pause) { if (!inLearn && !pause) { slide.snapTo(1f); slide.animateTo(0f, tween(450)) } }
@@ -105,7 +102,7 @@ fun RegularGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                 if (inLearn) {
                     val r = task.regulars[learning]
                     Dots(task.regulars.size, learning, color)
-                    MascotSays("단골손님이 인사해요. 잘 듣고 기억해요!", face = Face.HAPPY, mascotSize = 70.dp, fontSize = 18.sp, speak = false)
+                    MascotSays("단골손님이 인사해요. 얼굴과 말을 잘 보고 기억해요!", face = Face.HAPPY, mascotSize = 70.dp, fontSize = 18.sp)
                     Spacer(Modifier.height(6.dp))
                     Guest(r.animal, slide.value, Mood.HAPPY, love = false) {
                         if (RegAsk.NAME in task.asks) Pill(r.name, color, fontSize = 22.sp)

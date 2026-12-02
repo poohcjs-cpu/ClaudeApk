@@ -149,7 +149,6 @@ fun TimerGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
         when (phase) {
             TPhase.READY -> lid.snapTo(0f)
             TPhase.GO -> {
-                audio?.stopVoice()
                 audio?.hold(true)
                 play(Sfx.SIZZLE)
                 lid.animateTo(1f, tween(450))
@@ -196,7 +195,7 @@ fun TimerGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
                 val tap = taps.getOrNull(round)
                 when (phase) {
                     TPhase.READY -> MascotSays(readyLine(r), fontSize = 19.sp)
-                    TPhase.GO -> MascotSays("준비…", speak = false, face = Face.WOW)
+                    TPhase.GO -> MascotSays("준비…", face = Face.WOW)
                     TPhase.COUNT -> MascotSays(
                         when {
                             elapsed < 900 -> "시작!"
@@ -204,8 +203,7 @@ fun TimerGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
                             r.mode == TimerMode.FADE && elapsed < r.visible * 1000L -> "함께 세어요! 곧 숫자가 사라져요."
                             r.mode == TimerMode.FADE -> "이제 속으로 이어서 세어요!"
                             else -> "속으로 세어요… 눈을 감아도 좋아요."
-                        },
-                        speak = false, face = if (r.mode == TimerMode.HIDDEN || (r.mode == TimerMode.FADE && elapsed >= r.visible * 1000L)) Face.SLEEPY else Face.HAPPY,
+                        }, face = if (r.mode == TimerMode.HIDDEN || (r.mode == TimerMode.FADE && elapsed >= r.visible * 1000L)) Face.SLEEPY else Face.HAPPY,
                     )
                     TPhase.FEEL -> MascotSays("뚜껑을 열기 전에! 어땠을 것 같아요?", face = Face.THINK)
                     TPhase.REVEAL -> MascotSays(

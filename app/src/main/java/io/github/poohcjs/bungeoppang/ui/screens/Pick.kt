@@ -43,7 +43,6 @@ import io.github.poohcjs.bungeoppang.ui.Mascot
 import io.github.poohcjs.bungeoppang.ui.SpeechBubble
 import io.github.poohcjs.bungeoppang.ui.art.Face
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 
 /** 함께 가게를 할 친구 고르기 (처음 한 번, 설정에서 바꿀 수 있다) */
@@ -51,10 +50,8 @@ import io.github.poohcjs.bungeoppang.ui.sfx
 fun PickScreen(first: Boolean, onBack: () -> Unit, onDone: () -> Unit) {
     val store = LocalStore.current!!
     var picked by remember { mutableStateOf(store.keeper ?: Keeper.GIRL) }
-    val talk = say()
     val play = sfx()
     val hello = "안녕! 나는 ${picked.nick}${if (io.github.poohcjs.bungeoppang.game.hasBatchim(picked.nick)) "이" else ""}야. 같이 붕어빵 가게를 해 보자!"
-    LaunchedEffect(picked) { talk(if (first && picked == (store.keeper ?: Keeper.GIRL)) "누구와 함께 가게를 할까요? 마음에 드는 친구를 골라요." else hello) }
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(C.Night1, C.Night2, Color(0xFF8A5A8E))))) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (!first) Row(Modifier.fillMaxWidth()) { TopBar("캐릭터 바꾸기", onBack) }

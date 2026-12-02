@@ -145,7 +145,7 @@ class ScreenshotTest {
     @Test fun s21_bakePlay() = shot("21_bake_play", "play:BAKE") { tap("다 외웠어요! 굽기 시작"); tag("tool:PITCHER") }
     @Test fun s22_bakeCooking() = shot("22_bake_cooking", "play:BAKE") { tap("다 외웠어요! 굽기 시작"); tag("tool:PITCHER"); tag("tool:SCOOP") }
     @Test fun s30_orderListen() = shot("30_order_listen", "play:ORDER")
-    @Test fun s31_orderPack() = shot("31_order_pack", "play:ORDER") { tap("다 들었어요!") }
+    @Test fun s31_orderPack() = shot("31_order_pack", "play:ORDER") { tap("기억했어요!") }
     @Test fun s40_change() = shot("40_change", "play:CHANGE") { tag("money:500") }
     @Test fun s41_changeL4() = shot("41_change_l4", "play:CHANGE", { repeat(6) { record(Skill.CHANGE, Outcome(3, 1f, "")) } })
     @Test fun s50_packRule() = shot("50_pack_rule", "play:PACK")
@@ -287,7 +287,6 @@ class ScreenshotTest {
         reflect(Skill.PACK, Skill.CHANGE); daysDone = 4
     })
     @Test fun s83_settings() = shot("83_settings", "settings")
-    @Test fun s83b_settingsVoice() = shot("83b_settings_voice", "settings") { rule.onNodeWithTag("voice:preview", useUnmergedTree = true).performScrollTo(); rule.mainClock.advanceTimeBy(500) }
 
     @Test fun keeperGallery() = compose("00_keepers") {
         Column(Modifier.fillMaxSize().background(C.Cream).padding(8.dp)) {

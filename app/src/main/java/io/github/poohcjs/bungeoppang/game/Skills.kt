@@ -20,7 +20,7 @@ enum class Skill(val title: String, val stage: Stage, val desc: String, val area
     MIND("손님 인사", Stage.GREET, "손님 표정과 말을 보고 알맞게 인사해요", "마음 읽기·상황에 맞는 말", 0xFF6A72E8),
     REGULAR("단골손님", Stage.GREET, "단골손님의 이름과 좋아하는 맛을 기억해요", "얼굴·이름 기억 (연합 기억)", 0xFFD9578C),
     PATTERN("줄 선 손님", Stage.GREET, "줄 선 손님을 보고 다음 손님을 맞혀요", "규칙 찾기·예측", 0xFFFF6FA6),
-    ORDER("주문 받기", Stage.GREET, "손님이 말한 주문을 잘 듣고 담아요", "듣고 기억하기", 0xFF3D9BFF),
+    ORDER("주문 받기", Stage.GREET, "손님의 주문을 잘 기억해서 담아요", "보고 기억하기 (작업 기억)", 0xFF3D9BFF),
     MENU("차림표 읽기", Stage.GREET, "손님이 물으면 차림표를 읽고 알려 줘요", "읽고 정보 찾기 (생활 문해)", 0xFF3E8A5C),
     DISPLAY("진열하기", Stage.SELL, "규칙에 맞게 빵 접시를 진열장에 놓아요", "분류·규칙 찾기·생각 바꾸기", 0xFFB8862B),
     PACK("포장하기", Stage.SELL, "알맞은 붕어빵만 재빨리 봉투에 담아요", "주의 집중·참기·규칙 바꾸기", 0xFFB66BF0),
@@ -108,7 +108,7 @@ object DayPlan {
         Skill.TIMER -> "이번엔 뚜껑을 덮고 구워요. 속으로 세다가 딱 맞게 꺼내요!"
         Skill.MIND -> "딸랑! 손님이 왔어요. 표정과 말을 잘 보고 알맞게 인사해요."
         Skill.PATTERN -> "손님들이 줄을 섰어요. 다음엔 누가 올까요?"
-        Skill.ORDER -> "손님이 주문해요. 잘 듣고 기억해서 담아요."
+        Skill.ORDER -> "손님이 주문해요. 말풍선을 잘 보고 기억해서 담아요."
         Skill.PACK -> "붕어빵이 쏟아져요! 알맞은 것만 봉투에 담아요."
         Skill.CHANGE -> "손님이 돈을 냈어요. 계산하고 거스름돈을 내줘요."
         Skill.CLOCK -> "가게 시계를 봐요. 시계를 읽고 문 여는 시간을 맞춰요."

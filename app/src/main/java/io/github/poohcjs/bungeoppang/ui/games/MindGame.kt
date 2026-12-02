@@ -76,9 +76,7 @@ import io.github.poohcjs.bungeoppang.ui.art.drawCustomerProps
 import io.github.poohcjs.bungeoppang.ui.art.drawFeelingFace
 import io.github.poohcjs.bungeoppang.ui.art.heart
 import io.github.poohcjs.bungeoppang.ui.art.propAnchor
-import io.github.poohcjs.bungeoppang.ui.iconSpeaker
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 import kotlinx.coroutines.delay
 import kotlin.random.Random
@@ -111,7 +109,6 @@ fun MindGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
     val slide = remember { Animatable(1f) }
     val start = remember { System.currentTimeMillis() }
     val play = sfx()
-    val talk = say()
     val color = C.of(Skill.MIND.argb)
     val task = tasks[round]
     val s = task.scene
@@ -120,8 +117,6 @@ fun MindGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
         slide.snapTo(1f)
         play(Sfx.BELL)
         slide.animateTo(0f, tween(450))
-        val lines = listOfNotNull(s.says?.let { "손님이 말해요. $it" }, s.call?.let { "손님이 통화해요. $it" })
-        talk(if (lines.isEmpty()) "손님 표정을 잘 봐요. 손님 마음이 어떨까요?" else lines.joinToString(" ") + " 손님 마음이 어떨까요?")
     }
     LaunchedEffect(toast) { if (toast != null) { delay(1100); toast = null } }
 
@@ -141,7 +136,7 @@ fun MindGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                StageView(s, task.animal, done = step == MStep.DONE, hint = hint, slide = slide.value, onSpeak = talk)
+                StageView(s, task.animal, done = step == MStep.DONE, hint = hint, slide = slide.value)
                 Spacer(Modifier.height(10.dp))
                 val question = when (step) {
                     MStep.FEEL -> "손님 마음이 어떨까요?"
@@ -151,8 +146,7 @@ fun MindGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                 }
                 MascotSays(
                     message ?: question,
-                    face = if (message != null) Face.THINK else if (step == MStep.DONE) Face.CHEER else Face.HAPPY,
-                    speak = message != null || step != MStep.FEEL, fontSize = 19.sp,
+                    face = if (message != null) Face.THINK else if (step == MStep.DONE) Face.CHEER else Face.HAPPY, fontSize = 19.sp,
                 )
                 Spacer(Modifier.height(10.dp))
                 when (step) {
@@ -214,11 +208,10 @@ fun MindGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                                     .clickable(enabled = !off) {
                                         if (o.ok) { play(Sfx.COIN); hit(); toast = "알맞은 말!"; if (roundErrors == 0) perfect++; next(MStep.DONE) }
                                         else miss(i, o.why, emptySet())
-                                    }.padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                                    }.padding(horizontal = 14.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text("“${o.text}”", style = jua(19.sp, if (off) C.InkSoft else C.Ink), modifier = Modifier.weight(1f))
-                                RoundButton(size = 40.dp, onClick = { talk(o.text) }) { iconSpeaker() }
                             }
                         }
                     }
@@ -260,7 +253,7 @@ fun MindGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
 
 /** 가게 안: 손님 + 손님이 하는 말·통화 풍선 + 계산대 */
 @Composable
-private fun StageView(s: MindScene, animal: io.github.poohcjs.bungeoppang.game.Animal, done: Boolean, hint: Set<Channel>, slide: Float, onSpeak: (String) -> Unit) {
+private fun StageView(s: MindScene, animal: io.github.poohcjs.bungeoppang.game.Animal, done: Boolean, hint: Set<Channel>, slide: Float) {
     val pulse = if (Motion.still || hint.isEmpty()) 1f else {
         val inf = rememberInfiniteTransition(label = "hint")
         inf.animateFloat(0.4f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "p").value
@@ -287,10 +280,10 @@ private fun StageView(s: MindScene, animal: io.github.poohcjs.bungeoppang.game.A
             // 말풍선
             Column(Modifier.weight(0.5f).fillMaxHeight().padding(top = 14.dp, end = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (done) {
-                    Bubble(s.feeling.thanks, "손님", Color(0xFFFFEEF4), Color(0xFFFF8FB0), false, null, onSpeak)
+                    Bubble(s.feeling.thanks, "손님", Color(0xFFFFEEF4), Color(0xFFFF8FB0), false, null)
                 } else {
-                    s.says?.let { Bubble(it, "손님이 하는 말", Color.White, if (Channel.SAYS in hint) glow.copy(alpha = pulse) else C.Line, Channel.SAYS in hint, null, onSpeak) }
-                    s.call?.let { Bubble(it, "통화 중", Color(0xFFE9F3FF), if (Channel.CALL in hint) glow.copy(alpha = pulse) else Color(0xFFB9D4F2), Channel.CALL in hint, "phone", onSpeak) }
+                    s.says?.let { Bubble(it, "손님이 하는 말", Color.White, if (Channel.SAYS in hint) glow.copy(alpha = pulse) else C.Line, Channel.SAYS in hint, null) }
+                    s.call?.let { Bubble(it, "통화 중", Color(0xFFE9F3FF), if (Channel.CALL in hint) glow.copy(alpha = pulse) else Color(0xFFB9D4F2), Channel.CALL in hint, "phone") }
                     if (s.says == null && s.call == null) {
                         Box(Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xCCFFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp)) {
                             Text(if (s.prop == Prop.NONE) "말없이 서 있어요.\n표정을 잘 봐요!" else "말없이 서 있어요.\n모습을 잘 봐요!", style = jua(16.sp, C.InkSoft))
@@ -302,17 +295,16 @@ private fun StageView(s: MindScene, animal: io.github.poohcjs.bungeoppang.game.A
     }
 }
 
-/** 말풍선: 위에 작은 이름표(손님이 하는 말 / 통화 중), 듣기 단추 */
+/** 말풍선: 위에 작은 이름표(손님이 하는 말 / 통화 중) */
 @Composable
-private fun Bubble(text: String, label: String, bg: Color, border: Color, strong: Boolean, icon: String?, onSpeak: (String) -> Unit) {
+private fun Bubble(text: String, label: String, bg: Color, border: Color, strong: Boolean, icon: String?) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(bg)
-            .border(if (strong) 4.dp else 2.dp, border, RoundedCornerShape(18.dp)).padding(start = 10.dp, end = 4.dp, top = 6.dp, bottom = 8.dp),
+            .border(if (strong) 4.dp else 2.dp, border, RoundedCornerShape(18.dp)).padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon == "phone") { Canvas(Modifier.size(18.dp)) { drawChannel(Channel.CALL) }; Spacer(Modifier.width(4.dp)) }
             Text(label, style = jua(13.sp, C.InkSoft), modifier = Modifier.weight(1f))
-            RoundButton(size = 30.dp, onClick = { onSpeak(text) }) { iconSpeaker() }
         }
         Text(text, style = jua(17.sp, C.Ink))
     }

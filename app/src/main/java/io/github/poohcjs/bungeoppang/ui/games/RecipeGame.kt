@@ -66,7 +66,6 @@ import io.github.poohcjs.bungeoppang.ui.Toast
 import io.github.poohcjs.bungeoppang.ui.art.Face
 import io.github.poohcjs.bungeoppang.ui.art.IngredientArt
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -85,15 +84,12 @@ fun RecipeGame(level: Int, slow: Boolean, onDone: (Outcome) -> Unit, onQuit: () 
     val given = remember { mutableStateMapOf<Ingredient, Int>() }
     val start = remember { System.currentTimeMillis() }
     val play = sfx()
-    val talk = say()
     val color = C.of(Skill.RECIPE.argb)
-    val spoken = remember { task.items.joinToString(", ") { (i, n) -> "${i.label} ${countWord(n)} ${i.unit}" } }
 
     GameFrame(Skill.RECIPE.title, level, color, onQuit) {
         when (phase) {
             RPhase.LOOK -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                MascotSays("비밀 레시피예요! 재료와 양을 잘 기억해요.", speak = false)
-                LaunchedEffect(Unit) { talk("비밀 레시피예요! 잘 기억해요. $spoken") }
+                MascotSays("비밀 레시피예요! 재료와 양을 잘 기억해요.")
                 Spacer(Modifier.height(12.dp))
                 RecipeCard(task.items)
                 Spacer(Modifier.height(12.dp))
@@ -132,7 +128,7 @@ fun RecipeGame(level: Int, slow: Boolean, onDone: (Outcome) -> Unit, onQuit: () 
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         ChunkyButton("레시피 다시 보기", C.Sky, Modifier.weight(1f), fontSize = 18.sp) {
-                            peeked = true; peeking = true; talk(spoken)
+                            peeked = true; peeking = true
                         }
                         ChunkyButton("다 넣었어요!", color, Modifier.weight(1.3f)) { phase = RPhase.CHECK }
                     }

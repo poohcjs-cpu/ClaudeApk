@@ -51,7 +51,7 @@ enum class Keeper(val nick: String, val label: String, val animal: Animal?) {
     PENGUIN("뒤뚱", "펭귄", Animal.PENGUIN),
 }
 
-/** 우리말 수 (손님 말·목소리): 한 개, 두 개 … */
+/** 우리말 수 (손님 말): 한 개, 두 개 … */
 fun countWord(n: Int): String = when (n) {
     1 -> "한"; 2 -> "두"; 3 -> "세"; 4 -> "네"; 5 -> "다섯"; 6 -> "여섯"; 7 -> "일곱"; 8 -> "여덟"; 9 -> "아홉"; 10 -> "열"
     else -> n.toString()

@@ -40,16 +40,10 @@ data class Play(
 data class Settings(
     val sfx: Boolean = true,
     val music: Boolean = true,
-    val voice: Boolean = true,
     /** 천천히 모드: 시간을 넉넉히 */
     val slow: Boolean = false,
     /** 쉬는 시간 알림 (분, 0 = 끔) */
     val breakMinutes: Int = 20,
-    /** 목소리: 읽기 엔진(빈칸 = 앱이 고름) · 목소리 이름(빈칸 = 가장 좋은 것) · 빠르기·높낮이 (0, 1 보통, 2) */
-    val voiceEngine: String = "",
-    val voiceName: String = "",
-    val voiceRate: Int = 1,
-    val voicePitch: Int = 1,
 )
 
 /**
@@ -240,13 +234,11 @@ class GameStore(private val prefs: SharedPreferences) {
     // ── 설정 ──
     var settings: Settings
         get() = Settings(
-            prefs.getBoolean("sfx", true), prefs.getBoolean("music", true), prefs.getBoolean("voice", true),
+            prefs.getBoolean("sfx", true), prefs.getBoolean("music", true),
             prefs.getBoolean("slow", false), prefs.getInt("break", 20),
-            prefs.getString("vEngine", "") ?: "", prefs.getString("vName", "") ?: "", prefs.getInt("vRate", 1), prefs.getInt("vPitch", 1),
         )
-        set(v) = prefs.edit().putBoolean("sfx", v.sfx).putBoolean("music", v.music).putBoolean("voice", v.voice)
-            .putBoolean("slow", v.slow).putInt("break", v.breakMinutes)
-            .putString("vEngine", v.voiceEngine).putString("vName", v.voiceName).putInt("vRate", v.voiceRate).putInt("vPitch", v.voicePitch).apply()
+        set(v) = prefs.edit().putBoolean("sfx", v.sfx).putBoolean("music", v.music)
+            .putBoolean("slow", v.slow).putInt("break", v.breakMinutes).apply()
 
     // ── 마음 날씨 · 숨 고르기 ──
     data class MoodLog(val at: Long, val end: Boolean, val feeling: SelfFeeling)

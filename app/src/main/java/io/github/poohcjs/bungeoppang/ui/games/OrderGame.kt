@@ -64,7 +64,6 @@ import io.github.poohcjs.bungeoppang.ui.art.AnimalArt
 import io.github.poohcjs.bungeoppang.ui.art.BreadArt
 import io.github.poohcjs.bungeoppang.ui.art.Mood
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -94,7 +93,6 @@ fun OrderGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
     val met = remember { mutableStateListOf<Animal>() }
     val start = remember { System.currentTimeMillis() }
     val play = sfx()
-    val talk = say()
     val color = C.of(Skill.ORDER.argb)
     val task = tasks[idx]
     val walk = remember(idx) { Animatable(1f) }
@@ -105,7 +103,6 @@ fun OrderGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
         bubble = true; given.clear(); phase = OPhase.LISTEN
         play(Sfx.BELL)
         walk.animateTo(0f, spring(0.7f, Spring.StiffnessLow))
-        talk(task.speech())
     }
 
     GameFrame(Skill.ORDER.title, level, color, onQuit) {
@@ -143,7 +140,7 @@ fun OrderGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
                         TimerBar(hide * 1000L, color) { if (phase == OPhase.LISTEN) { bubble = false; phase = OPhase.PACK } }
                     }
                     Spacer(Modifier.height(14.dp))
-                    ChunkyButton("다 들었어요!", color, Modifier.fillMaxWidth()) { bubble = hide == null; phase = OPhase.PACK }
+                    ChunkyButton("기억했어요!", color, Modifier.fillMaxWidth()) { bubble = hide == null; phase = OPhase.PACK }
                 }
                 if (phase == OPhase.PACK || phase == OPhase.REACT) {
                     Spacer(Modifier.height(4.dp))
@@ -167,8 +164,8 @@ fun OrderGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
                     Spacer(Modifier.height(14.dp))
                     if (phase == OPhase.PACK) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            if (task.hideAfter != null) ChunkyButton("다시 말해 주세요", C.Sky, Modifier.weight(1f), fontSize = 18.sp) {
-                                replays++; bubble = true; talk(task.speech())
+                            if (task.hideAfter != null) ChunkyButton("주문 다시 보기", C.Sky, Modifier.weight(1f), fontSize = 18.sp) {
+                                replays++; bubble = true
                                 scope.launch { delay(if (slow) 5000 else 3500); bubble = false }
                             }
                             ChunkyButton("드리기", color, Modifier.weight(1f), enabled = given.values.sum() > 0) {
@@ -177,7 +174,6 @@ fun OrderGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outco
                                 met += task.animal
                                 phase = OPhase.REACT; bubble = false
                                 play(if (e == 0) Sfx.CORRECT else Sfx.OOPS)
-                                talk(if (e == 0) "고마워요! 맛있게 먹을게요!" else "음, 제가 주문한 건 ${task.short()}예요.")
                             }
                         }
                     } else {

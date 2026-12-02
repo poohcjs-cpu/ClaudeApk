@@ -105,7 +105,6 @@ import io.github.poohcjs.bungeoppang.ui.art.heart
 import androidx.compose.ui.graphics.drawscope.withTransform
 import io.github.poohcjs.bungeoppang.ui.Jua
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 
 /** 놀이마다 그림 */
@@ -350,14 +349,12 @@ fun DayIntroScreen(day: DayRun, onQuit: () -> Unit, onMood: (io.github.poohcjs.b
 fun ResultScreen(r: Route.Result, onNext: () -> Unit, onStop: () -> Unit, onBreathe: () -> Unit = {}) {
     val store = LocalStore.current!!
     val play = sfx()
-    val talk = say()
     val o = r.outcome
     val c = C.of(r.skill.argb)
     val confetti = remember { Animatable(0f) }
     val coinUp = remember { Animatable(0f) }
     val head = when (o.stars) { 3 -> "최고예요!"; 2 -> "잘했어요!"; else -> "괜찮아요, 연습하면 늘어요!" }
     LaunchedEffect(Unit) {
-        talk("$head ${o.note}")
         if (o.stars == 3 && !Motion.still) confetti.animateTo(1f, tween(2800, easing = LinearEasing))
     }
     LaunchedEffect(Unit) {
@@ -430,7 +427,6 @@ fun ResultScreen(r: Route.Result, onNext: () -> Unit, onStop: () -> Unit, onBrea
 fun DayEndScreen(day: DayRun, onMood: (io.github.poohcjs.bungeoppang.game.SelfFeeling) -> Unit = {}, onDone: () -> Unit) {
     val store = LocalStore.current!!
     val play = sfx()
-    val talk = say()
     val dayNo = remember { store.daysDone + 1 }
     var funPick by remember { mutableStateOf<Skill?>(null) }
     var hardPick by remember { mutableStateOf<Skill?>(null) }
@@ -440,7 +436,6 @@ fun DayEndScreen(day: DayRun, onMood: (io.github.poohcjs.bungeoppang.game.SelfFe
         // 장사를 마친 날로 센다 (출석 도장)
         store.daysDone = store.daysDone + 1
         store.stampToday()
-        talk("${dayNo}일째 장사 끝! 정말 수고했어요. 오늘 번 돈은 ${won(day.coins)}이에요.")
         kotlinx.coroutines.delay(500)
         play(Sfx.POP)
         stamp.animateTo(1f, spring(0.45f, Spring.StiffnessMediumLow))
@@ -534,10 +529,8 @@ fun StampArt(modifier: Modifier) {
 // ═══ 쉬는 시간 ═════════════════════════════════════════════
 @Composable
 fun BreakOverlay(onBreathe: () -> Unit = {}, onDone: () -> Unit) {
-    val talk = say()
     var left by remember { mutableIntStateOf(10) }
     LaunchedEffect(Unit) {
-        talk("잠깐 쉬어 가요! 먼 곳을 바라보고, 어깨를 쭉 펴고, 숨을 크게 쉬어요.")
         if (Motion.still) return@LaunchedEffect
         while (left > 0) { kotlinx.coroutines.delay(1000); left-- }
     }

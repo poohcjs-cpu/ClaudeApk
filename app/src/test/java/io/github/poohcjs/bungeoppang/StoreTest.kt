@@ -70,12 +70,12 @@ class StoreTest {
     }
 
     @Test fun resetKeepsSettings() {
-        store.settings = Settings(sfx = false, music = false, voice = true, slow = true, breakMinutes = 10)
+        store.settings = Settings(sfx = false, music = false, slow = true, breakMinutes = 10)
         store.earn(500); store.daysDone = 3; store.stampToday()
         assertEquals(1, store.streak())
         store.resetProgress()
         assertEquals(0, store.coins); assertEquals(0, store.daysDone)
-        assertEquals(Settings(sfx = false, music = false, voice = true, slow = true, breakMinutes = 10), store.settings)
+        assertEquals(Settings(sfx = false, music = false, slow = true, breakMinutes = 10), store.settings)
     }
 
     @Test fun stickersAreGivenOnce() {

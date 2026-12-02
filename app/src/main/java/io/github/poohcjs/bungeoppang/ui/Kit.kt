@@ -96,12 +96,6 @@ fun sfx(): (Sfx) -> Unit {
     return { s -> a?.play(s) }
 }
 
-@Composable
-fun say(): (String) -> Unit {
-    val a = LocalAudio.current
-    return { t -> a?.speak(t) }
-}
-
 /** 두툼한 입체 단추: 누르면 쏙 들어간다 */
 @Composable
 fun ChunkyButton(
@@ -145,7 +139,7 @@ fun ChunkyButton(
     }
 }
 
-/** 둥근 그림 단추 (뒤로, 다시 듣기 등) */
+/** 둥근 그림 단추 (뒤로, 도움말 등) */
 @Composable
 fun RoundButton(modifier: Modifier = Modifier, color: Color = C.Paper, size: Dp = 52.dp, onClick: () -> Unit, icon: DrawScope.() -> Unit) {
     val src = remember { MutableInteractionSource() }
@@ -167,13 +161,6 @@ fun DrawScope.iconClose(color: Color = C.Ink) {
     val w = size.width
     drawLine(color, Offset(w * 0.2f, w * 0.2f), Offset(w * 0.8f, w * 0.8f), w * 0.15f, StrokeCap.Round)
     drawLine(color, Offset(w * 0.8f, w * 0.2f), Offset(w * 0.2f, w * 0.8f), w * 0.15f, StrokeCap.Round)
-}
-
-fun DrawScope.iconSpeaker(color: Color = C.SkyDeep) {
-    val w = size.width
-    drawPath(Path().apply { moveTo(w * 0.08f, w * 0.36f); lineTo(w * 0.3f, w * 0.36f); lineTo(w * 0.56f, w * 0.12f); lineTo(w * 0.56f, w * 0.88f); lineTo(w * 0.3f, w * 0.64f); lineTo(w * 0.08f, w * 0.64f); close() }, color)
-    drawArc(color, -45f, 90f, false, Offset(w * 0.5f, w * 0.3f), Size(w * 0.34f, w * 0.4f), style = Stroke(w * 0.09f, cap = StrokeCap.Round))
-    drawArc(color, -50f, 100f, false, Offset(w * 0.46f, w * 0.12f), Size(w * 0.54f, w * 0.76f), style = Stroke(w * 0.09f, cap = StrokeCap.Round))
 }
 
 /** 음표 (배경 음악 켜고 끄기). 꺼지면 빗금 */
@@ -322,17 +309,13 @@ fun Mascot(modifier: Modifier, face: Face = Face.HAPPY, hat: String = "", bounce
 @Composable
 fun keeperName(): String = (LocalStore.current?.keeper ?: io.github.poohcjs.bungeoppang.game.Keeper.GIRL).nick
 
-/** 가게 주인이 말해요 (목소리로도 읽는다) */
+/** 가게 주인이 말해요 (말풍선) */
 @Composable
-fun MascotSays(text: String, modifier: Modifier = Modifier, face: Face = Face.HAPPY, mascotSize: Dp = 92.dp, speak: Boolean = true, fontSize: TextUnit = 21.sp) {
-    val talk = say()
+fun MascotSays(text: String, modifier: Modifier = Modifier, face: Face = Face.HAPPY, mascotSize: Dp = 92.dp, fontSize: TextUnit = 21.sp) {
     val store = LocalStore.current
-    LaunchedEffect(text) { if (speak) talk(text) }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Mascot(Modifier.size(mascotSize * 0.85f, mascotSize), face, store?.equipped(io.github.poohcjs.bungeoppang.game.Slot.HAT) ?: "")
         SpeechBubble(text, Modifier.weight(1f), fontSize)
-        Spacer(Modifier.width(6.dp))
-        RoundButton(size = 46.dp, onClick = { talk(text) }) { iconSpeaker() }
     }
 }
 

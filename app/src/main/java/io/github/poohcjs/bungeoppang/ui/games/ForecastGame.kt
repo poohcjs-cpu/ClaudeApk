@@ -75,7 +75,6 @@ import io.github.poohcjs.bungeoppang.ui.art.Mood
 import io.github.poohcjs.bungeoppang.ui.art.StallScene
 import io.github.poohcjs.bungeoppang.ui.art.heart
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 import kotlinx.coroutines.delay
 import kotlin.math.abs
@@ -105,7 +104,6 @@ fun ForecastGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
     var picked by remember { mutableStateOf<Clue?>(null) }
     val start = remember { System.currentTimeMillis() }
     val play = sfx()
-    val talk = say()
     val color = C.of(Skill.FORECAST.argb)
     val today = task.days[day]
     val actual = task.actual[day]
@@ -113,7 +111,7 @@ fun ForecastGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
 
     LaunchedEffect(phase, day) {
         when (phase) {
-            FPhase.PLAN -> talk("${ORDINAL_DAY[day]}은 ${today.joinToString(", ") { it.label }}이에요. 장사 일지를 보고, 손님이 몇 명 올지 예상해요.")
+            FPhase.PLAN -> {}
             FPhase.OPEN -> {
                 shown = 0
                 if (Motion.still) { shown = actual; return@LaunchedEffect }
@@ -127,9 +125,8 @@ fun ForecastGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
             }
             FPhase.DAYEND -> {
                 val p = predictions[day]
-                talk("예상 ${p}명, 실제 ${actual}명이 왔어요. " + dayLine(p, actual, task.tolerance))
             }
-            FPhase.REFLECT -> talk("다음 중 손님이 많아지는 단서는 무엇일까요?")
+            FPhase.REFLECT -> {}
             FPhase.END -> {}
         }
     }
@@ -139,7 +136,7 @@ fun ForecastGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 when (phase) {
                     FPhase.PLAN -> {
-                        MascotSays("${ORDINAL_DAY[day]} 손님은 몇 명 올까요? 일지에서 비슷한 날을 찾아봐요!", speak = false, fontSize = 19.sp)
+                        MascotSays("${ORDINAL_DAY[day]} 손님은 몇 명 올까요? 일지에서 비슷한 날을 찾아봐요!", fontSize = 19.sp)
                         Spacer(Modifier.height(8.dp))
                         // 오늘
                         Column(
@@ -260,8 +257,7 @@ fun ForecastGame(level: Int, onDone: (Outcome) -> Unit, onQuit: () -> Unit) {
                         val right = picked?.let { it.effect > 0 } == true
                         MascotSays(
                             if (phase == FPhase.REFLECT) "일지를 떠올려 봐요. 다음 중 손님이 많아지는 단서는?"
-                            else if (right) "맞아요! ${picked!!.why}." else "아쉬워요! ${answer.label}에 손님이 많았어요. ${answer.why}.",
-                            speak = phase == FPhase.END, face = if (phase == FPhase.END && right) Face.CHEER else Face.THINK, fontSize = 19.sp,
+                            else if (right) "맞아요! ${picked!!.why}." else "아쉬워요! ${answer.label}에 손님이 많았어요. ${answer.why}.", face = if (phase == FPhase.END && right) Face.CHEER else Face.THINK, fontSize = 19.sp,
                         )
                         Spacer(Modifier.height(12.dp))
                         if (phase == FPhase.REFLECT) {

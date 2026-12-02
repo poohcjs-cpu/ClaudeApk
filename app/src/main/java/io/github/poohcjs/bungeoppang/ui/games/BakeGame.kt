@@ -75,7 +75,6 @@ import io.github.poohcjs.bungeoppang.ui.art.MoldArt
 import io.github.poohcjs.bungeoppang.ui.art.ToolArt
 import io.github.poohcjs.bungeoppang.ui.art.breadColor
 import io.github.poohcjs.bungeoppang.ui.jua
-import io.github.poohcjs.bungeoppang.ui.say
 import io.github.poohcjs.bungeoppang.ui.sfx
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -90,7 +89,6 @@ fun BakeGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
     val task = remember { Bake.make(level, Random(System.nanoTime()), fillings, slow) }
     var phase by remember { mutableStateOf(BPhase.LEARN) }
     val play = sfx()
-    val talk = say()
     val color = C.of(Skill.BAKE.argb)
     val start = remember { System.currentTimeMillis() }
 
@@ -158,7 +156,6 @@ fun BakeGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
                 else -> "앗, 그 전에 할 일이 있어요. 다시 생각해 봐요!"
             }
             face = Face.THINK
-            talk(message)
             return
         }
         when (want) {
@@ -171,7 +168,7 @@ fun BakeGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
             Step.FLIP, Step.TAKE -> {
                 // 너무 일찍 누르면 기다리게 한다 (참는 연습): 틀린 순서로 치지 않는다
                 if (done < 0.42f) {
-                    play(Sfx.OOPS); message = "아직 반죽이 하얘요! 노릇노릇해질 때까지 기다려요."; face = Face.THINK; talk(message); return
+                    play(Sfx.OOPS); message = "아직 반죽이 하얘요! 노릇노릇해질 때까지 기다려요."; face = Face.THINK; return
                 }
                 val j = task.judge(done)
                 judged += j
@@ -197,9 +194,8 @@ fun BakeGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
     GameFrame(Skill.BAKE.title, level, color, onQuit) {
         when (phase) {
             BPhase.LEARN -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                MascotSays("붕어빵 굽는 순서예요. 잘 보고 기억해요!", speak = false)
+                MascotSays("붕어빵 굽는 순서예요. 잘 보고 기억해요!")
                 LaunchedEffect(Unit) {
-                    talk("붕어빵 굽는 순서예요. " + task.steps.mapIndexed { i, s -> "${ORDINAL[i]}, ${s.label(task.filling)}" }.joinToString(". "))
                 }
                 Spacer(Modifier.height(10.dp))
                 StepCards(task.steps, task.filling, highlight = -1)
@@ -212,7 +208,7 @@ fun BakeGame(level: Int, slow: Boolean, fillings: List<Filling>, onDone: (Outcom
             }
             BPhase.PLAY -> Box(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxSize()) {
-                    MascotSays(message, face = face, mascotSize = 80.dp, fontSize = 18.sp, speak = false)
+                    MascotSays(message, face = face, mascotSize = 80.dp, fontSize = 18.sp)
                     Spacer(Modifier.height(6.dp))
                     // 몇 번째 단계인지 (점)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
