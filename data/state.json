@@ -1,0 +1,1831 @@
+{
+ "danawa": {
+  "blockedUntil": "2026-12-13T07:00:41+09:00",
+  "detail": "https://search.danawa.com/?query=%EC%88%98%EB%B6%84%20%EB%B9%84%ED%83%80%EB%AF%BC%20NMF%20%ED%99%94%EC%9D%B4%ED%8A%B8%EB%8B%9D%20%ED%86%A0%EB%84%88%20150ml%203%EA%B0%9C%EC%84%B8%ED%8A%B8: 사이트가 요청을 막음 ",
+  "lastOk": "2026-12-12T05:00:49+09:00",
+  "message": "다나와가 자동 접속을 막았어요. 6시간 뒤 다시 시도해요",
+  "productEmpty": 0,
+  "productStrategy": "jsonld-aggregate+next-sections",
+  "requests": 10,
+  "searchEmpty": 0,
+  "searchStrategy": "next",
+  "status": "blocked"
+ },
+ "keywords": {
+  "PS5": "2026-11-28T23:00:42+09:00",
+  "SSD": "2026-11-29T19:00:37+09:00",
+  "갤럭시 S25": "2026-11-29T13:00:36+09:00",
+  "갤럭시탭": "2026-11-29T13:00:36+09:00",
+  "게임 컨트롤러": "2026-11-29T06:00:43+09:00",
+  "공기청정기": "2026-12-12T05:00:49+09:00",
+  "그래픽카드": "2026-11-29T19:00:37+09:00",
+  "기계식 키보드": "2026-11-30T01:00:37+09:00",
+  "노이즈캔슬링 헤드폰": "2026-11-28T13:00:07+09:00",
+  "노트북": "2026-11-30T01:00:37+09:00",
+  "닌텐도 스위치 2": "2026-11-29T06:00:43+09:00",
+  "라면": "2026-11-28T17:00:36+09:00",
+  "러닝화": "2026-12-12T05:00:49+09:00",
+  "로봇청소기": "2026-12-12T05:00:49+09:00",
+  "모니터": "2026-11-30T01:00:37+09:00",
+  "무선 마우스": "2026-11-30T01:00:37+09:00",
+  "무선 이어폰": "2026-11-28T13:00:07+09:00",
+  "무선청소기": "2026-12-12T05:00:49+09:00",
+  "밀폐용기": "2026-11-29T06:00:43+09:00",
+  "백팩": "2026-11-28T17:00:36+09:00",
+  "보조배터리": "2026-11-29T13:00:36+09:00",
+  "블루투스 스피커": "2026-11-28T16:00:40+09:00",
+  "생수 2L": "2026-11-28T23:00:42+09:00",
+  "선크림": "2026-11-28T16:00:40+09:00",
+  "스마트워치": "2026-11-28T16:00:40+09:00",
+  "아이패드": "2026-11-29T19:00:37+09:00",
+  "아이폰 17": "2026-11-29T19:00:37+09:00",
+  "에어프라이어": "2026-11-28T13:00:07+09:00",
+  "운동화": "2026-11-28T17:00:36+09:00",
+  "제습기": "2026-11-28T13:00:07+09:00",
+  "즉석밥": "2026-11-28T23:00:42+09:00",
+  "캠핑의자": "2026-11-28T03:00:43+09:00",
+  "커피 캡슐": "2026-11-28T23:00:42+09:00",
+  "커피머신": "2026-11-29T06:00:43+09:00",
+  "토너": "2026-11-28T16:00:40+09:00",
+  "패딩": "2026-11-28T17:00:36+09:00",
+  "프라이팬": "2026-11-29T13:00:36+09:00"
+ },
+ "lastRun": "2026-12-13T03:00:41+09:00",
+ "searchCache": {
+  "12월 요금제 신규가입 네이버페이 14만원 지급": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": []
+  },
+  "2개 세트 씨게이트 하드디스크 HDD 3.5인치 바라쿠다": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/604/053/017/98b540bba34e45028ac908e53ebcb020.jpeg",
+     "malls": 16,
+     "name": "Seagate IronWolf 패키지 7200/256M ST12000VN0008",
+     "options": [
+      {
+       "label": "2x12TB",
+       "malls": 16,
+       "pcode": "17053604",
+       "price": 1760300
+      }
+     ],
+     "pcode": "17053604",
+     "price": 1760300,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/213/054/017/72e9c3dd23f2423d93ae1812202779f4.jpeg",
+     "malls": 12,
+     "name": "Seagate IronWolf 패키지 7200/256M ST16000VN001",
+     "options": [
+      {
+       "label": "2x16TB",
+       "malls": 12,
+       "pcode": "17054213",
+       "price": 2271670
+      }
+     ],
+     "pcode": "17054213",
+     "price": 2271670,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/717/054/017/556b9fd813dc49a8ba7662e7264aa639.jpg",
+     "malls": 0,
+     "name": "Seagate IronWolf Pro 패키지 7200/256M ST14000NE0008",
+     "options": [
+      {
+       "label": "2x14TB",
+       "malls": 0,
+       "pcode": "17054717",
+       "price": 1438000
+      }
+     ],
+     "pcode": "17054717",
+     "price": 1438000,
+     "variant": []
+    }
+   ]
+  },
+  "7800X3d 5070ti 32GB 1TB 완본체": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/770/755/106/5d77e6d842664f328da32b2d9848e1fa.jpeg",
+     "malls": 8,
+     "name": "피씨스토어 올 게이밍 7800X3D RTX5070Ti",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 8,
+       "pcode": "106755770",
+       "price": 4121890
+      }
+     ],
+     "pcode": "106755770",
+     "price": 4121890,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/350/755/106/c7b5db49817f400488576096a7081f5d.jpeg",
+     "malls": 8,
+     "name": "피씨스토어 하이엔드 쇼츠 인기 게이밍PC R7 7800X3D RTX5070Ti",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 8,
+       "pcode": "106755350",
+       "price": 4455590
+      }
+     ],
+     "pcode": "106755350",
+     "price": 4455590,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/473/755/106/17c795c4296d4c84a3f63a3e4635fb66.jpg",
+     "malls": 1,
+     "name": "피씨스토어 하이엔드 게이밍 PC 7800X3D RTX5070Ti",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 1,
+       "pcode": "106755473",
+       "price": 6464000
+      }
+     ],
+     "pcode": "106755473",
+     "price": 6464000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/596/988/104/97286383c4dc42ddaac8349660858195.jpg",
+     "malls": 5,
+     "name": "영웅컴퓨터 영웅 게이밍울트라 7857T 7800X3D RTX5070Ti",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 5,
+       "pcode": "104988596",
+       "price": 3699590
+      }
+     ],
+     "pcode": "104988596",
+     "price": 3699590,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/953/315/054/5ecb52b0e0d84757bf2fcc456b6d53c4.jpg",
+     "malls": 5,
+     "name": "영웅컴퓨터 영웅 울트라게이밍 007 R7 7800X3D RTX5070Ti",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 5,
+       "pcode": "54315953",
+       "price": 3799650
+      }
+     ],
+     "pcode": "54315953",
+     "price": 3799650,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/706/222/106/1814d64a964b43aea2af1648104ef743.jpg",
+     "malls": 1,
+     "name": "몬스타 몬스타PC 러너",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 1,
+       "pcode": "106222706",
+       "price": 5150000
+      }
+     ],
+     "pcode": "106222706",
+     "price": 5150000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/209/617/122/fab39b0e355440258c282ddb4b393d7e.jpeg",
+     "malls": 5,
+     "name": "포유컴퓨터 퍼포먼스PC 13 R7 7800X3D RTX5070 Ti",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 5,
+       "pcode": "122617209",
+       "price": 3633750
+      }
+     ],
+     "pcode": "122617209",
+     "price": 3633750,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/865/425/095/ee4e1d898d2c49d1b3d15eb44bbc0856.jpg",
+     "malls": 3,
+     "name": "레노버 LEGION T5 30AGB10 90YJ002YKA Win11Home",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 3,
+       "pcode": "95425865",
+       "price": 4690000
+      }
+     ],
+     "pcode": "95425865",
+     "price": 4690000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/427/916/093/b063438d7f90425886e34eddcd5dbc57.jpg",
+     "malls": 6,
+     "name": "레노버 LEGION T5 30AGB10 90YJ002YKA",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 6,
+       "pcode": "93916427",
+       "price": 4599000
+      }
+     ],
+     "pcode": "93916427",
+     "price": 4599000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/325/625/122/880cfd527e08409ebeb175b189a60d85.jpg",
+     "malls": 5,
+     "name": "레노버 LEGION T5 30AGB10 90YJ002XKA Win11Home",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 5,
+       "pcode": "122625325",
+       "price": 4799000
+      }
+     ],
+     "pcode": "122625325",
+     "price": 4799000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/849/754/106/33602390002c43228c4f05ad7a726d7b.jpg",
+     "malls": 2,
+     "name": "리메이드컴퓨터 B786D 7800X3D RTX5070Ti",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 2,
+       "pcode": "106754849",
+       "price": 3706030
+      }
+     ],
+     "pcode": "106754849",
+     "price": 3706030,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/407/566/094/65a76424f9644bb9a3a8b8fbcc4c1e48.jpg",
+     "malls": 2,
+     "name": "몬스타 몬스타PC 큐레이터",
+     "options": [
+      {
+       "label": "32GB, M.2 1TB",
+       "malls": 2,
+       "pcode": "94566407",
+       "price": 4920000
+      }
+     ],
+     "pcode": "94566407",
+     "price": 4920000,
+     "variant": []
+    }
+   ]
+  },
+  "PC소재 금고형 알루미늄 프레임 여행용 캐리어": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/055/028/010/bfdd5f8e5bed4f468f34a1c20c0c259b.jpg",
+     "malls": 27,
+     "name": "쌤소나이트 쌤소나이트레드 TOIIS L55 20인치 캐리어 HG148001",
+     "options": [],
+     "pcode": "10028055",
+     "price": 124100,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/038/009/010/025c9ac0cfc34ceb8b7412457d92aa3a.jpg",
+     "malls": 32,
+     "name": "쌤소나이트 쌤소나이트레드 TOIIS C68 25인치 캐리어 HG019005",
+     "options": [],
+     "pcode": "10009038",
+     "price": 172590,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/235/028/010/34b6a4c011804365bc819db26336cb95.jpg",
+     "malls": 33,
+     "name": "쌤소나이트 쌤소나이트레드 TOIIS L68 25인치 캐리어 HG171002",
+     "options": [],
+     "pcode": "10028235",
+     "price": 135740,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/514/659/008/76eb963fbc9b4a73b7fcb82ae6126462.jpg",
+     "malls": 101,
+     "name": "내셔널지오그래픽 심포니 캐리어 세트 NG N0902P8",
+     "options": [],
+     "pcode": "8659514",
+     "price": 211000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/622/670/018/d98372b1db9d4c65a4b9e36e6996a700.jpg",
+     "malls": 3,
+     "name": "내셔널지오그래픽 두오모 캐리어 풀 세트",
+     "options": [],
+     "pcode": "18670622",
+     "price": 499000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/470/037/032/3f0e577039be4d31bdd45bb4b61a6f78.jpg",
+     "malls": 129,
+     "name": "TP-LINK 스마트 와이파이 플러그 Tapo P110M [KC인증]",
+     "options": [
+      {
+       "label": "1개",
+       "malls": 129,
+       "pcode": "32037470",
+       "price": 14350
+      },
+      {
+       "label": "2개",
+       "malls": 34,
+       "pcode": "32037491",
+       "price": 29200
+      },
+      {
+       "label": "3개",
+       "malls": 50,
+       "pcode": "32088674",
+       "price": 43400
+      }
+     ],
+     "pcode": "32037470",
+     "price": 14350,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/641/000/002/f1ccce084a55401c806a255e3289d052.jpg",
+     "malls": 12,
+     "name": "세이코 SND367",
+     "options": [],
+     "pcode": "2000641",
+     "price": 125330,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/864/941/018/59bcebd64330415793814d139e3c19a6.jpg",
+     "malls": 2,
+     "name": "리끌로우 G365",
+     "options": [],
+     "pcode": "18941864",
+     "price": 26910,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/271/028/010/8c9ec2269dca4868b03852bb14155d34.jpg",
+     "malls": 35,
+     "name": "쌤소나이트 쌤소나이트레드 TOIIS L68 25인치 캐리어 HG148002",
+     "options": [],
+     "pcode": "10028271",
+     "price": 135740,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/197/599/028/a2f8a6330a944319906cd1480b981013.jpg",
+     "malls": 49,
+     "name": "아메리칸 투어리스터 ELITE PREMIUM 캐리어 4종 세트 SET_AW2",
+     "options": [],
+     "pcode": "28599197",
+     "price": 179070,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/971/384/102/4e836176b2e34867b52d415984376b36.jpg",
+     "malls": 1,
+     "name": "리드볼트 오딧 캐리어 (20인치)",
+     "options": [],
+     "pcode": "102384971",
+     "price": 305000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/124/028/010/5a3c1ec12dcf4100a70e00f5e606d359.jpg",
+     "malls": 4,
+     "name": "쌤소나이트 쌤소나이트레드 TOIIS L55 20인치 캐리어 HG131001",
+     "options": [],
+     "pcode": "10028124",
+     "price": 97110,
+     "variant": []
+    }
+   ]
+  },
+  "SONY 소니 WH-1000XM6 노이즈캔슬링 헤드폰": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/830/622/092/d84d6f82148440488fe060805e95c632.jpg",
+     "malls": 149,
+     "name": "SONY WH-1000XM6",
+     "options": [
+      {
+       "label": "블랙",
+       "malls": 149,
+       "pcode": "92622830",
+       "price": 467630
+      },
+      {
+       "label": "플래티넘 실버",
+       "malls": 61,
+       "pcode": "123803317",
+       "price": 493050
+      },
+      {
+       "label": "미드나잇 블루",
+       "malls": 28,
+       "pcode": "123803346",
+       "price": 469990
+      },
+      {
+       "label": "올리브 그레이",
+       "malls": 10,
+       "pcode": "123800265",
+       "price": 499000
+      },
+      {
+       "label": "샌드 핑크",
+       "malls": 15,
+       "pcode": "123803373",
+       "price": 499000
+      },
+      {
+       "label": "샌드 스톤",
+       "malls": 13,
+       "pcode": "123803383",
+       "price": 498990
+      },
+      {
+       "label": "해외구매",
+       "malls": 112,
+       "pcode": "90704330",
+       "price": 258490
+      },
+      {
+       "label": "리퍼비시",
+       "malls": 35,
+       "pcode": "122682843",
+       "price": 429450
+      }
+     ],
+     "pcode": "92622830",
+     "price": 467630,
+     "variant": []
+    }
+   ]
+  },
+  "T쇼페 왕타 쇼티 칫솔 12개입": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": []
+  },
+  "U 망 125GB 5Mbps": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/002/211/002/5ab5bbb42ab941f2b634cc4da10a6346.jpg",
+     "malls": 4,
+     "name": "브라운 쿨텍 40B",
+     "options": [],
+     "pcode": "2211002",
+     "price": 70730,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/000/562/001/53d838bd522f492d89a3314e9493bde5.jpg",
+     "malls": 154,
+     "name": "대성정밀 HNC 2U-3000W",
+     "options": [],
+     "pcode": "1562000",
+     "price": 77400,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/571/489/011/e7bea0ab72f94eea86081f04ff887b8d.jpg",
+     "malls": 101,
+     "name": "엔포유 팝업 어프로치 소형 연습 네트",
+     "options": [],
+     "pcode": "11489571",
+     "price": 35580,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/419/246/010/210f69c077094d429c785ec7ff573f93.jpg",
+     "malls": 38,
+     "name": "엔포유 야구 백네트 N4U-BP7",
+     "options": [],
+     "pcode": "10246419",
+     "price": 79000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/711/050/015/6acb04ecf6984c47bb8249fb0256364b.jpg",
+     "malls": 576,
+     "name": "엔포유 투수 연습 네트 N4U-BS7",
+     "options": [],
+     "pcode": "15050711",
+     "price": 69510,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/737/942/015/cdbb26818eb24fc7bb7b5f4783009f9d.jpg",
+     "malls": 34,
+     "name": "대웅모닝컴 DWH-U31WS",
+     "options": [],
+     "pcode": "15942737",
+     "price": 36520,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/514/448/018/edfa3aadf3744be797859f19b15b165b.jpg",
+     "malls": 24,
+     "name": "니코 WH-U10",
+     "options": [],
+     "pcode": "18448514",
+     "price": 31410,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/367/919/015/19e9ddc32f1a4232963b7b060ac0d754.jpg",
+     "malls": 20,
+     "name": "홍진테크 인더스 IN-U64HT",
+     "options": [],
+     "pcode": "15919367",
+     "price": 33900,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/966/506/057/ca88bf8895b54732a3a870ed46ea267d.jpg",
+     "malls": 1,
+     "name": "유하우 U4DF-30R",
+     "options": [],
+     "pcode": "57506966",
+     "price": 19900,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/928/913/018/5871a0d3acd74061bd8748c3dad4b10c.jpg",
+     "malls": 1,
+     "name": "니코 WH-U1626",
+     "options": [],
+     "pcode": "18913928",
+     "price": 136210,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/254/370/065/2c5338f4318345de968e6f2b50417131.jpg",
+     "malls": 2,
+     "name": "해피콜 크리스비 HDAF-U150DVAD1BR",
+     "options": [],
+     "pcode": "65370254",
+     "price": 122550,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/624/762/011/19ab725057184aec957c8b0f142b5942.jpg",
+     "malls": 7,
+     "name": "엔포유 스윙 연습용 골프네트",
+     "options": [],
+     "pcode": "11762624",
+     "price": 76900,
+     "variant": []
+    }
+   ]
+  },
+  "공기청정기": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/848/494/091/04f4351859ac4f1cba7464fbedeca4d8.jpg",
+     "malls": 13,
+     "name": "알로코리아 A5 플러스",
+     "options": [],
+     "pcode": "91494848",
+     "price": 39900,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/922/056/074/7f6c4f1083bf45efb8d45aa36ee90754.jpg",
+     "malls": 660,
+     "name": "차량용 미니 USB 텀블러 가습기",
+     "options": [],
+     "pcode": "74056922",
+     "price": 3430,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/381/758/012/0ce3ecaa94e94dc6ba61fc30c7d5167f.jpg",
+     "malls": 79,
+     "name": "Actto 차량용 공기청정기 ACL-08",
+     "options": [],
+     "pcode": "12758381",
+     "price": 33950,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/089/031/007/66a7e935e0f54192bcb41da310a4206d.jpg",
+     "malls": 18,
+     "name": "JM코리아 100Z 공기청정기 JM-01",
+     "options": [],
+     "pcode": "7031089",
+     "price": 74800,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/101/865/009/ff087926c1054c769f61188c2c7d528d.jpg",
+     "malls": 324,
+     "name": "나오테크 카본 차량용 공기청정기 NAO-D6100A",
+     "options": [],
+     "pcode": "9865101",
+     "price": 21220,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/049/201/013/1289563716814cc9a3a2f9d67d01877d.jpg",
+     "malls": 17,
+     "name": "알로코리아 차량용 공기청정기 A8S",
+     "options": [
+      {
+       "label": "1개",
+       "malls": 17,
+       "pcode": "13201049",
+       "price": 49000
+      },
+      {
+       "label": "2개",
+       "malls": 1,
+       "pcode": "14290337",
+       "price": 119800
+      }
+     ],
+     "pcode": "13201049",
+     "price": 49000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/607/523/010/921dbd101d8d472cb4b567625f87c520.jpg",
+     "malls": 137,
+     "name": "3M 차량용 공기청정기 G3",
+     "options": [],
+     "pcode": "10523607",
+     "price": 30750,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/045/122/116/f4d56d0d5eff4bbd815a64cd8314861a.jpg",
+     "malls": 6,
+     "name": "팅크웨어 아이나비 블루벤트 ACP-1000 PRO",
+     "options": [],
+     "pcode": "116122045",
+     "price": 35690,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/998/671/006/92ef270818ef4a16a4d4245bd8a5a4a1.jpeg",
+     "malls": 254,
+     "name": "바이온 마미봇 공기청정기",
+     "options": [
+      {
+       "label": "1개",
+       "malls": 254,
+       "pcode": "6671998",
+       "price": 8930
+      }
+     ],
+     "pcode": "6671998",
+     "price": 8930,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/528/079/013/82560de517574e688405215f18ee83e1.jpeg",
+     "malls": 294,
+     "name": "컴우드 우디 USB 차량용 공기청정기 CWA-300",
+     "options": [],
+     "pcode": "13079528",
+     "price": 22400,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/066/062/006/3819ca7608674dc29502c55824f690f2.jpg",
+     "malls": 307,
+     "name": "정인일렉텍 큐브온 에어크린 휴대용 공기청정기 JI-1000W",
+     "options": [],
+     "pcode": "6062066",
+     "price": 20930,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/894/020/010/336c4d13742644579126b3fd8a812c59.jpg",
+     "malls": 4,
+     "name": "벨류텍 차량 공기 청정 미니가습기 VMP-003",
+     "options": [],
+     "pcode": "10020894",
+     "price": 68490,
+     "variant": []
+    }
+   ]
+  },
+  "국내산 돌산갓김치 1.5kg": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/345/050/119/88403145b3444ed9a4bd9a649a4da361.jpeg",
+     "malls": 62,
+     "name": "여수사나이 갓김치 1.5kg",
+     "options": [
+      {
+       "label": "1개",
+       "malls": 62,
+       "pcode": "119050345",
+       "price": 8460
+      },
+      {
+       "label": "2개",
+       "malls": 13,
+       "pcode": "124788778",
+       "price": 19820
+      }
+     ],
+     "pcode": "119050345",
+     "price": 8460,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/108/717/122/5f58a6067bdb4cee94ac5803403b9db3.jpeg",
+     "malls": 2,
+     "name": "온밀담 돌산갓김치 1.5kg",
+     "options": [
+      {
+       "label": "1개",
+       "malls": 2,
+       "pcode": "122717108",
+       "price": 11160
+      }
+     ],
+     "pcode": "122717108",
+     "price": 11160,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/236/149/052/e9218a1a3fe546ddaea5de381dd83385.jpg",
+     "malls": 1,
+     "name": "율스키친 여수 돌산 갓김치 1.5kg",
+     "options": [
+      {
+       "label": "1개",
+       "malls": 1,
+       "pcode": "52149236",
+       "price": 11740
+      }
+     ],
+     "pcode": "52149236",
+     "price": 11740,
+     "variant": []
+    }
+   ]
+  },
+  "농심 사리곰탕면 110g 15개": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/278/771/010/544d3e0e9b9648c9848ad2d05f584981.jpg",
+     "malls": 31,
+     "name": "농심 사리곰탕면 110g",
+     "options": [
+      {
+       "label": "15개",
+       "malls": 31,
+       "pcode": "10771278",
+       "price": 18100
+      }
+     ],
+     "pcode": "10771278",
+     "price": 18100,
+     "variant": []
+    }
+   ]
+  },
+  "대용량 LED 니트 보풀제거기": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/188/918/124/5889c49608164247a849e534a383dd7c.jpeg",
+     "malls": 6,
+     "name": "포유디지탈 루트웨이 PB600W-UPS",
+     "options": [],
+     "pcode": "124918188",
+     "price": 449550,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/055/368/065/323db635e8884d5f9233fb0062b55d8a.jpg",
+     "malls": 15,
+     "name": "포유디지탈 루트웨이 PB205W",
+     "options": [],
+     "pcode": "65368055",
+     "price": 162890,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/962/612/030/7bd9dfb82e0448ecb8ee85f0855d6812.jpg",
+     "malls": 102,
+     "name": "삼성전자 990 PRO 히트싱크 M.2 NVMe",
+     "options": [
+      {
+       "label": "4TB",
+       "malls": 102,
+       "pcode": "30612962",
+       "price": 1572720
+      }
+     ],
+     "pcode": "30612962",
+     "price": 1572720,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/792/277/124/c01d2b121c954f3192b6f12627f81656.jpeg",
+     "malls": 13,
+     "name": "JBL XTREME 5",
+     "options": [
+      {
+       "label": "정품",
+       "malls": 13,
+       "pcode": "124277792",
+       "price": 379800
+      },
+      {
+       "label": "해외구매",
+       "malls": 14,
+       "pcode": "124277813",
+       "price": 637500
+      }
+     ],
+     "pcode": "124277792",
+     "price": 379800,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/185/695/106/e4c50225961147c0868a30d4ac5aef7b.jpg",
+     "malls": 1,
+     "name": "웰퍼니쳐 루시에 LED 호텔식 대용량 수납 침대 SS",
+     "options": [
+      {
+       "label": "매트별도",
+       "malls": 1,
+       "pcode": "106695185",
+       "price": 289000
+      }
+     ],
+     "pcode": "106695185",
+     "price": 289000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/440/721/122/754261638bf34fe3b8a223d40c7d2c13.jpg",
+     "malls": 31,
+     "name": "파로마 어반 대용량 빅수납 LED침대 SS",
+     "options": [
+      {
+       "label": "매트별도",
+       "malls": 31,
+       "pcode": "122721440",
+       "price": 255320
+      }
+     ],
+     "pcode": "122721440",
+     "price": 255320,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/463/623/077/0b4564be9da546028f4bd297e02e6cc1.jpg",
+     "malls": 26,
+     "name": "잭커리 2000 Plus 파워뱅크",
+     "options": [
+      {
+       "label": "기본구성",
+       "malls": 26,
+       "pcode": "77623463",
+       "price": 2384990
+      },
+      {
+       "label": "+ 200W 태양광 패널 1개",
+       "malls": 16,
+       "pcode": "77784791",
+       "price": 2980000
+      },
+      {
+       "label": "+ 200W 태양광 패널 1개, 잭커리 폴딩카트",
+       "malls": 1,
+       "pcode": "78982745",
+       "price": 2990000
+      },
+      {
+       "label": "+ 200W 태양광 패널 1개, 확장 배터리, 잭커리 폴딩카트",
+       "malls": 2,
+       "pcode": "78982901",
+       "price": 4198000
+      },
+      {
+       "label": "+ 확장 배터리",
+       "malls": 9,
+       "pcode": "78982877",
+       "price": 4188000
+      }
+     ],
+     "pcode": "77623463",
+     "price": 2384990,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/931/418/018/f24edca8390b4f26bbaf402bd8f37542.jpg",
+     "malls": 14,
+     "name": "듀얼소닉 맥시멈",
+     "options": [
+      {
+       "label": "화이트",
+       "malls": 14,
+       "pcode": "18418931",
+       "price": 1167370
+      },
+      {
+       "label": "퍼플",
+       "malls": 14,
+       "pcode": "92891744",
+       "price": 749000
+      }
+     ],
+     "pcode": "18418931",
+     "price": 1167370,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/581/952/029/f39a5a963c134a48bb9b3f181e99f349.jpeg",
+     "malls": 56,
+     "name": "잭커리 300 Plus 파워뱅크",
+     "options": [
+      {
+       "label": "기본구성",
+       "malls": 56,
+       "pcode": "29952581",
+       "price": 398990
+      },
+      {
+       "label": "+ 40W 태양광 패널 mini 1개",
+       "malls": 51,
+       "pcode": "78528347",
+       "price": 464390
+      }
+     ],
+     "pcode": "29952581",
+     "price": 398990,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/700/368/065/d1fe4df599f2402cbfb471e3e1131b30.jpg",
+     "malls": 6,
+     "name": "포유디지탈 루트웨이 PB360W",
+     "options": [],
+     "pcode": "65368700",
+     "price": 279000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/544/686/068/9ec51e821bc14293a20426f886169ed9.jpg",
+     "malls": 14,
+     "name": "포유디지탈 루트웨이 PB700W-UPS",
+     "options": [],
+     "pcode": "68686544",
+     "price": 509000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/582/768/035/32de9c05a56a4239b9e2bdc3e2d5f79d.jpg",
+     "malls": 8,
+     "name": "에버튼하우스 굴뚝 EHRN-HL761A",
+     "options": [],
+     "pcode": "35768582",
+     "price": 61890,
+     "variant": []
+    }
+   ]
+  },
+  "러닝화": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/247/237/124/f849d3e11d96478e8d1ac854b2017870.jpeg",
+     "malls": 5,
+     "name": "나이키 윈플로 12 고어텍스 IO7953-001 남성 러닝화",
+     "options": [
+      {
+       "label": "공식판매처",
+       "malls": 5,
+       "pcode": "124237247",
+       "price": 92640
+      },
+      {
+       "label": "병행",
+       "malls": 784,
+       "pcode": "124350770",
+       "price": 100070
+      }
+     ],
+     "pcode": "124237247",
+     "price": 92640,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/339/776/018/7bbf900b255f42c690e410af7479cfb2.jpg",
+     "malls": 62,
+     "name": "프로스펙스 레이븐 1 PR0UR23S111",
+     "options": [],
+     "pcode": "18776339",
+     "price": 36170,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/648/698/090/51fc3f96beb24c0fa30e5fe31f07b2b0.jpg",
+     "malls": 11,
+     "name": "나이키 보메로 18 HM6803-005 남성 러닝화",
+     "options": [
+      {
+       "label": "공식판매처",
+       "malls": 11,
+       "pcode": "90698648",
+       "price": 100550
+      },
+      {
+       "label": "병행",
+       "malls": 999,
+       "pcode": "90272549",
+       "price": 75540
+      }
+     ],
+     "pcode": "90698648",
+     "price": 100550,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/853/980/104/2bfa6592c0e142fd9eea12fb02364046.jpg",
+     "malls": 163,
+     "name": "아디다스 슈퍼노바 라이즈 3 M JQ8502 남성 러닝화",
+     "options": [
+      {
+       "label": "공식판매처",
+       "malls": 163,
+       "pcode": "104980853",
+       "price": 68360
+      },
+      {
+       "label": "병행",
+       "malls": 297,
+       "pcode": "104987420",
+       "price": 84220
+      }
+     ],
+     "pcode": "104980853",
+     "price": 68360,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/079/697/122/30309985e18b429cb95d835626ff514e.jpeg",
+     "malls": 47,
+     "name": "아디다스 아디제로 에보슬 EVO SL KI9874 남성 러닝화",
+     "options": [
+      {
+       "label": "공식판매처",
+       "malls": 47,
+       "pcode": "122697079",
+       "price": 111920
+      },
+      {
+       "label": "병행",
+       "malls": 402,
+       "pcode": "122697082",
+       "price": 82800
+      }
+     ],
+     "pcode": "122697079",
+     "price": 111920,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/314/760/098/02ab3058557d46378725f4a5dea2f0ed.jpg",
+     "malls": 60,
+     "name": "휠라 푸퍼 맥스 FS254BT03X005-001",
+     "options": [],
+     "pcode": "98760314",
+     "price": 57030,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/462/181/124/81b4c9dfda4d4640874c3ebdcbecafa5.jpeg",
+     "malls": 5,
+     "name": "나이키 보메로 18 고어텍스 HQ7001-005 남성 러닝화",
+     "options": [
+      {
+       "label": "공식판매처",
+       "malls": 5,
+       "pcode": "124181462",
+       "price": 121110
+      },
+      {
+       "label": "병행",
+       "malls": 818,
+       "pcode": "124198127",
+       "price": 119110
+      }
+     ],
+     "pcode": "124181462",
+     "price": 121110,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/401/224/124/8907f904ae91410aa83121296fd0fbe2.jpeg",
+     "malls": 31,
+     "name": "나이키 줌 플라이 6 FN8454-106 남성 러닝화",
+     "options": [
+      {
+       "label": "공식판매처",
+       "malls": 31,
+       "pcode": "124224401",
+       "price": 66230
+      },
+      {
+       "label": "병행",
+       "malls": 776,
+       "pcode": "124224579",
+       "price": 94420
+      }
+     ],
+     "pcode": "124224401",
+     "price": 66230,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/536/926/028/2d1631a2932a40249a661f42d857db74.jpg",
+     "malls": 44,
+     "name": "리복 직 키네티카 2.5 엣지 IE5874",
+     "options": [],
+     "pcode": "28926536",
+     "price": 69820,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/287/790/077/b73e17bd289a4684b3fda94b74ed30c9.jpg",
+     "malls": 23,
+     "name": "나이키 보메로 18 HM6803-101 남성 러닝화",
+     "options": [
+      {
+       "label": "공식판매처",
+       "malls": 23,
+       "pcode": "77790287",
+       "price": 98750
+      },
+      {
+       "label": "병행",
+       "malls": 999,
+       "pcode": "76466198",
+       "price": 56000
+      }
+     ],
+     "pcode": "77790287",
+     "price": 98750,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/483/804/074/58b7407f5eb5471e9dc722ddc28c7c68.jpg",
+     "malls": 454,
+     "name": "호카 본디 9 와이드 1162013-BBLC 남성 러닝화",
+     "options": [],
+     "pcode": "74804483",
+     "price": 80100,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/749/701/100/07029d2eb0ac4730a9f98ec9b2059345.jpg",
+     "malls": 1,
+     "name": "아디다스 아디제로 아디오스 프로 4 JR7088",
+     "options": [
+      {
+       "label": "공식판매처",
+       "malls": 1,
+       "pcode": "100701749",
+       "price": 209300
+      },
+      {
+       "label": "병행",
+       "malls": 238,
+       "pcode": "101011343",
+       "price": 96690
+      }
+     ],
+     "pcode": "100701749",
+     "price": 209300,
+     "variant": []
+    }
+   ]
+  },
+  "로봇청소기": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/042/638/122/7c2ae28c62dc4b27a7d57f3e52182c53.jpeg",
+     "malls": 13,
+     "name": "모바 P70 Pro Ultra",
+     "options": [],
+     "pcode": "122638042",
+     "price": 532530,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/415/229/108/32a182d7ccea455e81c8b373af8ed2a9.jpeg",
+     "malls": 229,
+     "name": "삼성전자 비스포크 AI 스팀 울트라 VR90F01AAG",
+     "options": [
+      {
+       "label": "단품",
+       "malls": 229,
+       "pcode": "108229415",
+       "price": 1430990
+      },
+      {
+       "label": "단품+소모품2개",
+       "malls": 27,
+       "pcode": "122711978",
+       "price": 1646980
+      },
+      {
+       "label": "단품+소모품5개",
+       "malls": 13,
+       "pcode": "106758212",
+       "price": 1892430
+      }
+     ],
+     "pcode": "108229415",
+     "price": 1430990,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/196/367/108/4e6becf758614566be6ab52e86ff6d81.jpg",
+     "malls": 333,
+     "name": "삼성전자 비스포크 AI 스팀 울트라 직배수 VR90F01SAG",
+     "options": [
+      {
+       "label": "단품",
+       "malls": 333,
+       "pcode": "108367196",
+       "price": 1578530
+      },
+      {
+       "label": "단품+리폼",
+       "malls": 108,
+       "pcode": "122621732",
+       "price": 1771000
+      },
+      {
+       "label": "단품+소모품2개",
+       "malls": 13,
+       "pcode": "122688073",
+       "price": 1900000
+      },
+      {
+       "label": "단품+소모품5개",
+       "malls": 19,
+       "pcode": "106758536",
+       "price": 2081610
+      },
+      {
+       "label": "단품+리폼+소모품2개",
+       "malls": 20,
+       "pcode": "122688117",
+       "price": 2210470
+      },
+      {
+       "label": "단품+리폼+소모품5개",
+       "malls": 15,
+       "pcode": "106758623",
+       "price": 2381610
+      }
+     ],
+     "pcode": "108367196",
+     "price": 1578530,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/050/034/124/02d9d21afe304e0e85b67b5cba7c1d6d.jpeg",
+     "malls": 65,
+     "name": "로보락 Qrevo L Pro",
+     "options": [],
+     "pcode": "124034050",
+     "price": 498990,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/606/468/124/0b2293f0e08a454188bd6de0b15b180e.jpeg",
+     "malls": 23,
+     "name": "로보락 S10 MaxV Ultra Steam",
+     "options": [
+      {
+       "label": "화이트",
+       "malls": 23,
+       "pcode": "124468606",
+       "price": 1635600
+      },
+      {
+       "label": "블랙",
+       "malls": 16,
+       "pcode": "124468627",
+       "price": 1640000
+      }
+     ],
+     "pcode": "124468606",
+     "price": 1635600,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/194/769/107/fdd62508386049b9a11a4bf4775d311d.jpg",
+     "malls": 5,
+     "name": "앤커 유피 C28 옴니",
+     "options": [
+      {
+       "label": "블랙",
+       "malls": 5,
+       "pcode": "107769194",
+       "price": 563900
+      },
+      {
+       "label": "화이트",
+       "malls": 3,
+       "pcode": "122708233",
+       "price": 563900
+      }
+     ],
+     "pcode": "107769194",
+     "price": 563900,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/077/758/106/9b399098a55f4f69b19ad5d35e762169.jpeg",
+     "malls": 390,
+     "name": "삼성전자 비스포크 AI 스팀 플러스 VR80F01ADG",
+     "options": [
+      {
+       "label": "단품",
+       "malls": 390,
+       "pcode": "106758077",
+       "price": 1310580
+      },
+      {
+       "label": "단품+소모품2개",
+       "malls": 158,
+       "pcode": "122688469",
+       "price": 1384920
+      },
+      {
+       "label": "단품+소모품5개",
+       "malls": 13,
+       "pcode": "109599731",
+       "price": 1599990
+      }
+     ],
+     "pcode": "106758077",
+     "price": 1310580,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/297/806/093/a46e335ffa914c7a9403914e4bcf755e.jpeg",
+     "malls": 98,
+     "name": "로보락 S9 MaxV Ultra",
+     "options": [
+      {
+       "label": "화이트",
+       "malls": 98,
+       "pcode": "93806297",
+       "price": 1189990
+      },
+      {
+       "label": "블랙",
+       "malls": 77,
+       "pcode": "76508936",
+       "price": 1189990
+      }
+     ],
+     "pcode": "93806297",
+     "price": 1189990,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/430/699/122/f01e1c3d325c4386a21898e13824cbe4.jpeg",
+     "malls": 330,
+     "name": "삼성전자 비스포크 AI 스팀 VR70F00AGG",
+     "options": [],
+     "pcode": "122699430",
+     "price": 1045380,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/646/468/124/fa88a87371e14e5ebc69f8c1f2066b67.jpeg",
+     "malls": 17,
+     "name": "로보락 S10 MaxV Ultra Steam 직배수",
+     "options": [
+      {
+       "label": "화이트",
+       "malls": 17,
+       "pcode": "124468646",
+       "price": 1840000
+      },
+      {
+       "label": "블랙",
+       "malls": 15,
+       "pcode": "124468660",
+       "price": 1840000
+      }
+     ],
+     "pcode": "124468646",
+     "price": 1840000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/801/723/107/2bed7950e2334e5db66b9b649bcf33ad.jpeg",
+     "malls": 34,
+     "name": "드리미 X60 Master 직배수",
+     "options": [],
+     "pcode": "107723801",
+     "price": 1090000,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/857/991/107/b3887d3c7a76486f92bbc50f3ea20a0c.jpeg",
+     "malls": 28,
+     "name": "드리미 X60 Ultra",
+     "options": [
+      {
+       "label": "화이트",
+       "malls": 28,
+       "pcode": "107991857",
+       "price": 990000
+      },
+      {
+       "label": "블랙",
+       "malls": 12,
+       "pcode": "107992037",
+       "price": 1590000
+      }
+     ],
+     "pcode": "107991857",
+     "price": 990000,
+     "variant": []
+    }
+   ]
+  },
+  "마니커 리얼통살 치킨너겟 300g x 4팩": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": []
+  },
+  "메이지 타케노코노사토 63g": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": []
+  },
+  "무선청소기": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/555/436/123/4dde722d60c548658c52a77ea515b401.jpeg",
+     "malls": 63,
+     "name": "LG전자 오브제컬렉션 코드제로 A9 AX920BWE",
+     "options": [
+      {
+       "label": "공식인증",
+       "malls": 63,
+       "pcode": "123436555",
+       "price": 676800
+      },
+      {
+       "label": "일반구매",
+       "malls": 449,
+       "pcode": "49742069",
+       "price": 651990
+      }
+     ],
+     "pcode": "123436555",
+     "price": 676800,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/957/774/123/be81201e13fe49e99de8e18820de4253.jpeg",
+     "malls": 69,
+     "name": "LG전자 오브제컬렉션 코드제로 A7 Core A720WA",
+     "options": [
+      {
+       "label": "공식인증",
+       "malls": 69,
+       "pcode": "123774957",
+       "price": 554250
+      },
+      {
+       "label": "일반구매",
+       "malls": 522,
+       "pcode": "79385837",
+       "price": 545090
+      }
+     ],
+     "pcode": "123774957",
+     "price": 554250,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/094/868/018/f591acf2499d4ca1abded7f7d25d8a70.jpg",
+     "malls": 21,
+     "name": "샤오미 미홀 M22",
+     "options": [
+      {
+       "label": "단품",
+       "malls": 21,
+       "pcode": "18868094",
+       "price": 134100
+      }
+     ],
+     "pcode": "18868094",
+     "price": 134100,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/743/774/096/66d43b8e67b3438991bc414c46ffbf30.jpg",
+     "malls": 78,
+     "name": "다이슨 V8 싸이클론",
+     "options": [],
+     "pcode": "96774743",
+     "price": 330370,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/640/298/124/bbe849315e9143f9bf788f8863969188.jpeg",
+     "malls": 311,
+     "name": "LG전자 코드제로 A5 A520HC",
+     "options": [],
+     "pcode": "124298640",
+     "price": 494990,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/378/032/063/6ddad35c614b44f69c35f88a4778ee4d.jpg",
+     "malls": 194,
+     "name": "다이슨 디지털 슬림 옵틱",
+     "options": [],
+     "pcode": "63032378",
+     "price": 357460,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/664/803/123/bb8fa41d9196432b9880a1fbaf9d6b78.jpg",
+     "malls": 63,
+     "name": "LG전자 코드제로 A5 AS520HA",
+     "options": [
+      {
+       "label": "공식인증",
+       "malls": 63,
+       "pcode": "123803664",
+       "price": 362040
+      },
+      {
+       "label": "일반구매",
+       "malls": 386,
+       "pcode": "79556315",
+       "price": 356310
+      }
+     ],
+     "pcode": "123803664",
+     "price": 362040,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/894/795/014/8a92c7ed995646b4bb22fc926b667d8c.jpg",
+     "malls": 278,
+     "name": "다이슨 마이크로",
+     "options": [],
+     "pcode": "14795894",
+     "price": 317540,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/632/926/037/106228536b0d4decad517df6ca2bc942.jpeg",
+     "malls": 15,
+     "name": "캐치웰 에이센스 VC234 MJ35-7S20",
+     "options": [],
+     "pcode": "37926632",
+     "price": 122660,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/880/868/015/493211dd4f7c45a8b7ffa67ac344c6f5.jpg",
+     "malls": 13,
+     "name": "한일전기 HC-670WT",
+     "options": [],
+     "pcode": "15868880",
+     "price": 39800,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/652/785/017/82120fc64d12425faf72785f4bb19e9a.jpg",
+     "malls": 255,
+     "name": "다이슨 디지털 슬림",
+     "options": [],
+     "pcode": "17785652",
+     "price": 291560,
+     "variant": []
+    },
+    {
+     "image": "https://img.danuri.io/catalog-image/927/463/076/bddea9472b96473b990753682027fa10.jpeg",
+     "malls": 12,
+     "name": "캐치웰 CX PRO 매직타워 N",
+     "options": [
+      {
+       "label": "단품",
+       "malls": 12,
+       "pcode": "76463927",
+       "price": 269000
+      },
+      {
+       "label": "단품+물걸레키트",
+       "malls": 5,
+       "pcode": "79114508",
+       "price": 339630
+      }
+     ],
+     "pcode": "76463927",
+     "price": 269000,
+     "variant": []
+    }
+   ]
+  },
+  "베지밀 콩담두유 설탕무첨가 190ml x 48팩": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": []
+  },
+  "빌리프 모이스춰라이징 밤 토너 200ml": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/118/721/118/16b2fea3f0734e31af1fb10906f02c20.webp",
+     "malls": 381,
+     "name": "빌리프 모이스처라이징 밤 토너 200ml",
+     "options": [
+      {
+       "label": "1개",
+       "malls": 381,
+       "pcode": "118721118",
+       "price": 16300
+      },
+      {
+       "label": "2개",
+       "malls": 11,
+       "pcode": "55657628",
+       "price": 37460
+      }
+     ],
+     "pcode": "118721118",
+     "price": 16300,
+     "variant": []
+    }
+   ]
+  },
+  "삼성전자 인증 마이크로SD PRO PLUS 1TB MB-MD1T0SA": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": []
+  },
+  "알뜰폰 5G 150GB 5Mbps 6개월": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": []
+  },
+  "온더바디 벨먼 스파 히말라야 핑크솔트 담은 클렌징폼": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": []
+  },
+  "일월 국내생산 프리미엄 리오셀 카본매트 싱글": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": []
+  },
+  "크리넥스 3겹 데코&소프트 롤화장지 28m 24롤 x": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": []
+  },
+  "펩시 제로슈거 라임향 355ml 48개 업소용": {
+   "at": "2026-12-12T05:00:49+09:00",
+   "items": [
+    {
+     "image": "https://img.danuri.io/catalog-image/822/809/110/df43ff23f7a642abb35cd4e590e47236.jpg",
+     "malls": 20,
+     "name": "롯데칠성음료 펩시콜라 제로슈거 라임향 355ml (업소용)",
+     "options": [
+      {
+       "label": "48개",
+       "malls": 20,
+       "pcode": "110809822",
+       "price": 32900
+      }
+     ],
+     "pcode": "110809822",
+     "price": 32900,
+     "variant": []
+    }
+   ]
+  }
+ },
+ "sources": {
+  "arcalive": {
+   "count": 26,
+   "detail": "https://arca.live/b/hotdeal: 사이트가 요청을 막음 (HTTP 403)",
+   "fails": 3,
+   "lastOk": "2026-12-12T05:00:49+09:00",
+   "message": "사이트가 자동 접속을 막았어요(해외 서버·봇 확인). 우회하지 않고 24시간 뒤 다시 시도해요",
+   "retryAfter": "2026-12-14T00:00:40+09:00",
+   "status": "blocked"
+  },
+  "clien": {
+   "count": 29,
+   "detail": null,
+   "fails": 0,
+   "lastOk": "2026-12-13T03:00:41+09:00",
+   "message": "",
+   "retryAfter": null,
+   "status": "ok"
+  },
+  "coolenjoy": {
+   "detail": "https://coolenjoy.net/bbs/rss.php?bo_table=jirum: robots.txt를 확인할 수 없어 건너뜀",
+   "fails": 24,
+   "message": "사이트가 응답하지 않아 robots.txt를 확인하지 못했어요. 해외 서버 접속을 받지 않는 곳일 수 있어요. 48시간 뒤 다시 시도해요",
+   "retryAfter": "2026-12-13T20:00:45+09:00",
+   "status": "unavailable"
+  },
+  "damoang": {
+   "count": 20,
+   "detail": null,
+   "fails": 0,
+   "lastOk": "2026-12-13T03:00:41+09:00",
+   "message": "",
+   "retryAfter": null,
+   "status": "ok"
+  },
+  "fmkorea": {
+   "message": "설정에서 꺼 두었어요",
+   "retryAfter": "2026-11-01T23:18:19+09:00",
+   "status": "off"
+  },
+  "ppomppu": {
+   "count": 15,
+   "detail": null,
+   "fails": 0,
+   "lastOk": "2026-12-13T03:00:41+09:00",
+   "message": "",
+   "retryAfter": null,
+   "status": "ok"
+  },
+  "ppomppu_overseas": {
+   "message": "설정에서 꺼 두었어요",
+   "status": "off"
+  },
+  "quasarzone": {
+   "detail": "https://quasarzone.com/bbs/qb_saleinfo: 사이트가 요청을 막음 (HTTP 403)",
+   "fails": 23,
+   "message": "사이트가 자동 접속을 막았어요(해외 서버·봇 확인). 우회하지 않고 48시간 뒤 다시 시도해요",
+   "retryAfter": "2026-12-13T20:00:45+09:00",
+   "status": "blocked"
+  },
+  "ruliweb": {
+   "count": 28,
+   "detail": null,
+   "fails": 0,
+   "lastOk": "2026-12-13T03:00:41+09:00",
+   "message": "",
+   "retryAfter": null,
+   "status": "ok"
+  }
+ }
+}

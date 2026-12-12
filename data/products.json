@@ -1,0 +1,2462 @@
+{
+ "104980853": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "sports",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/853/980/104/2bfa6592c0e142fd9eea12fb02364046.jpg?shrink=500:500&_v=20261212034327",
+  "keyword": "러닝화",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 68360,
+  "market": {
+   "average": 91700,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 68360,
+   "bestShipping": "무료배송",
+   "malls": 11,
+   "othersAverage": 94030,
+   "rate": 27.3,
+   "secondPrice": 74290,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "아디다스 슈퍼노바 라이즈 3 M JQ8502 남성 러닝화 (공식판매처)",
+  "offerCount": 163,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 68360,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 74290,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 78210,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 82660,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 87850,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 87990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 90860,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 97950,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 98770,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이랜드몰",
+    "price": 116100,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 125610,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "104980853",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "106754849": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "pc",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/849/754/106/33602390002c43228c4f05ad7a726d7b.jpg?shrink=500:500&_v=20261212035752",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "linkedAt": "2026-12-12T05:00:49+09:00",
+  "lowest": 3706030,
+  "market": null,
+  "name": "리메이드컴퓨터 B786D 7800X3D RTX5070Ti (32GB, M.2 1TB)",
+  "offerCount": 2,
+  "offers": [
+   {
+    "fee": 5000,
+    "mall": "11번가",
+    "price": 3706030,
+    "shipping": "배송비 5,000원"
+   },
+   {
+    "fee": 5000,
+    "mall": "롯데ON",
+    "price": 3761040,
+    "shipping": "배송비 5,000원"
+   }
+  ],
+  "pcode": "106754849",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "10771278": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "food",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/278/771/010/544d3e0e9b9648c9848ad2d05f584981.jpg?shrink=500:500&_v=20261212050220",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "linkedAt": "2026-12-12T05:00:49+09:00",
+  "lowest": 18100,
+  "market": {
+   "average": 23900,
+   "basis": "total",
+   "bestMall": "11번가",
+   "bestPrice": 18100,
+   "bestShipping": "무료배송",
+   "malls": 13,
+   "othersAverage": 24380,
+   "rate": 25.8,
+   "secondPrice": 18110,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "농심 사리곰탕면 110g (15개)",
+  "offerCount": 31,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 18100,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 18110,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 18110,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "스마트콩",
+    "price": 18200,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 25160,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 25170,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 25420,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 26173,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 26560,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "하프클럽",
+    "price": 27160,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "패션플러스",
+    "price": 27330,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 27550,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 27660,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "10771278",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "107769194": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/194/769/107/fdd62508386049b9a11a4bf4775d311d.jpg?shrink=500:500&_v=20261210041717",
+  "keyword": "로봇청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 563900,
+  "market": {
+   "average": 689520,
+   "basis": "total",
+   "bestMall": "앤커 공식스토어",
+   "bestPrice": 563900,
+   "bestShipping": "무료배송",
+   "malls": 5,
+   "othersAverage": 720920,
+   "rate": 21.8,
+   "secondPrice": 599900,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "앤커 유피 C28 옴니 (블랙)",
+  "offerCount": 5,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "앤커 공식스토어",
+    "price": 563900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 599900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 699900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "롯데ON",
+    "price": 786780,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "11번가",
+    "price": 791110,
+    "shipping": "배송비 3,000원"
+   }
+  ],
+  "pcode": "107769194",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "108229415": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/415/229/108/32a182d7ccea455e81c8b373af8ed2a9.jpeg?shrink=500:500&_v=20261212050405",
+  "keyword": "로봇청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 1430990,
+  "market": {
+   "average": 1508470,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 1430990,
+   "bestShipping": "무료배송",
+   "malls": 15,
+   "othersAverage": 1514010,
+   "rate": 5.5,
+   "secondPrice": 1430990,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "삼성전자 비스포크 AI 스팀 울트라 VR90F01AAG (단품)",
+  "offerCount": 229,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 1430990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 1430990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 1431000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 1462680,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 1477680,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 1490710,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 1496690,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 HOO",
+    "price": 1509200,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 1520000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 1535060,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 1552000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "나인디지털",
+    "price": 1566520,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "해성전자 스토어",
+    "price": 1569000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "지엠디지털",
+    "price": 1570000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 1584580,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "108229415",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "108367196": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/196/367/108/4e6becf758614566be6ab52e86ff6d81.jpg?shrink=500:500&_v=20261212045926",
+  "keyword": "로봇청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 1578530,
+  "market": {
+   "average": 1641190,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 1578530,
+   "bestShipping": "무료배송",
+   "malls": 15,
+   "othersAverage": 1645660,
+   "rate": 4.1,
+   "secondPrice": 1578530,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "삼성전자 비스포크 AI 스팀 울트라 직배수 VR90F01SAG (단품)",
+  "offerCount": 333,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 1578530,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 1578530,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 1578540,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 1584000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 1611689,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 1623690,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 1626689,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "다락방쇼핑몰",
+    "price": 1644610,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "나인디지털",
+    "price": 1644620,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "지엠디지털",
+    "price": 1644950,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 HOO",
+    "price": 1672500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 1683700,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 1701250,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 1703190,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "패션플러스",
+    "price": 1741350,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "108367196",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "110809822": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "food",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/822/809/110/df43ff23f7a642abb35cd4e590e47236.jpg?shrink=500:500&_v=20261212034406",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "linkedAt": "2026-12-12T05:00:49+09:00",
+  "lowest": 32900,
+  "market": {
+   "average": 40750,
+   "basis": "total",
+   "bestMall": "배민상회",
+   "bestPrice": 32900,
+   "bestShipping": "무료배송",
+   "malls": 10,
+   "othersAverage": 41620,
+   "rate": 21.0,
+   "secondPrice": 35550,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "롯데칠성음료 펩시콜라 제로슈거 라임향 355ml (업소용) (48개)",
+  "offerCount": 20,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "배민상회",
+    "price": 32900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 35550,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 35550,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "패션플러스",
+    "price": 37530,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 39500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 39500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "하프클럽",
+    "price": 39500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 46720,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 48650,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 52110,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "110809822",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "118721118": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "beauty",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/118/721/118/16b2fea3f0734e31af1fb10906f02c20.webp?shrink=500:500&_v=20261212045814",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "linkedAt": "2026-12-12T05:00:49+09:00",
+  "lowest": 16300,
+  "market": {
+   "average": 22040,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 19300,
+   "bestShipping": "배송비 3,000원",
+   "malls": 15,
+   "othersAverage": 22240,
+   "rate": 13.2,
+   "secondPrice": 19770,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "빌리프 모이스처라이징 밤 토너 200ml (1개)",
+  "offerCount": 381,
+  "offers": [
+   {
+    "fee": 3000,
+    "mall": "G마켓",
+    "price": 16300,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "옥션",
+    "price": 17380,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "롯데ON",
+    "price": 17770,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "11번가",
+    "price": 18210,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 19770,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 20090,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 20810,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 20920,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "패션플러스",
+    "price": 21380,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 21670,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "아트박스",
+    "price": 21760,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "홈&쇼핑",
+    "price": 22500,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "하프클럽",
+    "price": 22500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 22500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "쇼핑엔티",
+    "price": 23050,
+    "shipping": "배송비 3,000원"
+   }
+  ],
+  "pcode": "118721118",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "122638042": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/042/638/122/7c2ae28c62dc4b27a7d57f3e52182c53.jpeg?shrink=500:500&_v=20261212034401",
+  "keyword": "로봇청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 532530,
+  "market": {
+   "average": 569440,
+   "basis": "total",
+   "bestMall": "SSG닷컴",
+   "bestPrice": 532530,
+   "bestShipping": "무료배송",
+   "malls": 8,
+   "othersAverage": 574710,
+   "rate": 7.3,
+   "secondPrice": 549000,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "모바 P70 Pro Ultra",
+  "offerCount": 13,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 532530,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 549000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 549000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 549000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "MOVA 스토어",
+    "price": 579000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 599000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 599000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 599000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "122638042",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "122697079": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "sports",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/079/697/122/30309985e18b429cb95d835626ff514e.jpeg?shrink=500:500&_v=20261212041711",
+  "keyword": "러닝화",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 111920,
+  "market": {
+   "average": 124940,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 111920,
+   "bestShipping": "무료배송",
+   "malls": 8,
+   "othersAverage": 126800,
+   "rate": 11.7,
+   "secondPrice": 111930,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "아디다스 아디제로 에보슬 EVO SL KI9874 남성 러닝화 (공식판매처)",
+  "offerCount": 47,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 111920,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 111930,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 118510,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 120390,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 120630,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 124360,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 145470,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 146300,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "122697079",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "122717108": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "etc",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/108/717/122/5f58a6067bdb4cee94ac5803403b9db3.jpeg?shrink=500:500&_v=20261212034409",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "linkedAt": "2026-12-12T05:00:49+09:00",
+  "lowest": 11160,
+  "market": null,
+  "name": "온밀담 돌산갓김치 1.5kg (1개)",
+  "offerCount": 2,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 11160,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 19670,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "122717108",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "123436555": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/555/436/123/4dde722d60c548658c52a77ea515b401.jpeg?shrink=500:500&_v=20261212034415",
+  "keyword": "무선청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 676800,
+  "market": {
+   "average": 757950,
+   "basis": "total",
+   "bestMall": "11번가",
+   "bestPrice": 676800,
+   "bestShipping": "무료배송",
+   "malls": 14,
+   "othersAverage": 764190,
+   "rate": 11.4,
+   "secondPrice": 679410,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "LG전자 오브제컬렉션 코드제로 A9 AX920BWE (공식인증)",
+  "offerCount": 63,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 676800,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 679410,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 688121,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 703121,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 712180,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 712190,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 716500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LG전자",
+    "price": 740000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LG전자 e스토어",
+    "price": 778800,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 796113,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 834440,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 849600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 858690,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 865330,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "123436555",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "123774957": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/957/774/123/be81201e13fe49e99de8e18820de4253.jpeg?shrink=500:500&_v=20261212045911",
+  "keyword": "무선청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 554250,
+  "market": {
+   "average": 649330,
+   "basis": "total",
+   "bestMall": "11번가",
+   "bestPrice": 554250,
+   "bestShipping": "무료배송",
+   "malls": 16,
+   "othersAverage": 655670,
+   "rate": 15.5,
+   "secondPrice": 554260,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "LG전자 오브제컬렉션 코드제로 A7 Core A720WA (공식인증)",
+  "offerCount": 69,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 554250,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 554260,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 556960,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 578178,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 584990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 585000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 630000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 633600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LG전자인증점 경남",
+    "price": 701000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LG전자 e스토어",
+    "price": 702000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 703940,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 704004,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 716740,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 724390,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 730000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LG전자",
+    "price": 730000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "123774957",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "124034050": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/050/034/124/02d9d21afe304e0e85b67b5cba7c1d6d.jpeg?shrink=500:500&_v=20261212034414",
+  "keyword": "로봇청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 498990,
+  "market": {
+   "average": 653600,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 498990,
+   "bestShipping": "무료배송",
+   "malls": 12,
+   "othersAverage": 667650,
+   "rate": 25.3,
+   "secondPrice": 498990,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "로보락 Qrevo L Pro",
+  "offerCount": 65,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 498990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 498990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 499000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 519000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 545320,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 545320,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 659000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "쿨거래스토어",
+    "price": 719000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 742500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "일렉트로닉 컴퍼니",
+    "price": 789000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "꿀통상점",
+    "price": 908030,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "스탬프스팀",
+    "price": 919000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "124034050",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "124237247": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "sports",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/247/237/124/f849d3e11d96478e8d1ac854b2017870.jpeg?shrink=500:500&_v=20261212034411",
+  "keyword": "러닝화",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 92640,
+  "market": null,
+  "name": "나이키 윈플로 12 고어텍스 IO7953-001 남성 러닝화 (공식판매처)",
+  "offerCount": 5,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 92640,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "124237247",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "124298640": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/640/298/124/bbe849315e9143f9bf788f8863969188.jpeg?shrink=500:500&_v=20261212050635",
+  "keyword": "무선청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 494990,
+  "market": {
+   "average": 522840,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 494990,
+   "bestShipping": "무료배송",
+   "malls": 18,
+   "othersAverage": 524470,
+   "rate": 5.6,
+   "secondPrice": 495000,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "LG전자 코드제로 A5 A520HC",
+  "offerCount": 311,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 494990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "디지털 플래닛",
+    "price": 495000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 496000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 499220,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 499220,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 499500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "HS글로벌09",
+    "price": 500000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "조은사람2020",
+    "price": 500000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "메트로전자",
+    "price": 508900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 514220,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "원앤컴퍼니",
+    "price": 529000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "씨엠 온라인 쇼핑몰",
+    "price": 529000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "ITPLUS",
+    "price": 529000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "두남자의 가전스토리",
+    "price": 540000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LuxuryStock",
+    "price": 548000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "제티스마트프라이스",
+    "price": 549000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "월드베스트 Market",
+    "price": 560000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LG전자",
+    "price": 620000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "124298640",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "124468606": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/606/468/124/0b2293f0e08a454188bd6de0b15b180e.jpeg?shrink=500:500&_v=20261212050520",
+  "keyword": "로봇청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 1635600,
+  "market": {
+   "average": 1747600,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 1635600,
+   "bestShipping": "무료배송",
+   "malls": 12,
+   "othersAverage": 1757780,
+   "rate": 7.0,
+   "secondPrice": 1635600,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "로보락 S10 MaxV Ultra Steam (화이트)",
+  "offerCount": 23,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 1635600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 1635600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 1690000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 1690000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 1690000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 1690000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 1690000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 1690000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 1890000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 1890000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 1890000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 1890000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "124468606",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "12758381": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/381/758/012/0ce3ecaa94e94dc6ba61fc30c7d5167f.jpg?shrink=500:500&_v=20261212041552",
+  "keyword": "공기청정기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 33950,
+  "market": {
+   "average": 51070,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 36450,
+   "bestShipping": "배송비 2,500원",
+   "malls": 12,
+   "othersAverage": 52400,
+   "rate": 30.4,
+   "secondPrice": 39400,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "Actto 차량용 공기청정기 ACL-08",
+  "offerCount": 79,
+  "offers": [
+   {
+    "fee": 2500,
+    "mall": "G마켓",
+    "price": 33950,
+    "shipping": "배송비 2,500원"
+   },
+   {
+    "fee": 2500,
+    "mall": "11번가",
+    "price": 36900,
+    "shipping": "배송비 2,500원"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 43650,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 44700,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 46075,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 46080,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "아트박스",
+    "price": 48040,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 48500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 48500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "YES24",
+    "price": 57400,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 72250,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "패션플러스",
+    "price": 81810,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 90900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "하프클럽",
+    "price": 97770,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "별난사춘기",
+    "price": 102900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "DAOL라이프",
+    "price": 113700,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "12758381",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "13201049": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/049/201/013/1289563716814cc9a3a2f9d67d01877d.jpg?shrink=500:500&_v=20261212034327",
+  "keyword": "공기청정기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 49000,
+  "market": {
+   "average": 68560,
+   "basis": "total",
+   "bestMall": "11번가",
+   "bestPrice": 52000,
+   "bestShipping": "배송비 3,000원",
+   "malls": 9,
+   "othersAverage": 70640,
+   "rate": 26.4,
+   "secondPrice": 59900,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "알로코리아 차량용 공기청정기 A8S (1개)",
+  "offerCount": 17,
+  "offers": [
+   {
+    "fee": 3000,
+    "mall": "11번가",
+    "price": 49000,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "알로코리아",
+    "price": 59900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 67900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 67900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 67900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 67900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 69900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 81840,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 81840,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "13201049",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "18776339": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "sports",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/339/776/018/7bbf900b255f42c690e410af7479cfb2.jpg?shrink=500:500&_v=20261212050343",
+  "keyword": "러닝화",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 36170,
+  "market": {
+   "average": 48540,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 36170,
+   "bestShipping": "무료배송",
+   "malls": 15,
+   "othersAverage": 49420,
+   "rate": 26.8,
+   "secondPrice": 38560,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "프로스펙스 레이븐 1 PR0UR23S111",
+  "offerCount": 62,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 36170,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 38560,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 38580,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 38980,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 39100,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LFmall",
+    "price": 39570,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 2800,
+    "mall": "패션플러스",
+    "price": 43610,
+    "shipping": "배송비 2,800원"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 49000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 53010,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 54150,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 56620,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 56620,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 59600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 59600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 2500,
+    "mall": "이랜드몰",
+    "price": 59600,
+    "shipping": "배송비 2,500원"
+   }
+  ],
+  "pcode": "18776339",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "18868094": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/094/868/018/f591acf2499d4ca1abded7f7d25d8a70.jpg?shrink=500:500&_v=20261212034412",
+  "keyword": "무선청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 134100,
+  "market": {
+   "average": 153440,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 134100,
+   "bestShipping": "무료배송",
+   "malls": 9,
+   "othersAverage": 155860,
+   "rate": 14.0,
+   "secondPrice": 134100,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "샤오미 미홀 M22 (단품)",
+  "offerCount": 21,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 134100,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 134100,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 141550,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 142200,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 144530,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 149000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "가전할인",
+    "price": 157500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 159000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "한샘몰",
+    "price": 219000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "18868094",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "63032378": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/378/032/063/6ddad35c614b44f69c35f88a4778ee4d.jpg?shrink=500:500&_v=20261212050511",
+  "keyword": "무선청소기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 357460,
+  "market": {
+   "average": 378730,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 357460,
+   "bestShipping": "무료배송",
+   "malls": 15,
+   "othersAverage": 380250,
+   "rate": 6.0,
+   "secondPrice": 357460,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "다이슨 디지털 슬림 옵틱",
+  "offerCount": 194,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 357460,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 357460,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 357470,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "아트박스",
+    "price": 364500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 370000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 370339,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 373600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "정품인증점",
+    "price": 373980,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "디지털이디마트",
+    "price": 374000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 381792,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 389700,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 391830,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "하프클럽",
+    "price": 405000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 405000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 408870,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "63032378",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "7031089": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/089/031/007/66a7e935e0f54192bcb41da310a4206d.jpg?shrink=500:500&_v=20261212034409",
+  "keyword": "공기청정기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 74800,
+  "market": {
+   "average": 82250,
+   "basis": "total",
+   "bestMall": "롯데ON",
+   "bestPrice": 74800,
+   "bestShipping": "무료배송",
+   "malls": 4,
+   "othersAverage": 84730,
+   "rate": 11.7,
+   "secondPrice": 83000,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "JM코리아 100Z 공기청정기 JM-01",
+  "offerCount": 18,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 74800,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 83000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 83200,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 88000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "7031089",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "74056922": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/922/056/074/7f6c4f1083bf45efb8d45aa36ee90754.jpg?shrink=500:500&_v=20261212050849",
+  "keyword": "공기청정기",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 3430,
+  "market": {
+   "average": 24980,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 17890,
+   "bestShipping": "배송비 3,000원",
+   "malls": 13,
+   "othersAverage": 25570,
+   "rate": 30.0,
+   "secondPrice": 19920,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 1
+  },
+  "name": "차량용 미니 USB 텀블러 가습기",
+  "offerCount": 660,
+  "offers": [
+   {
+    "fee": 3000,
+    "mall": "11번가",
+    "price": 3430,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "G마켓",
+    "price": 14890,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "옥션",
+    "price": 16920,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "오늘의집",
+    "price": 20280,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 21350,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "김포상점",
+    "price": 23050,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "나니노스토어",
+    "price": 23760,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "하이트리mil",
+    "price": 24170,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "SSG닷컴",
+    "price": 24770,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "이마트몰",
+    "price": 24770,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "제이엘생활",
+    "price": 26800,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 27840,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 28300,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "하프클럽",
+    "price": 29850,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "74056922",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "90698648": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "sports",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/648/698/090/51fc3f96beb24c0fa30e5fe31f07b2b0.jpg?shrink=500:500&_v=20261212034401",
+  "keyword": "러닝화",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "lowest": 100550,
+  "market": null,
+  "name": "나이키 보메로 18 HM6803-005 남성 러닝화 (공식판매처)",
+  "offerCount": 11,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 100550,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 120960,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "90698648",
+  "seenAt": "2026-12-12T05:00:49+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "91494848": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "from": "keyword",
+  "image": "https://img.danuri.io/catalog-image/848/494/091/04f4351859ac4f1cba7464fbedeca4d8.jpg",
+  "keyword": "공기청정기",
+  "name": "알로코리아 A5 플러스",
+  "pcode": "91494848",
+  "seenAt": "2026-12-12T05:00:49+09:00"
+ },
+ "92622830": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "audio",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/830/622/092/d84d6f82148440488fe060805e95c632.jpg?shrink=500:500&_v=20261212045814",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "linkedAt": "2026-12-12T05:00:49+09:00",
+  "lowest": 467630,
+  "market": {
+   "average": 571650,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 467630,
+   "bestShipping": "무료배송",
+   "malls": 17,
+   "othersAverage": 578150,
+   "rate": 19.1,
+   "secondPrice": 467630,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "SONY WH-1000XM6 (블랙)",
+  "offerCount": 149,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 467630,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 467630,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 467640,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "디지털이디마트",
+    "price": 468000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "클레디오",
+    "price": 499000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "newgods1",
+    "price": 519000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "디지털 플래닛",
+    "price": 548000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 559000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 594240,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 595000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "쇼핑엔티",
+    "price": 619000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 619000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 628800,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 645880,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 660880,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "패션플러스",
+    "price": 669640,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "하프클럽",
+    "price": 683740,
+    "shipping": "배송비 3,000원"
+   }
+  ],
+  "pcode": "92622830",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "96774743": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "from": "keyword",
+  "image": "https://img.danuri.io/catalog-image/743/774/096/66d43b8e67b3438991bc414c46ffbf30.jpg",
+  "keyword": "무선청소기",
+  "name": "다이슨 V8 싸이클론",
+  "pcode": "96774743",
+  "seenAt": "2026-12-12T05:00:49+09:00"
+ },
+ "9865101": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "appliance",
+  "from": "keyword",
+  "image": "https://img.danuri.io/catalog-image/101/865/009/ff087926c1054c769f61188c2c7d528d.jpg",
+  "keyword": "공기청정기",
+  "name": "나오테크 카본 차량용 공기청정기 NAO-D6100A",
+  "pcode": "9865101",
+  "seenAt": "2026-12-12T05:00:49+09:00"
+ },
+ "98760314": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "sports",
+  "from": "keyword",
+  "image": "https://img.danuri.io/catalog-image/314/760/098/02ab3058557d46378725f4a5dea2f0ed.jpg",
+  "keyword": "러닝화",
+  "name": "휠라 푸퍼 맥스 FS254BT03X005-001",
+  "pcode": "98760314",
+  "seenAt": "2026-12-12T05:00:49+09:00"
+ }
+}
