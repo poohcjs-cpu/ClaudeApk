@@ -1,0 +1,2736 @@
+{
+ "108365732": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/732/365/108/27f27f2833a840549d658a161960e964.jpeg?shrink=500:500&_v=20261214095331",
+  "keyword": "에어프라이어",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 339000,
+  "market": {
+   "average": 371560,
+   "basis": "total",
+   "bestMall": "11번가",
+   "bestPrice": 339000,
+   "bestShipping": "무료배송",
+   "malls": 14,
+   "othersAverage": 374070,
+   "rate": 9.4,
+   "secondPrice": 345510,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "풀무원건강생활 스팀쿡 마스터 듀얼스팀 AV20F11 (소이 코튼 AV20F11WG)",
+  "offerCount": 33,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 339000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 345510,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 349000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 349000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 351550,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 356960,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 357470,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 359000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "메타쿨",
+    "price": 369000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 389000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "할인정품스토어",
+    "price": 393580,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "HI마트",
+    "price": 394780,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 418500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "배재전자",
+    "price": 429560,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "108365732",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "109481933": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "audio",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/933/481/109/d1cf2c8dee1a45d5b7509dfff67300a0.jpeg?shrink=500:500&_v=20261214110521",
+  "keyword": "노이즈캔슬링 헤드폰",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 562230,
+  "market": {
+   "average": 620510,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 562280,
+   "bestShipping": "무료배송",
+   "malls": 15,
+   "othersAverage": 624670,
+   "rate": 10.0,
+   "secondPrice": 562280,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "APPLE 에어팟 맥스2 (정품)",
+  "offerCount": 277,
+  "offers": [
+   {
+    "fee": 16777215,
+    "mall": "11번가",
+    "price": 562230,
+    "shipping": "배송비 16,777,215원"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 562280,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 562280,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 577270,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 577270,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 579040,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "유피시스템",
+    "price": 579500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "리온테크",
+    "price": 589590,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "헬로글로벌",
+    "price": 599000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의쇼핑.",
+    "price": 601000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "인터 커머스",
+    "price": 607950,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "WELD",
+    "price": 630000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "하프클럽",
+    "price": 697940,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "쇼핑엔티",
+    "price": 710850,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 710850,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "SK스토아",
+    "price": 710850,
+    "shipping": "배송비 3,000원"
+   }
+  ],
+  "pcode": "109481933",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "119227573": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "sports",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/573/227/119/dd22227a10fd497ba0203372330f7f14.jpg?shrink=500:500&_v=20261214034204",
+  "keyword": "캠핑의자",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 98700,
+  "market": null,
+  "name": "국산 특허 원터치 파라솔세트 테이블+사각의자 야외용",
+  "offerCount": 3,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 98700,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 106300,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "119227573",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "122708037": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "sports",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/037/708/122/cc4e16d146364f09881acdad25088f94.jpeg?shrink=500:500&_v=20261214091453",
+  "keyword": "캠핑의자",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 281676,
+  "market": {
+   "average": 339400,
+   "basis": "total",
+   "bestMall": "코너프샵",
+   "bestPrice": 304500,
+   "bestShipping": "무료배송",
+   "malls": 5,
+   "othersAverage": 348130,
+   "rate": 12.5,
+   "secondPrice": 310676,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "스노우피크 엔트리 로우 체어 쇼트 블랙 2P 세트 SET-093 (해외구매)",
+  "offerCount": 30,
+  "offers": [
+   {
+    "fee": 29000,
+    "mall": "롯데ON",
+    "price": 281676,
+    "shipping": "배송비 29,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "코너프샵",
+    "price": 304500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 9900,
+    "mall": "11번가",
+    "price": 308940,
+    "shipping": "배송비 9,900원"
+   },
+   {
+    "fee": 30000,
+    "mall": "G마켓",
+    "price": 346500,
+    "shipping": "배송비 30,000원"
+   },
+   {
+    "fee": 30000,
+    "mall": "옥션",
+    "price": 356500,
+    "shipping": "배송비 30,000원"
+   }
+  ],
+  "pcode": "122708037",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "123695138": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/138/695/123/a961fb8ec1a34c57be8f4e1ede35cefe.jpg?shrink=500:500&_v=20261214104229",
+  "keyword": "제습기",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 453138,
+  "market": {
+   "average": 508790,
+   "basis": "total",
+   "bestMall": "SSG닷컴",
+   "bestPrice": 453138,
+   "bestShipping": "무료배송",
+   "malls": 16,
+   "othersAverage": 512500,
+   "rate": 11.6,
+   "secondPrice": 454000,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "LG전자 휘센 DQ205PSVA (공식인증점)",
+  "offerCount": 75,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 453138,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "마이홈물류직배",
+    "price": 454000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 461610,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 467152,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 468220,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 477100,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 485200,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LG전자 e스토어",
+    "price": 501750,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 503300,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 504850,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 519470,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 537600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LG전자",
+    "price": 543000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 547380,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 553220,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 663640,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "123695138",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "123695329": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/329/695/123/671c82d7151f46b4beca32752437e3f8.jpeg?shrink=500:500&_v=20261214104159",
+  "keyword": "제습기",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 570970,
+  "market": {
+   "average": 714570,
+   "basis": "total",
+   "bestMall": "SSG닷컴",
+   "bestPrice": 570970,
+   "bestShipping": "무료배송",
+   "malls": 15,
+   "othersAverage": 724830,
+   "rate": 21.2,
+   "secondPrice": 574360,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "LG전자 휘센 오브제컬렉션 DQ256MWGA (공식인증점)",
+  "offerCount": 84,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 570970,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 574360,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 574360,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 579190,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 585970,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 638800,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 646000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 690480,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LG전자 e스토어",
+    "price": 782130,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 784890,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 809750,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 819080,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 838000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "LG전자",
+    "price": 879000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 945640,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "123695329",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "123695334": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/334/695/123/410a5cdbf87143549e1f1c392485ecb8.jpeg?shrink=500:500&_v=20261214034233",
+  "keyword": "제습기",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 397670,
+  "market": {
+   "average": 412100,
+   "basis": "total",
+   "bestMall": "11번가",
+   "bestPrice": 397670,
+   "bestShipping": "무료배송",
+   "malls": 4,
+   "othersAverage": 416900,
+   "rate": 4.6,
+   "secondPrice": 412720,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "LG전자 휘센 DQ205PBBC (공식인증점)",
+  "offerCount": 5,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 397670,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 412720,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 418990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 419000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "123695334",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "123695344": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/344/695/123/4cf57b0caa7f49f6afd4fafeebecb7d0.jpeg?shrink=500:500&_v=20261214065126",
+  "keyword": "제습기",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 382900,
+  "market": {
+   "average": 428560,
+   "basis": "total",
+   "bestMall": "11번가",
+   "bestPrice": 382900,
+   "bestShipping": "무료배송",
+   "malls": 7,
+   "othersAverage": 436170,
+   "rate": 12.2,
+   "secondPrice": 390600,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "LG전자 오브제컬렉션 DQ134MWEC (공식인증점)",
+  "offerCount": 9,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 382900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 390600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 396990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 397000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 464380,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 469070,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 499000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "123695344",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "124182087": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/087/182/124/9c8b9398c7cb4a95862bb7be396174c4.jpeg?shrink=500:500&_v=20261214091541",
+  "keyword": "에어프라이어",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 201470,
+  "market": {
+   "average": 231330,
+   "basis": "total",
+   "bestMall": "롯데ON",
+   "bestPrice": 201470,
+   "bestShipping": "무료배송",
+   "malls": 10,
+   "othersAverage": 234650,
+   "rate": 14.1,
+   "secondPrice": 210000,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "샤크닌자 닌자 크리스피 FN100KR (사이버그레이, FN100KRGY1)",
+  "offerCount": 46,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 201470,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 210000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 210010,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 212430,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 214620,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 222000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 229900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 249900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 249900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "하프클럽",
+    "price": 310100,
+    "shipping": "배송비 3,000원"
+   }
+  ],
+  "pcode": "124182087",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "124469402": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/402/469/124/8c652b42e6e444d7be5c729a445955c6.jpeg?shrink=500:500&_v=20261214104327",
+  "keyword": "에어프라이어",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 122280,
+  "market": {
+   "average": 139520,
+   "basis": "total",
+   "bestMall": "HI마트",
+   "bestPrice": 122280,
+   "bestShipping": "무료배송",
+   "malls": 15,
+   "othersAverage": 140750,
+   "rate": 13.1,
+   "secondPrice": 132050,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "키친아트 라팔 KAEK-ST0604S",
+  "offerCount": 49,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "HI마트",
+    "price": 122280,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 132050,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 132050,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 132750,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 134830,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "프린터 디씨몰",
+    "price": 139000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "JB 컴퍼니",
+    "price": 139000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 139000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 139000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "온베릭커머스",
+    "price": 140000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 140650,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 140730,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 151200,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 151200,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 159000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "124469402",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "124856814": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "audio",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/814/856/124/2851da9bd66c4156b33f19d8b62b299b.png?shrink=500:500&_v=20261214103925",
+  "keyword": "노이즈캔슬링 헤드폰",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 75800,
+  "market": {
+   "average": 80500,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 75800,
+   "bestShipping": "무료배송",
+   "malls": 4,
+   "othersAverage": 82060,
+   "rate": 7.6,
+   "secondPrice": 76610,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "QCY H6 Ultra (해외구매)",
+  "offerCount": 12,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 75800,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 76610,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "Mi FAMiLY",
+    "price": 81600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 87970,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "124856814",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "124938032": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "etc",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/032/938/124/12df7284ff574780ac8853790a8ae273.jpeg?shrink=500:500&_v=20261214095237",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "linkedAt": "2026-12-14T11:00:48+09:00",
+  "lowest": 26790,
+  "market": {
+   "average": 31780,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 26790,
+   "bestShipping": "무료배송",
+   "malls": 7,
+   "othersAverage": 32620,
+   "rate": 17.9,
+   "secondPrice": 29610,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "그린너트 하루견과 스마트 플러스 18g (100개)",
+  "offerCount": 36,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 26790,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 29610,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 30600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 32160,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 32900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 34110,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 36310,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "124938032",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "16845077": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/077/845/016/b5af7b4f90a7439b9787f5f6d517f207.jpg?shrink=500:500&_v=20261214110424",
+  "keyword": "제습기",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 221980,
+  "market": {
+   "average": 324590,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 221980,
+   "bestShipping": "무료배송",
+   "malls": 17,
+   "othersAverage": 331000,
+   "rate": 32.9,
+   "secondPrice": 248810,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "위닉스 뽀송 DN3E170-LWK (일반구매)",
+  "offerCount": 149,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 221980,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 248810,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 248820,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 261968,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 262100,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "온오프 가전 견적몰",
+    "price": 268600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "내일드림가전",
+    "price": 269900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 270070,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "롯데ON",
+    "price": 273800,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 286970,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "로켓종합가전",
+    "price": 307000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "패션플러스",
+    "price": 423350,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 429000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 429900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "하프클럽",
+    "price": 432270,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 440260,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "쇼핑엔티",
+    "price": 440260,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 700000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "16845077",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "19160999": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "audio",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/999/160/019/ab56564ee5024399b12056119fdda7db.jpg?shrink=500:500&_v=20261214104403",
+  "keyword": "노이즈캔슬링 헤드폰",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 138170,
+  "market": {
+   "average": 166120,
+   "basis": "total",
+   "bestMall": "11번가",
+   "bestPrice": 138170,
+   "bestShipping": "무료배송",
+   "malls": 21,
+   "othersAverage": 167510,
+   "rate": 17.5,
+   "secondPrice": 138180,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "SONY WH-CH720N (정품)",
+  "offerCount": 122,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 138170,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "ITPLUS",
+    "price": 138180,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "원앤컴퍼니",
+    "price": 138180,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 141510,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 141510,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "패션플러스",
+    "price": 150000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 155744,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 157410,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 159000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "YES24",
+    "price": 159000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 166000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "클레디오",
+    "price": 169000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "잡화T마켓",
+    "price": 169990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "코와샵",
+    "price": 169990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "두레2샵",
+    "price": 169990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3500,
+    "mall": "롯데ON",
+    "price": 174240,
+    "shipping": "배송비 3,500원"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 191040,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 199000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "쇼핑엔티",
+    "price": 199000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 199000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 199000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "19160999",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "2028390": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "sports",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/390/028/002/0f871f092b8941f0bc7dc895170953fc.jpg?shrink=500:500&_v=20261214034156",
+  "keyword": "캠핑의자",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 79970,
+  "market": {
+   "average": 88730,
+   "basis": "total",
+   "bestMall": "11번가",
+   "bestPrice": 79970,
+   "bestShipping": "무료배송",
+   "malls": 4,
+   "othersAverage": 108490,
+   "rate": 26.3,
+   "secondPrice": 79980,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "헬리녹스 체어원 (블랙)",
+  "offerCount": 10,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 79970,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 79980,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 79980,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "캠핑파파",
+    "price": 115000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 제이씨엠컴퍼니",
+    "price": 159000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "2028390",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "28837895": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "audio",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/895/837/028/5e963ef4e1ac42eeb8d5f93eff51297a.jpg?shrink=500:500&_v=20261214081218",
+  "keyword": "노이즈캔슬링 헤드폰",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 330000,
+  "market": {
+   "average": 429490,
+   "basis": "total",
+   "bestMall": "뉴블랙스튜디오",
+   "bestPrice": 330000,
+   "bestShipping": "무료배송",
+   "malls": 17,
+   "othersAverage": 435710,
+   "rate": 24.3,
+   "secondPrice": 364460,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "BOSE QC 울트라 헤드폰 (정품)",
+  "offerCount": 92,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "뉴블랙스튜디오",
+    "price": 330000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 364460,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 364460,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "원-마켓",
+    "price": 377090,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "BOSE 정품스토어",
+    "price": 397100,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 400700,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 402840,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "헤리움",
+    "price": 429000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "믿고사는샵",
+    "price": 439000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 448860,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 448860,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "마루엔",
+    "price": 449000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "3M공식판매점",
+    "price": 454000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 499000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 499000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 499000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "아트박스",
+    "price": 499000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "28837895",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "32156642": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/642/156/032/cd45979e1b0d480a923118f0a0bf43c7.jpg?shrink=500:500&_v=20261214104350",
+  "keyword": "에어프라이어",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 117540,
+  "market": {
+   "average": 128030,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 117540,
+   "bestShipping": "무료배송",
+   "malls": 16,
+   "othersAverage": 128730,
+   "rate": 8.7,
+   "secondPrice": 117540,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "쿠쿠전자 CAF-E0810TW",
+  "offerCount": 143,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 117540,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 117540,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 117550,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 118580,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 120000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 120000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 120000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 121000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "할인정품스토어",
+    "price": 126100,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 130240,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "쿠쿠몰",
+    "price": 135000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "정품판매샵",
+    "price": 135500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "HI마트",
+    "price": 135500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 135950,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 145000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 153000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "32156642",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "32173673": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "food",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/673/173/032/2b03cacf2b7a4fa884c3a38db4a1c515.jpg?shrink=500:500&_v=20261214041939",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "linkedAt": "2026-12-14T11:00:48+09:00",
+  "lowest": 17400,
+  "market": {
+   "average": 22740,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 17400,
+   "bestShipping": "무료배송",
+   "malls": 3,
+   "othersAverage": 25400,
+   "rate": 31.5,
+   "secondPrice": 19280,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "두메산골 국내산 순살 닭다리살 정육 1kg (2개)",
+  "offerCount": 3,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 17400,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 19280,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 31530,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "32173673",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "32196176": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "etc",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/176/196/032/7bd67a9e80ce49d28820a58ddf4a94fa.jpg?shrink=500:500&_v=20261214034209",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "linkedAt": "2026-12-14T11:00:48+09:00",
+  "lowest": 26910,
+  "market": null,
+  "name": "데일리이츠 프리미엄 대패 삼겹살 구이용 2kg",
+  "offerCount": 2,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 26910,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 26910,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "32196176",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "4192671": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "food",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/671/192/004/e74fa93bd46746328e258e8ec2ca70a8.jpg?shrink=500:500&_v=20261214110415",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "linkedAt": "2026-12-14T11:00:48+09:00",
+  "lowest": 8670,
+  "market": {
+   "average": 13160,
+   "basis": "total",
+   "bestMall": "11번가",
+   "bestPrice": 11280,
+   "bestShipping": "무료배송",
+   "malls": 17,
+   "othersAverage": 13270,
+   "rate": 15.0,
+   "secondPrice": 11670,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "웅진식품 더 빅토리아 플레인 500ml (20개)",
+  "offerCount": 528,
+  "offers": [
+   {
+    "fee": 3000,
+    "mall": "롯데ON",
+    "price": 8670,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "옥션",
+    "price": 9270,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "카페테라",
+    "price": 9300,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 4000,
+    "mall": "G마켓",
+    "price": 9810,
+    "shipping": "배송비 4,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 11280,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "콜락몰",
+    "price": 11900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "통일샵",
+    "price": 12500,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 12570,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 12690,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 12690,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 12900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 12930,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "하프클럽",
+    "price": 13210,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "패션플러스",
+    "price": 13490,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 13640,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "W쇼핑",
+    "price": 13680,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3300,
+    "mall": "아이마켓",
+    "price": 13811,
+    "shipping": "배송비 3,300원"
+   }
+  ],
+  "pcode": "4192671",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "55800935": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/935/800/055/8e092e3b6a1e4ebe9ae0312e164d6040.jpeg?shrink=500:500&_v=20261214110749",
+  "keyword": "제습기",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 126340,
+  "market": {
+   "average": 157110,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 126340,
+   "bestShipping": "무료배송",
+   "malls": 13,
+   "othersAverage": 159680,
+   "rate": 20.9,
+   "secondPrice": 126340,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "캐리어 CDHC-080AONWOYH",
+  "offerCount": 80,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 126340,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 126340,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 132000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 145122,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 149610,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 150480,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "패션플러스",
+    "price": 152000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 153600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 160000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 163800,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 183950,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 190900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 208300,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "55800935",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "62164070": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/070/164/062/34591abcc80c4b10b7c1c36e9cabd27e.jpg?shrink=500:500&_v=20261214104342",
+  "keyword": "에어프라이어",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 183200,
+  "market": {
+   "average": 201330,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 183200,
+   "bestShipping": "무료배송",
+   "malls": 23,
+   "othersAverage": 202160,
+   "rate": 9.4,
+   "secondPrice": 188430,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "쿠쿠전자 CAFO-C1810EDG",
+  "offerCount": 102,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 183200,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 188430,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 188440,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "또또와쇼핑",
+    "price": 189500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 190670,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 191040,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 192920,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 193520,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 197030,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 198000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "정품판매샵",
+    "price": 198270,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "쿠쿠몰",
+    "price": 199000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "동원몰",
+    "price": 199080,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "윤house",
+    "price": 202900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "할인정품스토어",
+    "price": 203600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "HI마트",
+    "price": 203600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 205087,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 207158,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 212000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "nsmall",
+    "price": 212980,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이랜드몰",
+    "price": 218900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 226200,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "하프클럽",
+    "price": 229100,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "62164070",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "72816731": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "appliance",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/731/816/072/1cef01913f8c42049ce05422a72e6fc6.jpg?shrink=500:500&_v=20261214104545",
+  "keyword": "에어프라이어",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 84550,
+  "market": {
+   "average": 102770,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 84550,
+   "bestShipping": "무료배송",
+   "malls": 16,
+   "othersAverage": 103980,
+   "rate": 18.7,
+   "secondPrice": 89000,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "아이닉 4세대 올스텐 에어프라이어 iSA6L",
+  "offerCount": 47,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 84550,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 89000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 89000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 99000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "아이닉샵",
+    "price": 99000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 99000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 99000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 99000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 99000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 99000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 99000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 99000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의집",
+    "price": 99000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "09SUPER",
+    "price": 118900,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "HI마트",
+    "price": 129800,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "가전할인",
+    "price": 140000,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "72816731",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "73890959": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "sports",
+  "fails": 0,
+  "from": "keyword",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/959/890/073/f55874ea75574c0f96479c92957526d9.jpeg?shrink=500:500&_v=20261214034201",
+  "keyword": "캠핑의자",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "lowest": 14050,
+  "market": null,
+  "name": "마인캠프 아웃도어 릴렉스 접이식 캠핑 의자 2개 (카키)",
+  "offerCount": 6,
+  "offers": [
+   {
+    "fee": 3000,
+    "mall": "옥션",
+    "price": 14050,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 14130,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "73890959",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "88205423": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "sports",
+  "from": "keyword",
+  "image": "https://img.danuri.io/catalog-image/423/205/088/45b08ef2e6104453ba94a241b35bcf60.jpg",
+  "keyword": "캠핑의자",
+  "name": "코베아 리클라이너 릴렉스 체어 050",
+  "pcode": "88205423",
+  "seenAt": "2026-12-14T11:00:48+09:00"
+ },
+ "90434978": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "sports",
+  "from": "keyword",
+  "image": "https://img.danuri.io/catalog-image/978/434/090/752329ba3d6948938ce9df998da7eb45.jpeg",
+  "keyword": "캠핑의자",
+  "name": "휴몬트 폴딩 미니의자 대형 실버",
+  "pcode": "90434978",
+  "seenAt": "2026-12-14T11:00:48+09:00"
+ },
+ "92622830": {
+  "addedAt": "2026-12-12T05:00:49+09:00",
+  "cat": "audio",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/830/622/092/d84d6f82148440488fe060805e95c632.jpg?shrink=500:500&_v=20261212045814",
+  "keyword": "노이즈캔슬링 헤드폰",
+  "lastChecked": "2026-12-12T05:00:49+09:00",
+  "linkedAt": "2026-12-12T05:00:49+09:00",
+  "lowest": 467630,
+  "market": {
+   "average": 571650,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 467630,
+   "bestShipping": "무료배송",
+   "malls": 17,
+   "othersAverage": 578150,
+   "rate": 19.1,
+   "secondPrice": 467630,
+   "since": "2026-12-12T05:00:49+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "SONY WH-1000XM6 (블랙)",
+  "offerCount": 149,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 467630,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 467630,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 467640,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "디지털이디마트",
+    "price": 468000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "클레디오",
+    "price": 499000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "newgods1",
+    "price": 519000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "디지털 플래닛",
+    "price": 548000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데하이마트",
+    "price": 559000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SK스토아",
+    "price": 594240,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 595000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "쇼핑엔티",
+    "price": 619000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "홈&쇼핑",
+    "price": 619000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 628800,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 645880,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "이마트몰",
+    "price": 660880,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "패션플러스",
+    "price": 669640,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "하프클럽",
+    "price": 683740,
+    "shipping": "배송비 3,000원"
+   }
+  ],
+  "pcode": "92622830",
+  "seenAt": "2026-12-14T11:00:48+09:00",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "94815569": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "etc",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/569/815/094/fd41a36a568d46c7a3e6a5c773b28b91.jpg?shrink=500:500&_v=20261214034234",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "linkedAt": "2026-12-14T11:00:48+09:00",
+  "lowest": 59510,
+  "market": {
+   "average": 64510,
+   "basis": "total",
+   "bestMall": "옥션",
+   "bestPrice": 62510,
+   "bestShipping": "배송비 3,000원",
+   "malls": 5,
+   "othersAverage": 65010,
+   "rate": 3.8,
+   "secondPrice": 62520,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "스포틀러 숀리 에어 스텝퍼 (재포장)",
+  "offerCount": 33,
+  "offers": [
+   {
+    "fee": 3000,
+    "mall": "옥션",
+    "price": 59510,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "G마켓",
+    "price": 59520,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "SSG닷컴",
+    "price": 61427,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "11번가",
+    "price": 62450,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "이마트몰",
+    "price": 64660,
+    "shipping": "배송비 3,000원"
+   }
+  ],
+  "pcode": "94815569",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "97405013": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "audio",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/013/405/097/23a26ad29fab47059f63290ab9b10b9f.jpg?shrink=500:500&_v=20261214105145",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "linkedAt": "2026-12-14T11:00:48+09:00",
+  "lowest": 295530,
+  "market": {
+   "average": 328460,
+   "basis": "total",
+   "bestMall": "G마켓",
+   "bestPrice": 295530,
+   "bestShipping": "무료배송",
+   "malls": 20,
+   "othersAverage": 330190,
+   "rate": 10.5,
+   "secondPrice": 295530,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "APPLE 에어팟 프로3 MFHP4KH/A (정품)",
+  "offerCount": 177,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "G마켓",
+    "price": 295530,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 295530,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "옥션",
+    "price": 295540,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "인터 커머스",
+    "price": 305900,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "리온테크",
+    "price": 305990,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "빅스모바일",
+    "price": 309000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "11번가",
+    "price": 310830,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "오늘의쇼핑.",
+    "price": 313010,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "SSG닷컴",
+    "price": 316680,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "뷰티a헬스",
+    "price": 318000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "유피시스템",
+    "price": 319600,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "이마트몰",
+    "price": 335310,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 338190,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "하프클럽",
+    "price": 343380,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 349200,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "패션플러스",
+    "price": 357160,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 0,
+    "mall": "GS샵",
+    "price": 358000,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 3000,
+    "mall": "쇼핑엔티",
+    "price": 361460,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "주식회사 신세계라이브쇼핑",
+    "price": 361460,
+    "shipping": "배송비 3,000원"
+   },
+   {
+    "fee": 3000,
+    "mall": "SK스토아",
+    "price": 361460,
+    "shipping": "배송비 3,000원"
+   }
+  ],
+  "pcode": "97405013",
+  "strategy": "jsonld-aggregate+next-sections"
+ },
+ "99736994": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "audio",
+  "from": "keyword",
+  "image": "https://img.danuri.io/catalog-image/994/736/099/bb9e74cbedfc40519299336369932c7b.jpg",
+  "keyword": "노이즈캔슬링 헤드폰",
+  "name": "BOSE QC 울트라 헤드폰 2세대",
+  "pcode": "99736994",
+  "seenAt": "2026-12-14T11:00:48+09:00"
+ },
+ "99743849": {
+  "addedAt": "2026-12-14T11:00:48+09:00",
+  "cat": "fashion",
+  "fails": 0,
+  "from": "community",
+  "highest": null,
+  "image": "https://img.danuri.io/catalog-image/849/743/099/b2df4f13e26a4535b4da2650e9f33b16.jpg?shrink=500:500&_v=20261214073116",
+  "lastChecked": "2026-12-14T11:00:48+09:00",
+  "linkedAt": "2026-12-14T11:00:48+09:00",
+  "lowest": 134500,
+  "market": {
+   "average": 145620,
+   "basis": "total",
+   "bestMall": "CJ온스타일",
+   "bestPrice": 134500,
+   "bestShipping": "무료배송",
+   "malls": 3,
+   "othersAverage": 151180,
+   "rate": 11.0,
+   "secondPrice": 143110,
+   "since": "2026-12-14T11:00:48+09:00",
+   "skippedOutliers": 0
+  },
+  "name": "나이키 클럽 써마 핏 패딩 재킷 IB2976-010 (공식판매처)",
+  "offerCount": 4,
+  "offers": [
+   {
+    "fee": 0,
+    "mall": "CJ온스타일",
+    "price": 134500,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "롯데ON",
+    "price": 143110,
+    "shipping": "무료배송"
+   },
+   {
+    "fee": 0,
+    "mall": "현대Hmall",
+    "price": 159250,
+    "shipping": "무료배송"
+   }
+  ],
+  "pcode": "99743849",
+  "strategy": "jsonld-aggregate+next-sections"
+ }
+}
